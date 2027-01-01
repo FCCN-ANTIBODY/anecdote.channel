@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { validate } from "../composer/anecdote.mjs";
 import { envelope, finds, gpsLines, gpsOf, line, parts } from "./xray.mjs";
 import { due, next, READERS } from "./readers/index.mjs";
+import { exif } from "./readers/exif.mjs";
 import { format } from "./readers/file.mjs";
 import { said as qrSaid } from "./readers/qr.mjs";
 import { said as barSaid } from "./readers/bars.mjs";
@@ -15,7 +16,22 @@ import { readStripes } from "./stripes.mjs";
 assert.equal(line("link", "https://a.example/T.1"), "link.https://a..example/T..1");
 assert.deepEqual(parts("acres.89..56"), ["acres", "89.56"]);
 assert.ok(finds("scooter test00", ["item.1.kind.electric scooter", "read.TEST0001"]) && !finds("scooter 9", ["item.1.kind.scooter"]));
-assert.deepEqual(gpsOf(gpsLines({ lat: 40.5, lon: -105.25, acc: 4.2 }, "phone")), { lat: 40.5, lon: -105.25 });
+assert.deepEqual(gpsOf(gpsLines({ lat: 40.5, lon: -105.25, acc: 4.2 }, "phone")), { lat: 40.5, lon: -105.25, acc: 5 });
+assert.deepEqual(gpsLines({ lat: 40.123456, lon: -105.654321, acc: 4127.3 }), ["gps.near.40..12.-105..65", "gps.within.4128.meters"]);
+
+// where a photo says it was, to the last digit the file holds: degrees, minutes, seconds as fractions, and both signs
+function placed(lat, lon, [ns, ew], acc) {
+  const b = new DataView(new ArrayBuffer(160)), n = acc ? 5 : 4;
+  const tag = (i, id, type, count, v) => { const o = 28 + i * 12; b.setUint16(o, id); b.setUint16(o + 2, type); b.setUint32(o + 4, count); type === 2 ? b.setUint8(o + 8, v.charCodeAt(0)) : b.setUint32(o + 8, v); };
+  const put = (at, fr) => fr.forEach(([a, c], i) => { b.setUint32(at + i * 8, a); b.setUint32(at + i * 8 + 4, c); });
+  b.setUint32(0, 0x4d4d002a); b.setUint32(4, 8); b.setUint16(8, 1); b.setUint16(10, 0x8825); b.setUint16(12, 4); b.setUint32(14, 1); b.setUint32(18, 26); b.setUint16(26, n);
+  tag(0, 1, 2, 2, ns); tag(1, 2, 5, 3, 100); tag(2, 3, 2, 2, ew); tag(3, 4, 5, 3, 124); if (acc) tag(4, 0x1f, 5, 1, 148);
+  put(100, lat); put(124, lon); if (acc) put(148, [acc]);
+  return exif.read({ bytes: new Uint8Array(b.buffer) });
+}
+assert.deepEqual(placed([[40, 1], [7, 1], [2444, 100]], [[105, 1], [39, 1], [1556, 100]], "NW", [47, 10]), ["gps.at.40..123456.-105..654322", "gps.within.5.meters"]);
+assert.deepEqual(placed([[40, 1], [7407360, 1000000], [0, 1]], [[105, 1], [3925926, 100000], [0, 1]], "SE"), ["gps.at.-40..123456.105..654321", "gps.within.unstated"]);
+assert.deepEqual(placed([[40, 1], [7, 1], [2444, 100]], [[105, 1], [39, 1], [1556, 100]], "NW", [4127331, 1000]), ["gps.near.40..12.-105..65", "gps.within.4128.meters"]);
 
 // each reader's own lines
 assert.deepEqual([format(Uint8Array.of(0xff, 0xd8, 0xff)), format(new TextEncoder().encode("\0\0\0\x18ftypheic\0\0\0\0")), format(new Uint8Array(20))], ["jpeg", "heic", null]);

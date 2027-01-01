@@ -15,11 +15,15 @@ export function finds(asked, lines) {
 
 export const linesOf = (rec) => Object.values(rec?.readers ?? {}).flatMap((r) => r.lines);
 
-export const gpsLines = ({ lat, lon, acc }, by) => [line("gps", "at", lat.toFixed(6), lon.toFixed(6)),
-  ...(acc > 0 ? [line("gps", "within", Math.ceil(acc), "meters")] : []), ...(by ? [line("gps", "by", by)] : [])];
+/** `at` is a spot. Past 100 meters it is `near`, with no more digits than the fix can hold. */
+export function gpsLines({ lat, lon, acc }, by) {
+  const near = acc > 100, d = near ? Math.max(0, 5 - Math.floor(Math.log10(acc))) : 6;
+  return [line("gps", near ? "near" : "at", lat.toFixed(d), lon.toFixed(d)),
+    acc > 0 ? line("gps", "within", Math.ceil(acc), "meters") : "gps.within.unstated", ...(by ? [line("gps", "by", by)] : [])];
+}
 export function gpsOf(lines) {
-  const p = lines.map(parts).find((x) => x[0] === "gps" && x[1] === "at");
-  return p && { lat: Number(p[2]), lon: Number(p[3]) };
+  const all = lines.map(parts).filter((x) => x[0] === "gps"), p = all.find((x) => x[1] === "at" || x[1] === "near");
+  return p && { lat: Number(p[2]), lon: Number(p[3]), acc: Number(all.find((x) => x[1] === "within")?.[2]) || undefined };
 }
 
 /** A post as anecdote/v1: its words, then for each photo a receipt and what was read. The photos stay here. */

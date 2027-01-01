@@ -63,10 +63,15 @@ async function fill() {
 }
 
 // ---- showing
-const maps = ({ lat, lon }) => (/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? `maps:?q=${lat},${lon}` : `geo:${lat},${lon}?q=${lat},${lon}`);
+// A spot gets a pin. A coarse fix gets its whole circle on screen, and no pin.
+function maps({ lat, lon, acc }) {
+  const apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent), wide = acc * 2.5 / 111320, tall = Math.max(.01, Math.cos(lat * Math.PI / 180));
+  if (acc > 100) return apple ? `https://maps.apple.com/frame?center=${lat},${lon}&span=${wide.toFixed(4)},${(wide / tall).toFixed(4)}` : `geo:${lat},${lon}?z=${Math.max(1, Math.floor(Math.log2(360 * tall / wide)))}`;
+  return apple ? `maps:?q=${lat},${lon}` : `geo:${lat},${lon}?q=${lat},${lon}`;
+}
 const seek = (q) => { $("find").value = q; render(); $("find").scrollIntoView({ block: "start" }); };
 const list = (lines, failed) => el("ul", {}, ...lines.map((ln) => {
-  const at = gpsOf([ln]);
+  const at = gpsOf([ln]) && gpsOf([ln, ...lines.filter((l) => l.startsWith("gps.within."))]);
   return el("li", {}, at ? el("a", { href: maps(at), textContent: ln }) : el("button", { type: "button", textContent: ln, onclick: () => seek(parts(ln).at(-1)) }));
 }), ...(failed ? [el("li", { className: "why", textContent: failed })] : []));
 
