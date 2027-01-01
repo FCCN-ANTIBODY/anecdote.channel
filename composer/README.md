@@ -103,7 +103,7 @@ Shape (same pure-core / thin-view split as the composer):
   for `.mjs`/`.wasm`/`.onnx`) so `/composer/`, `/runtime/`, `/models/` resolve from one origin.
 
 **Status:** the toy backend runs anywhere with no network. The real-MiniLM runtime is
-**vendored offline-of-CDN** (see [`docs/DELIVERY.md`](../docs/DELIVERY.md)) and now **flips to
+**vendored offline-of-CDN** (see [`docs/DELIVERY.md`](https://github.com/FCCN-ANTIBODY/anecdote.channel/blob/63e4d74a35f9985758bdf0fdb250d0c95f973355/docs/DELIVERY.md)) and now **flips to
 `minilm` off-thread in the Worker** — `?real=1` (or the toggle) routes by real meaning, e.g. "the
 bins were not emptied" → `trash pickup` (no shared tokens). The earlier in-Worker tokenizer
 failure was a full-URL `localModelPath`; using worker-relative paths fixed it. Falls back to toy on
@@ -120,10 +120,10 @@ The **payload** that a confirmed send hands off now has a shape: [`anecdote.mjs`
 text inline, attachments as receipts (hash + provenance) whose bytes live in your references pile.
 And [`sign.mjs`](sign.mjs) signs it on-device: one Ed25519 constituent signature over the whole
 envelope, the Mobile LLM co-signing by its hash-pinned identity bound into the signed bytes, all
-behind a revocable nonce. See [`docs/anecdote-schema.md`](../docs/anecdote-schema.md).
+behind a revocable nonce. See [`docs/anecdote-schema.md`](https://github.com/FCCN-ANTIBODY/anecdote.channel/blob/63e4d74a35f9985758bdf0fdb250d0c95f973355/docs/anecdote-schema.md).
 
-It all comes together in the **runtime tunnel** ([`docs/tunnel.md`](../docs/tunnel.md),
-[`docs/egress-github.md`](../docs/egress-github.md)) — a host iframes anecdote.channel and says hello;
+It all comes together in the **runtime tunnel** ([`docs/tunnel.md`](https://github.com/FCCN-ANTIBODY/anecdote.channel/blob/63e4d74a35f9985758bdf0fdb250d0c95f973355/docs/tunnel.md),
+[`docs/egress-github.md`](https://github.com/FCCN-ANTIBODY/anecdote.channel/blob/63e4d74a35f9985758bdf0fdb250d0c95f973355/docs/egress-github.md)) — a host iframes anecdote.channel and says hello;
 the guest builds, signs, posts out the door, and becomes the status view. A **worked end-to-end demo**
 runs in a browser:
 
