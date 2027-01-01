@@ -1,7 +1,4 @@
-// Unit: vault/opfs-backend.mjs — the OPFS conveyor. put/read/delete/list over an injected directory handle,
-// range reads that touch only the range, path-safety refusal, and — the point — the vault-store reading real
-// (fake-OPFS) shard files end to end. A fake dir implements the OPFS subset the backend uses.
-// Run: node vault/opfs-backend.test.mjs
+// Unit: vault/opfs-backend.mjs — the OPFS conveyor.
 import { opfsBackend } from "./opfs-backend.mjs";
 import { vaultStore } from "./vault-store.mjs";
 

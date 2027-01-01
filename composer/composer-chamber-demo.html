@@ -29,10 +29,7 @@ import { spawnChamber, serveProbeLine } from "./probe-line.mjs";
 import { composerOps } from "./probe-ops.mjs";
 import { idbStore } from "../reducer/store.mjs";
 import { generateIdentity } from "./sign.mjs";
-// The REAL reducer, live: the POS schedule over the vendored, servable compromise bundle (a data:
-// chamber has no LM, so it summons `label` from here — this Elevated page holds the reducer). This is
-// the fewest-verbs kernel MiniLM would then embed; the `name` seam takes any (text)->label, so this
-// stage is swappable without forking the reducer. Falls back to the v0 heuristic if the bundle is absent.
+// The REAL reducer, live: the POS schedule over the vendored, servable compromise bundle.
 import { fewestVerbs } from "../reducer/embedders.mjs";
 import { reduceWithNlp } from "../reducer/pos-schedule.mjs";
 let name = fewestVerbs;
@@ -44,8 +41,7 @@ const agent = { instrument: "minilm:sha256:deadbeef", constitution: "anecdote:sh
 const ops = composerOps({ identity, store, agent, name });
 const context = () => ({ recordingOn: true, grants: [] });
 
-// The chamber: a compose UI with no powers of its own. It labels as you type (Rung 0) and signs on Send
-// (Rung 1, confirmed), each a probe-line request over the port; it never touches subtle/keys/storage.
+// The chamber: a compose UI with no powers of its own.
 const CHAMBER = `<!doctype html><meta charset=utf-8><title>compose</title>
 <style>body{font:14px/1.4 system-ui,sans-serif;margin:.6rem;color:#1a1a1a}
 textarea{width:100%;box-sizing:border-box;height:5rem;font:inherit;padding:.4rem}

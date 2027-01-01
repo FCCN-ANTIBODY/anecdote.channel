@@ -1,5 +1,4 @@
-// Tests for the crunch ranking brain. Dependency-free (toy embedder), deterministic.
-//   node composer/crunch.test.mjs
+// Tests for the crunch ranking brain. Dependency-free (toy embedder), deterministic. node composer/crunch.test.mjs
 import { nearest, cosineSim } from "./crunch.mjs";
 import { toyEmbed } from "../reducer/embedders.mjs";
 
@@ -17,8 +16,7 @@ const dict = LABELS.map((label) => ({ label, vec: toyEmbed(label) }));
   ok(top[0].score >= top[1].score && top[1].score >= top[2].score, "results are sorted descending by score");
 }
 
-// 2. A different intent ranks a different concept first. (Toy sees token overlap, so we share a
-//    token; under MiniLM the synonym "garbage" would also reach "trash pickup" — that's the upgrade.)
+// 2. A different intent ranks a different concept first.
 {
   const top = nearest(toyEmbed("the trash was left on the curb"), dict, 1);
   ok(top[0].label === "trash pickup", "nearest concept to a trash utterance is 'trash pickup'");

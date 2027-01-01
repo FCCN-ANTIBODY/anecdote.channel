@@ -1,7 +1,4 @@
-// Unit: composer/open-engine.mjs — the consumer bootstrap that closes the install loop. It calls the engine's
-// install op, verifies against the consumer's pin, loads the entry, and wires the worn client back onto the
-// SAME probe. Tested end to end — including against the REAL git-enough/git-client source — with the mount
-// injected (the real Blob-URL path is Chromium-verified in install-loader). Run: node composer/open-engine.test.mjs
+// Unit: composer/open-engine.mjs — the consumer bootstrap that closes the install loop.
 import { openEngine, openEngineByName } from "./open-engine.mjs";
 import { mintInstall } from "./install.mjs";
 import { generateIdentity } from "./sign.mjs";
@@ -10,8 +7,7 @@ import { makeGitClient } from "../git-enough/git-client.mjs";
 let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 
-// A fake engine bottle over one probe: `install` hands back the pre-minted manifest; every other op records
-// the call and returns a canned frame — the same port the delivered client drives back through.
+// A fake engine bottle over one probe: `install` hands back the pre-minted manifest.
 function fakeEngine(manifest, opFrames = {}) {
   const calls = [];
   const invoke = (op, input, opts = {}) => {

@@ -1,6 +1,4 @@
-// Unit: vault/admit.mjs — the intake trust model. Budget is receiver-authority scaled by signer trust; the
-// manifest's declared size is only ever compared against it, never trusted for it; and admission ≠ execution
-// (an anonymous whale is admitted inert-and-marked, with no path to code). Run: node vault/admit.test.mjs
+// Unit: vault/admit.mjs — the intake trust model.
 import { admit, budgetFor, disposition, DEFAULT_BUDGETS } from "./admit.mjs";
 
 let fails = 0;

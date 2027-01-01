@@ -1,7 +1,4 @@
 // Unit: the held token (held-token.mjs) — the one imported credential and its two device-local gates.
-// The crown (foreground gesture), the held store (RAM-only, redacted), the chokepoint (crown up AND token
-// held, else no push), and guardedPublish (the credential reaches the wire ONLY through the gate).
-// Run: node git-enough/held-token.test.mjs
 import { makeCrown, makeHeldToken, holdFromEnv, guardedPublish, pushReadiness } from "./held-token.mjs";
 
 let fails = 0;

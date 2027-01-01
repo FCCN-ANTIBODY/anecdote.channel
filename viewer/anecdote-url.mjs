@@ -1,10 +1,4 @@
-// viewer/anecdote-url.mjs — the `anecdote://` URL scheme. Its whole job is to say, definitively, "this is
-// something LOCAL" — a resource in your own offline origin's private registry, not a web URL. Where a
-// downstream is `https://github.com/you/repo`, the same repo's *local canonical id* is
-// `anecdote://repo/<label>`. Distinguishing the two is what lets the system viewer resolve "am I looking
-// at my own thing, or a resolvable-web thing?" (docs/system-viewer.md).
-//
-//   anecdote://<kind>/<id>     e.g. anecdote://repo/my-session   ·   anecdote://pile.poll/budget-2026
+// the `anecdote://` URL scheme. Its whole job is to say, definitively, "this is something LOCAL".
 
 export function anecdoteUrl(kind, id) {
   if (!kind || id == null) throw new Error("anecdote-url: need a kind and an id");

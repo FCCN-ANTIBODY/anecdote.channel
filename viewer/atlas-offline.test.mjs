@@ -1,8 +1,4 @@
-// Unit: the offline Atlas (viewer/atlas-offline.mjs, civic-node#73). A carried snapshot lands as a
-// history-keeping atlas.snapshot repo whose derived listings feed the existing aggregate index (oid
-// dedup = corroboration by construction); the whole public surface renders offline; the SAME matcher
-// contract runs for you on arrival — honest default matches nothing; a new snapshot surfaces new
-// matches with zero fetch. Run: node viewer/atlas-offline.test.mjs
+// Unit: the offline Atlas (viewer/atlas-offline.mjs, civic-node#73).
 import { generateIdentity, attest } from "../composer/sign.mjs";
 import { defaultHash } from "../composer/anecdote.mjs";
 import { packStack, receiveStack } from "../composer/sneakernet.mjs";

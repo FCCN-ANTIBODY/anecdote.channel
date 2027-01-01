@@ -1,9 +1,4 @@
-// git-enough/verify-cli.mjs — eyes-on verification of a downstream. Uses the Castle read-side to CLONE a
-// GitHub repo back and print a legible summary: the ref/tip, the commit, and the file tree. This both
-// makes push results human-readable and exercises the Castle against real GitHub (fetch → unpack → walk).
-//
-//   OFFLINE_ORIGIN_PAT=<token> node git-enough/verify-cli.mjs <repo-url> [--ref refs/heads/main]
-//   (the token is only needed for a private repo; public repos verify without it)
+// eyes-on verification of a downstream.
 
 import { clone } from "./fetch-pack.mjs";
 import { parseCommit, filesAt } from "./read.mjs";

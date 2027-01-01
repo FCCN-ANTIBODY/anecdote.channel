@@ -1,5 +1,4 @@
-// Unit: the pile.poll data object — author it, read it back, tally fetched-back deliveries into live
-// results, and compute lifecycle state. Run: node viewer/poll.test.mjs
+// Unit: the pile.poll data object.
 import { repo } from "../git-enough/repo.mjs";
 import { repoRegistry } from "./repos.mjs";
 import { buildPoll, authorPoll, parsePoll, isPoll, recordDelivery, deliveryRecords,

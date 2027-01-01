@@ -1,19 +1,4 @@
-// composer/register-exchange.mjs — PR-consent, REPRESENTED OFFLINE (rework slice 4, civic-node#60;
-// the direction is civic-node docs/TENANCY.md → "PR-consent, represented offline"). The GitHub
-// pipeline's propose-then-a-human-merges becomes an exchange of QR scans between offline origins:
-// OPEN travels as a signed transfer envelope carrying a registration entry; MERGE travels back as a
-// signed consent receipt binding that exact envelope. Two signed halves — id and receipt data — and
-// the registry write happens wherever the registry lives, later, verifiably: a git-enough commit in
-// the trove, or REPLAYED onto the GitHub mirror as the ordinary PR idiom (`registryYaml` /
-// `branchFor` emit exactly that form, so the mirror stays the mirror).
-//
-// This re-represents the §B registration-idiom family, member by member — piles, tells, atlases,
-// needs — it does not replace it: the entry shapes here ARE the `_data/*.yml` shapes, and the
-// canonical PR openers (tell bin/register and its descendants) remain the mirror-side form.
-//
-// Trust stance is transfer.mjs's, unchanged: verify from anyone; a LOCAL friend list decides whether
-// to act; the receipt is the met.mjs move — a signed acknowledgement anyone can re-verify with zero
-// secrets. Gesture-gating composes at the caller (gesture.mjs), as everywhere else.
+// PR-consent, REPRESENTED OFFLINE.
 
 import { attest, verifyAttestation, canonicalize } from "./sign.mjs";
 import { packTransfer, verifyTransfer, transferId } from "./transfer.mjs";
@@ -24,8 +9,7 @@ export const KIND_OPEN = "registration";
 export const KIND_RECEIPT = "consent-receipt";
 const td = new TextDecoder();
 
-// The §B family: each registry's entry shape, as its `_data/*.yml` expects it. Strict on purpose —
-// an unknown key is a typo'd consent, refused before anyone signs anything.
+// The §B family: each registry's entry shape, as its `_data/*.yml` expects it.
 export const REGISTRIES = {
   piles:   { path: "_data/piles.yml",   required: ["id", "scope", "feed", "age_recipient"], optional: ["repo_url", "provisioner", "provisioner_spec"] },
   tells:   { path: "_data/tells.yml",   required: ["id", "name", "url", "scope", "signer"], optional: ["reports"] },
@@ -51,12 +35,7 @@ export function validateEntry(registry, entry) {
 
 // ---- OPEN — the proposer's half ----------------------------------------------------------------------
 
-// Propose a registration: the entry, named to its registry, signed into a transfer envelope. This is
-// the offline propose-a-registration moment — nothing is registered yet; the envelope is the ask.
-// `opts.at` stamps a date INSIDE the signed payload — the freshness an Atlas's registration door
-// (atlas bin/admit, civic-node#85) orders words by: an unstamped proposal still lands on first
-// contact there, but only a stamped one can ever supersede (never a freshness nobody stamped).
-// Omitting `at` keeps the payload byte-identical to before, so existing receipts stay verifiable.
+// Propose a registration: the entry, named to its registry, signed into a transfer envelope.
 export async function openRegistration(registry, entry, identity, opts = {}) {
   const v = validateEntry(registry, entry);
   if (!v.ok) throw new Error("register-exchange: " + v.errors.join("; "));
@@ -66,8 +45,7 @@ export async function openRegistration(registry, entry, identity, opts = {}) {
   return packTransfer(KIND_OPEN, canonicalize({ schema: REGISTER, registry, entry, ...(at ? { at } : {}) }), identity, packOpts);
 }
 
-// Read a scanned proposal. `ok` is verify-from-anyone (signature + payload + shape); `trusted` is the
-// local friend-list decision — exactly the split that decides whether the merge needs a human pause.
+// Read a scanned proposal. `ok` is verify-from-anyone (signature + payload + shape).
 export async function readRegistration(envelope, { friends = [] } = {}) {
   const t = await verifyTransfer(envelope, { friends });
   if (!t.ok || t.kind !== KIND_OPEN) {
@@ -85,11 +63,7 @@ export async function readRegistration(envelope, { friends = [] } = {}) {
 
 // ---- MERGE — the acceptor's half -----------------------------------------------------------------------
 
-// Decide on a proposal and sign the receipt — the offline merge (or close). The receipt binds the
-// EXACT envelope (its content id), the proposer, and the verdict, so the pair is re-verifiable by
-// anyone with zero secrets (the met.mjs move). Refuses to receipt an envelope that doesn't verify:
-// a receipt is a decision about a real ask, never about noise. `at` is injectable (deterministic
-// under test; no clock is consulted here).
+// Decide on a proposal and sign the receipt — the offline merge (or close).
 export async function mergeRegistration(envelope, identity, { friends = [], verdict = "merged", at = null } = {}) {
   if (verdict !== "merged" && verdict !== "declined") throw new Error("register-exchange: verdict must be merged|declined");
   const r = await readRegistration(envelope, { friends });
@@ -101,8 +75,7 @@ export async function mergeRegistration(envelope, identity, { friends = [], verd
   return { receipt, entry: r.entry, registry: r.registry, proposer: r.by, trusted: r.trusted };
 }
 
-// The receipt, wrapped for the return scan — the same envelope grammar both directions, so one
-// carrier (carrier.mjs / chunk+reassemble) moves both halves.
+// The receipt, wrapped for the return scan — the same envelope grammar both directions, so one carrier.
 export async function receiptEnvelope(receipt, identity, opts = {}) {
   return packTransfer(KIND_RECEIPT, canonicalize(receipt), identity, opts);
 }
@@ -116,10 +89,7 @@ export async function openReceipt(envelope, { friends = [] } = {}) {
 
 // ---- the pair — what "consented" means ------------------------------------------------------------------
 
-// Verify the two halves TOGETHER: the proposal verifies, the receipt verifies, the receipt binds this
-// exact envelope and this exact proposer, and the verdict is `merged`. `ok` means consent stands;
-// a coherent-but-declined pair reports ok:false with the verdict visible. Trust stays per-party and
-// local: `trusted.proposer` / `trusted.acceptor` against YOUR friend list.
+// Verify the two halves TOGETHER.
 export async function verifyConsent(envelope, receipt, { friends = [] } = {}) {
   const errors = [];
   const r = await readRegistration(envelope, { friends });
@@ -144,12 +114,9 @@ export async function verifyConsent(envelope, receipt, { friends = [] } = {}) {
 
 // ---- replay to the mirror --------------------------------------------------------------------------------
 
-// A verified pair replays onto the GitHub registry as the ORDINARY idiom — the same entry the family's
-// PR openers emit, on the family's branch convention. The exchange changes where consent happens, not
-// what the registries hold.
+// A verified pair replays onto the GitHub registry as the ORDINARY idiom.
 const FIELD_ORDER = {
-  // piles may carry the provisioner attestation (data-pile CONTRACT.md → spec-or-attested):
-  // a managed pile says so wherever its entry travels, the offline exchange included.
+  // piles may carry the provisioner attestation (data-pile CONTRACT.md → spec-or-attested).
   piles: ["id", "scope", "feed", "age_recipient", "repo_url", "provisioner", "provisioner_spec"],
   tells: ["id", "name", "url", "scope", "signer", "reports"],
   atlases: ["id", "name", "url", "scope", "signer", "reports", "repo"],

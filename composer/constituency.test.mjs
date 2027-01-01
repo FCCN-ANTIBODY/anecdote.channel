@@ -1,7 +1,4 @@
-// Unit: the self-constituency assertion — hold atlas dumps (verify the ledger AND every shape's own Tell
-// signature), bisect the holder's position LOCALLY, answer "does my literal position fall inside any of
-// these, competing included?" The position never leaves; only the graduated CLAIM does. Closes the loop:
-// a placement drops straight into presence.makeClaim. Run: node composer/constituency.test.mjs
+// Unit: the self-constituency assertion — hold atlas dumps.
 import { generateIdentity, attest } from "./sign.mjs";
 import { buildBoundary, signBoundary, boundaryId } from "./bisect.mjs";
 import { makeClaim, verifyClaim } from "./presence.mjs";
@@ -44,8 +41,7 @@ async function dump(atlasId, name, memberArtifacts, proposalArtifacts = []) {
 
   const bentLedger = JSON.parse(JSON.stringify(d)); bentLedger.atlas = "not-colorado";
   ok(!(await verifyDump(bentLedger)).ok, "a tampered ledger fails the atlas signature");
-  // an atlas HONESTLY signs its ledger over a member whose own signature is junk (an atlas relays; it does
-  // not re-verify). The ledger verifies; the junk member fails ITS signature and is dropped, never bisected.
+  // an atlas HONESTLY signs its ledger over a member whose own signature is junk.
   const junkMember = JSON.parse(JSON.stringify(parkside)); junkMember.constituency = "forged-by-relay";
   const relayed = await dump(atlasCO, "colorado", [junkMember, watershed]);
   const vb = await verifyDump(relayed);
@@ -109,8 +105,7 @@ async function dump(atlasId, name, memberArtifacts, proposalArtifacts = []) {
   ok(out && out.placements.length === 2, "constituency.where returns the plural assertion — Rung 0, runs in incognito (the position never leaves)");
 }
 
-// 6. cross-repo, guarded: the REAL atlas dump builder produces a dump this client drinks — Tell → Atlas →
-// client → graduated claim, three repos on every byte. Skips honestly if the atlas sibling isn't present.
+// 6. cross-repo, guarded: the REAL atlas dump builder produces a dump this client drinks — Tell → Atlas → client.
 {
   const { existsSync, mkdtempSync, writeFileSync, mkdirSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");

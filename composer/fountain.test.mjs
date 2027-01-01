@@ -1,7 +1,4 @@
-// Unit: rateless fountain (LT) coding — reconstruct a payload from ANY sufficient subset of droplets, so
-// lost/damaged frames heal by catching more. Deterministic pseudo-loss (no Math.random) keeps it non-flaky:
-// the sender is rateless, so we just keep emitting droplets past the losses until the decoder solves.
-// Run: node composer/fountain.test.mjs
+// Unit: rateless fountain (LT) coding.
 import { ltEncode, ltDecoder } from "./fountain.mjs";
 
 let fails = 0;
@@ -12,9 +9,7 @@ const payload = (n) => { const u = new Uint8Array(n); for (let i = 0; i < n; i++
 const lost = (seed, pct) => ((Math.imul(seed + 1, 2654435761) >>> 0) % 100) < pct;
 const damaged = (seed, pct) => ((Math.imul(seed + 7, 40503) >>> 0) % 100) < pct;
 
-// Drive a decoder from a rateless stream, skipping lost frames and dropping damaged ones (a real frame
-// layer catches corruption by checksum and treats it as an erasure). Returns seeds consumed, or -1 if the
-// cap is hit. `cap` is generous — the point is it heals, and we report the overhead.
+// Drive a decoder from a rateless stream, skipping lost frames and dropping damaged ones.
 function recover(bytes, { blockSize = 64, loss = 0, damage = 0, cap } = {}) {
   const enc = ltEncode(bytes, { blockSize });
   const dec = ltDecoder(enc.K, enc.B, enc.L);

@@ -1,6 +1,4 @@
-// Tests for the merge-only reducer core + local-cache persistence. Dependency-free (toy
-// embedder), deterministic.
-//   node reducer/test.mjs
+// Tests for the merge-only reducer core + local-cache persistence.
 import { Reducer, cos } from "./reducer.mjs";
 import { toyEmbed, fewestVerbs } from "./embedders.mjs";
 import { memoryStore } from "./store.mjs";
@@ -24,8 +22,7 @@ async function reduce(r, us) { for (const u of us) await r.assign(u); return r; 
   ok(r.labels.length === 2, "unrelated utterances mint separate labels");
 }
 
-// 3. Merge-only ratchet: a union of independently-minted, overlapping labels collapses,
-//    reaches a fixpoint, loses no members, and is monotone in label count.
+// 3. Merge-only ratchet: a union of independently-minted, overlapping labels collapses, reaches a fixpoint, loses…
 {
   const a = await reduce(mk(), ["shade at this park", "dewey decimal numbers on this shelf"]);
   const b = await reduce(mk(), ["park shade", "dewey numbers on this shelf", "library catalog codes"]);
@@ -65,8 +62,7 @@ ok(Math.abs(cos(toyEmbed("park shade"), toyEmbed("shade park")) - 1) < 1e-9,
   ok(snap.reducerVersion === "toy/v0", "snapshot records the embedder version that derived it");
 }
 
-// 7. Re-derivation round-trip through a domain-scoped store: load reconstructs the dictionary
-//    EXACTLY by re-embedding names, and a continuation behaves as if never interrupted.
+// 7. Re-derivation round-trip through a domain-scoped store.
 {
   const store = memoryStore();
   const r = await reduce(mk(), ["shade at the park", "park shade", "dewey numbers on the shelf"]);

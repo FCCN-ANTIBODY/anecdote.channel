@@ -1,17 +1,6 @@
-// git-enough/staging-beat.mjs — the offline origin's steady beat (Milestone: Origin). The Rung-2 standing
-// behavior that tees a session's ephemeral shelf onto the git stage, per the use case in
-// docs/archive-browser.md. It decides WHAT (the .gitignore-filtered "documents" class — never the churn,
-// never secrets) and WHEN (a session preference: instant / tempo / teardown-flush), under WHAT AUTHORITY
-// (a live grant + recording on — else it no-ops, which is also the incognito behavior).
-//
-// This is why the git-commit thread stops here: commit is a *capability* (git-enough/probe-ops.mjs); the
-// BEAT is the policy that drives it on your behalf, governed like any Rung-2 behavior. Pure & testable;
-// the scheduler that calls tick() on a cadence is Origin's open "privileged budget" — injected, not owned.
+// the offline origin's steady beat (Milestone: Origin).
 
 // ---- a "git-enough" .gitignore matcher (a documented subset) ----------------------------------------
-// Supports: comments (#), blank lines, negation (!, last match wins), globs (* within a segment, ** across,
-// ?), leading "/" (root-anchored), leading "**/" (any depth), trailing "/" (dir + everything under it).
-// A slash-bearing pattern is root-anchored; a slash-free pattern matches at any depth (git semantics).
 export function compileGitignore(text) {
   const rules = [];
   for (let raw of (text || "").split("\n")) {
@@ -41,14 +30,6 @@ export function compileGitignore(text) {
 }
 
 // ---- the beat ---------------------------------------------------------------------------------------
-// deps:
-//   repo      the origin's repo() (git-enough/repo.mjs)
-//   author    the committer ident
-//   ref       default "refs/heads/main"
-//   ignore    a .gitignore text (compiled once)
-//   mode      "instant" | "tempo" | "manual"  (default "tempo")
-//   mayRun    () => boolean — the authority gate: grantLive(grant) && recordingOn (default: always).
-//             When false, every commit path no-ops — which IS the incognito / revoked behavior.
 export function stagingBeat(deps = {}) {
   if (!deps.repo) throw new Error("staging-beat: need a repo");
   if (!deps.author) throw new Error("staging-beat: need an author");
@@ -80,8 +61,7 @@ export function stagingBeat(deps = {}) {
     isIgnored: ignored,
     shelf,
 
-    // Add/update a file on the shelf. Ignorable churn is dropped here (class 1). In instant mode, commits
-    // immediately.
+    // Add/update a file on the shelf. Ignorable churn is dropped here (class 1).
     async stage(path, content) {
       if (ignored(path)) return { staged: false, ignored: true };
       shelf.set(path, content);
@@ -100,8 +80,7 @@ export function stagingBeat(deps = {}) {
     // Explicit commit (manual mode, or forced).
     async commitNow(message) { return commit(message); },
 
-    // Flush whatever remains as the session's chamber is dismantled — the teardown commit. Respects the
-    // same authority gate (a revoked beat does not flush).
+    // Flush whatever remains as the session's chamber is dismantled — the teardown commit.
     async teardownFlush() { return commit("session teardown flush"); },
   };
 }

@@ -1,6 +1,4 @@
-// Unit: ChaCha20-Poly1305 (chacha20poly1305.mjs) against the RFC 8439 published test vectors — the
-// primitive the age battery rides on, so it is pinned to the spec's own numbers before age-seal trusts
-// it. Run: node composer/chacha20poly1305.test.mjs
+// Unit: ChaCha20-Poly1305 (chacha20poly1305.mjs) against the RFC 8439 published test vectors.
 import { seal, open, chacha20, poly1305, block } from "./chacha20poly1305.mjs";
 
 let fails = 0;

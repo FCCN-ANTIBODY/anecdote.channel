@@ -1,7 +1,4 @@
-// Unit: enroll (enroll.mjs) — presence-gated membership. Proves the WIRING: a recipient is enrolled only by
-// the body that proved presence (the binding), the strict policy costs a witness, membership DECAYS, and the
-// fresh-recipient roster is exactly what age-seal seals to. Deterministic time throughout.
-// Run: node composer/enroll.test.mjs
+// Unit: enroll (enroll.mjs) — presence-gated membership.
 import { generateIdentity } from "./sign.mjs";
 import { attest } from "./sign.mjs";
 import { mintAgeIdentity, recipientOf } from "./age-mint.mjs";
@@ -19,15 +16,13 @@ const td = new TextDecoder();
 const ATLAS = "boulder";
 const C = "boulder.watershed";
 
-// The player keys: anecdote signing identities (device Ed25519) AND age recipients (X25519) — a member holds
-// both, and enroll binds the second to a presence proof made with the first.
+// The player keys: anecdote signing identities (device Ed25519) AND age recipients (X25519).
 const member = await generateIdentity();
 const witness = await generateIdentity();
 const atlas = await generateIdentity();
 const memberAge = await mintAgeIdentity();
 
-// A witnessed presence proof for the member in C, with claim/witness moments close (fresh) and the witness
-// co-present (their bisect names C).
+// A witnessed presence proof for the member in C, with claim/witness moments close (fresh) and the witness co-present.
 async function witnessedProofFor(claimIdentity, { at = "2026-07-13T18:00:00.000Z", constituency = C } = {}) {
   const claim = await makeClaim({ constituency, bisect: { method: "bisect", boundary: "b-1" }, at }, claimIdentity);
   const witAt = new Date(Date.parse(at) + 1000).toISOString();

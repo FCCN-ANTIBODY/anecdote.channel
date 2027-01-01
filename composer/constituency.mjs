@@ -1,33 +1,11 @@
-// composer/constituency.mjs — THE SELF-CONSTITUENCY ASSERTION, client side (docs/presence.md,
-// atlas.anecdote.channel/notes/boundary-canon.md). This is where the offline app drinks the picture: it
-// holds atlas dumps (fetched, or CAUGHT over the gravel), verifies the ledger and every shape inside it,
-// bisects the holder's own position LOCALLY, and answers the only question that matters — "does my literal
-// position fall inside any of these, competing included?" Nothing about the position ever leaves the
-// device; only the resulting CLAIM does (presence.mjs), and only when the person chooses to present it.
-//
-// FETCH THE WORLD, FIND YOURSELF LOCALLY (the privacy inversion): never ask a regional server a regional
-// question. The client holds the whole bundle of dumps and does the geometry itself, so the fetch reveals
-// only "someone who uses anecdote," never "someone asking about Colorado." Dumps are signed, so provenance
-// is irrelevant to trust — a mirror, a friend, a peer Atlas, or a QR loop in a room are equally good
-// sources (verify-from-anyone). We NEVER trust the dump's word about a shape: every member boundary is
-// re-verified by its OWN Tell signature (composer/bisect.mjs). The Atlas signed its ledger; the Tell signed
-// the shape; the phone checks both.
-//
-// The answer is PLURAL and collapses by the user's selection, never by an arbiter: you belong to every
-// constituency whose shape contains you — city ∩ watershed ∩ district, claims and competing proposals
-// alike. Proposals are surfaced apart (a wish you could SELECT to start your symbology, or make your own by
-// running a Tell that draws it). The judge's pinpointing grade rides along, countable not geometric: how
-// many shapes contain you, and whether a claim and a competing proposal DISAGREE about containing you.
+// THE SELF-CONSTITUENCY ASSERTION, client side (docs/presence.md, atlas.anecdote.channel/notes/boundary-canon.md).
 
 import { verifyAttestation } from "./sign.mjs";
 import { verifyBoundary, contains } from "./bisect.mjs";
 
 export const DUMP = "anecdote.atlas-dump/v1";
 
-// Verify one atlas dump end to end: the LEDGER signature (who signed this SET, at this moment) + each
-// member boundary's OWN Tell signature (never trust the atlas's word — a well-formed atlas may relay junk;
-// a member whose own signature fails is simply not held). `roots` are the signer fingerprints you walked
-// to / installed from; the dump signer is graded trusted iff it is one of them (provenance, not authority).
+// Verify one atlas dump end to end: the LEDGER signature.
 export async function verifyDump(dump, { roots = [] } = {}) {
   if (!dump || dump.schema !== DUMP) return { ok: false, errors: ["not an atlas dump"] };
   const led = await verifyAttestation(dump, {});
@@ -46,10 +24,7 @@ export async function verifyDump(dump, { roots = [] } = {}) {
   return { ok: true, atlas: dump.atlas, by: led.by, atlasTrusted: roots.includes(led.by), at: dump.at, members, proposals, dropped, errors: [] };
 }
 
-// Hold several dumps as one working picture (the bundle). Dedupe boundaries by content id — a shape listed
-// by many atlases is remembered as such (more corroboration, computable later); each remembers which
-// atlas(es) carried it and whether any carrier was trusted. Proposals kept in their own map. Invalid dumps
-// are recorded, not fatal.
+// Hold several dumps as one working picture (the bundle).
 export async function holdDumps(dumps, { roots = [] } = {}) {
   const boundaries = new Map(), proposals = new Map(), atlases = [];
   for (const dump of dumps || []) {
@@ -71,12 +46,7 @@ export async function holdDumps(dumps, { roots = [] } = {}) {
   return { atlases, boundaries: [...boundaries.values()].map(listOut), proposals: [...proposals.values()].map(listOut) };
 }
 
-// THE ASSERTION. Bisect `point` ([lon, lat]) against every held claim AND every held proposal — all local,
-// nothing leaves. Returns:
-//   placements[]         — claims that contain me, each carrying a ready `bisect: {method:"bisect",boundary}`
-//                          (drop straight into presence.makeClaim). Deterministic order.
-//   proposalPlacements[] — wishes that contain me: what I could SELECT to start a symbology.
-//   ambiguity            — the judge's countable pinpoint grade (see below).
+// THE ASSERTION. Bisect `point` ([lon, lat]) against every held claim AND every held proposal.
 export function whereAmI(point, held) {
   const inside = (x) => contains(x.artifact, point);
   const placements = (held.boundaries || []).filter(inside).map((b) => ({
@@ -88,8 +58,7 @@ export function whereAmI(point, held) {
     constituency: p.constituency, boundary: p.id, proposes: p.proposes, atlases: p.atlases, trustedCarrier: p.trustedCarrier,
   })).sort((a, b) => (a.boundary < b.boundary ? -1 : 1));
 
-  // Ambiguity, computed from artifacts (never sliver geometry): per REFERENT, does a claim and a competing
-  // proposal disagree about containing me? A proposal's referent is proposes.for; a claim's is its slug.
+  // Ambiguity, computed from artifacts (never sliver geometry).
   const ref = new Map();  // referent -> { claimIn, proposalIn }
   for (const b of held.boundaries || []) { const e = ref.get(b.constituency) || {}; if (inside(b)) e.claimIn = true; else if (e.claimIn === undefined) e.claimIn = false; ref.set(b.constituency, e); }
   for (const p of held.proposals || []) { const r = (p.proposes && p.proposes.for) || p.constituency; const e = ref.get(r) || {}; if (inside(p)) e.proposalIn = true; else if (e.proposalIn === undefined) e.proposalIn = false; ref.set(r, e); }
@@ -101,8 +70,7 @@ export function whereAmI(point, held) {
   };
 }
 
-// ---- thin transport (browser/network): fetch a bundle of dumps. Pure core above takes objects; this only
-// gathers bytes. Provenance doesn't matter — each dump is verified on hold — so any URL/source is fine. ----
+// thin transport (browser/network): fetch a bundle of dumps. Pure core above takes objects; this only gathers bytes.
 export async function fetchDumps(urls, { fetch: f = globalThis.fetch } = {}) {
   const out = [];
   for (const url of urls || []) { try { const r = await f(url); if (r && r.ok) out.push(await r.json()); } catch { /* a dead mirror holds nothing; another source may carry it */ } }
@@ -110,9 +78,6 @@ export async function fetchDumps(urls, { fetch: f = globalThis.fetch } = {}) {
 }
 
 // ---- probe-line capability ------------------------------------------------------------------------------
-// Rung 0: bisecting held shapes is PERCEPTION — pure compute, no persistence, no egress (the position never
-// leaves; only a later presence.claim, its own gated act, does). The chamber passes the point + held bundle;
-// Elevated returns the plural assertion. Works even in incognito.
 export function constituencyOps() {
   return {
     "constituency.where": async (input, api) => {

@@ -1,12 +1,4 @@
-// composer/age-seal.mjs — the ENCRYPT/DECRYPT half of the age battery (the mapped `age`/`age -d` gap).
-// age-mint.mjs already mints the identity and derives the recipient (age-keygen); this seals and opens
-// the age v1 file itself: an X25519 recipient stanza (the file key wrapped to each recipient) + a
-// ChaCha20-Poly1305 STREAM payload, with an HMAC over the header. WebCrypto does the asymmetric parts it
-// can (X25519 ECDH, HKDF-SHA256, HMAC-SHA256); chacha20poly1305.mjs does the AEAD it can't. Verified
-// against the real `age` binary both ways in the test. Node + browser.
-//
-//   encrypt(recipients, plaintext) -> Uint8Array   (recipients: "age1…" or an array of them)
-//   decrypt(identity, ageFile)     -> Uint8Array    (identity: "AGE-SECRET-KEY-1…")
+// the ENCRYPT/DECRYPT half of the age battery (the mapped `age`/`age -d` gap).
 
 import { parseRecipient, parseIdentity, recipientOf } from "./age-mint.mjs";
 import { seal, open } from "./chacha20poly1305.mjs";

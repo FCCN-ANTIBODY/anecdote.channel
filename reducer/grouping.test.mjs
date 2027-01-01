@@ -1,8 +1,4 @@
-// Unit: grouping (grouping.mjs) — the late grouping pass over a node-map. Proves the on-stall path both ways:
-// with a typifying namer, stalled group labels upgrade to types (genealogy reads "eggs › ingredients ›
-// recipe") while structure and cursors are untouched; WITHOUT one, the subtractive labels stand unchanged
-// (the degrade). Plus the capability plumbing: an absent probe yields a null namer, a present one drives it.
-// Run: node reducer/grouping.test.mjs
+// Unit: grouping (grouping.mjs) — the late grouping pass over a node-map.
 import { nodemap, locate, slice } from "./doc-nodemap.mjs";
 import { regroup, isStalled, namerFromCapability, resolveGroupingNamer } from "./grouping.mjs";
 
@@ -20,8 +16,7 @@ Method
 - heat the oven to four hundred degrees
 - pour into a greased pan and bake twenty minutes`;
 
-// A stub typifying namer standing in for the model in the bottle: it TYPES a heterogeneous group by keyword,
-// the union the subtractive namer can't do. (The real one is generative; this proves the wiring.)
+// A stub typifying namer standing in for the model in the bottle.
 const typify = async (text) => {
   const t = text.toLowerCase();
   if (/grandma/.test(t) && /cornbread/.test(t)) return "recipe";   // the title/gestalt dominates first

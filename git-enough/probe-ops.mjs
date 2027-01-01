@@ -1,24 +1,4 @@
-// git-enough/probe-ops.mjs — git-enough vended as probe-line capabilities (Milestone: Origin). Where the
-// composer became a chamber client (composer/probe-ops.mjs), this makes the OFFLINE ORIGIN's git a set of
-// probe-line ops, so a chamber can read history, commit, push, and clone — all mediated by the consent
-// ladder + standing grants (composer/authorize.mjs) and surfaced in the grants panel.
-//
-// Rungs (declared in the OP_CATALOG, so a chamber can't raise them):
-//   git.log / git.files  — Rung 0, read-only history inspection (no prompt).
-//   git.commit           — Rung 1, persists a commit (the beat's unit; yield→check-cancel→commit).
-//   git.push             — Rung 1, network egress to a downstream (send-pack) — consequential.
-//   git.clone            — Rung 1, imports a downstream's history into our origin (the Castle).
-//   git.fast-forward     — Rung 1, advances a ref to a known DESCENDANT (never a force) — the submodule
-//                          -graduation gesture: "ask the git bottle to fast-forward."
-//   git.init             — Rung 1, make a newborn repo from a file-set and RETURN its bytes; the data pile
-//                          persists them (the adapter computes, the floor retains).
-//   git.export           — Rung 0, serialize the CURRENT repo to bytes (read-only) — re-persist after a change.
-//   git.load             — Rung 1, rehydrate a repo from the persisted bytes (the pile feeds them back).
-// The staging beat is the Rung-2 STANDING behavior "git-enough:staging-beat": a grant over git.commit
-// that the scheduler runs on your behalf (its cadence is Origin's open "privileged budget" question).
-//
-// `deps`: { repo, credential?, fetch?, inflate?, author? }. The Elevated app holds the repo, the PAT, and
-// the network; the chamber only names what it wants. Compose with other ops: {...composerOps(), ...gitOps()}.
+// git-enough vended as probe-line capabilities (Milestone: Origin).
 
 import { publish } from "./send-pack.mjs";
 import { clone } from "./fetch-pack.mjs";
@@ -57,8 +37,7 @@ export function gitOps(deps = {}) {
       api.emit({ ref, files: tip ? filesAt(repo.objects, tip).map((f) => ({ path: f.path, size: f.size })) : [] });
     },
 
-    // Rung 1 — commit files (the beat's unit). yield→check-cancel BEFORE the persist, so a cancel abandons
-    // the commit with nothing written.
+    // Rung 1 — commit files (the beat's unit).
     "git.commit": async (input, api) => {
       await api.tick();
       const author = input.author || deps.author;
@@ -89,9 +68,7 @@ export function gitOps(deps = {}) {
       api.emit({ imported: got.objects.size, refs: Object.keys(refs) });
     },
 
-    // Rung 1 — advance a ref to a known DESCENDANT already in our objects. A fast-forward ONLY: never a
-    // force, never a merge. This is the submodule-graduation gesture ("ask the git bottle to fast-forward").
-    // If the target isn't present, clone it first; if it isn't a descendant, this refuses rather than rewrite.
+    // Rung 1 — advance a ref to a known DESCENDANT already in our objects.
     "git.fast-forward": async (input, api) => {
       await api.tick();
       const ref = (input && input.ref) || repo.head();
@@ -118,10 +95,7 @@ export function gitOps(deps = {}) {
       api.emit({ ref, from, to, advanced: true });
     },
 
-    // Rung 1 — INIT a newborn repository from a file-set (a King's Leap root commit) and hand back its BYTES:
-    // the pack of all objects plus the ref map and head. The data pile persists these and feeds them back with
-    // git.load on later loads — the adapter computes, the floor retains. A complete round-trip, not a
-    // dangling call.
+    // Rung 1 — INIT a newborn repository from a file-set (a King's Leap root commit) and hand back its BYTES.
     "git.init": async (input, api) => {
       await api.tick();
       const author = input.author || deps.author;
@@ -132,17 +106,13 @@ export function gitOps(deps = {}) {
       api.emit({ init: true, tip, ref, head: repo.head(), refs: Object.fromEntries(repo.refs), bytes: b64bin(pack), objects: repo.objects.size });
     },
 
-    // Rung 0 — EXPORT the current repo to bytes (pack + refs + head), read-only. The floor calls this after a
-    // mutation to re-persist; paired with git.load (rehydrate) it is the pile's retain-between-loads round-trip
-    // for ANY change, not just init. It is also the portable form for a whole-repo transfer (e.g. a QR video).
+    // Rung 0 — EXPORT the current repo to bytes (pack + refs + head), read-only.
     "git.export": async (input, api) => {
       const pack = await packRepo(repo);
       api.emit({ bytes: b64bin(pack), refs: Object.fromEntries(repo.refs), head: repo.head(), objects: repo.objects.size });
     },
 
-    // Rung 1 — LOAD a repository from the bytes the data pile persisted (git.init's output): unpack the
-    // objects into our store and restore the refs + head. The inverse of init; afterward the read/commit ops
-    // operate on the rehydrated repo. This is how "the pile retains it between loads and feeds it back" works.
+    // Rung 1 — LOAD a repository from the bytes the data pile persisted (git.init's output).
     "git.load": async (input, api) => {
       await api.tick();
       if (!input.bytes) throw new Error("git.load: repository bytes are required");

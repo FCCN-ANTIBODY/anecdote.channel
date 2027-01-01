@@ -1,9 +1,4 @@
-// press/ui.mjs — the parts every skin is made of. Plain DOM, no framework, nothing held that the engine
-// does not already hold: each part draws from `press.info()` and asks the press to act. A skin is a layout
-// and a sentence; these are the nouns.
-//
-// Everything that navigates is a real <a href="#/…">. With the script gone they are still links to the
-// right fragment — the same promise EXHIBIT.md makes of the strip: the fallback IS the source.
+// the parts every skin is made of.
 
 import { viewToHash, hashToView, isLabel, SHELF } from "./hosts.mjs";
 import { resolveLink } from "./face.mjs";

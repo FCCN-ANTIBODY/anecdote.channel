@@ -1,14 +1,4 @@
-// Fluent, dependency-free Web Worker bus for the on-device model. Mirrors widget/public.html's
-// constitution: the worker announces ready ONCE and is otherwise dormant, acting only on messages
-// addressed to it. The main thread gets an awaitable proxy — `await bus.ready; await bus.embed(t)`
-// — so the UI stays responsive while the model loads ("over DNS, a matter of patience"), and a
-// heavier "next tier" model can swap in behind the same calls without the UI noticing.
-//
-//   const bus = makeModelBus();         // toy embedder by default (instant, zero network)
-//   const bus = makeModelBus({ real: true });   // try on-device MiniLM, fall back to toy
-//   await bus.ready;                     // resolves with the backend that actually loaded
-//   const vec  = await bus.embed("is there shade at this park");
-//   const name = await bus.name("is there shade at this park");
+// Fluent, dependency-free Web Worker bus for the on-device model.
 
 export function makeModelBus({ url = new URL("./model-worker.mjs", import.meta.url), real = false, timeoutMs = 30000 } = {}) {
   const u = new URL(url);

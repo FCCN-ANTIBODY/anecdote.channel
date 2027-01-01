@@ -1,11 +1,4 @@
-// composer/ssh-sig.mjs — the SSHSIG battery (the mapped `ssh-keygen -Y sign/-Y verify`, `-lf`, `-y` gap).
-// The constellation's bins sign QR/drop/delivery provenance with `ssh-keygen -Y sign` over an Ed25519 key
-// and check it with `-Y verify`; the `signer` fields are SSH SHA256 fingerprints. On-device the signer is
-// the device's own Ed25519 key (WebCrypto, the same primitive composer/sign.mjs uses) — so this needs no
-// OpenSSH private-key file: it produces an armored SSHSIG the real `ssh-keygen -Y verify` accepts, verifies
-// any SSHSIG (incl. ones `ssh-keygen -Y sign` made), and renders the ssh-ed25519 public blob + SHA256
-// fingerprint. Ed25519 sign/verify + SHA-256/512 come from WebCrypto; only the SSH wire framing is here.
-// Verified against the real `ssh-keygen` both directions in the test. Node + browser.
+// the SSHSIG battery (the mapped `ssh-keygen -Y sign/-Y verify`, `-lf`, `-y` gap).
 
 const enc = new TextEncoder();
 const MAGIC = enc.encode("SSHSIG");
@@ -39,7 +32,6 @@ const b64 = (bytes) => { let s = ""; for (const x of bytes) s += String.fromChar
 const unb64 = (str) => { const s = str.replace(/\s/g, ""); const bin = atob(s); return Uint8Array.from(bin, (c) => c.charCodeAt(0)); };
 
 // ---- public key blob + fingerprint ------------------------------------------------------------------
-// The ssh-ed25519 public blob: string "ssh-ed25519" ‖ string pubkey(32).
 export function publicBlob(rawPub) {
   if (!(rawPub instanceof Uint8Array) || rawPub.length !== 32) throw new Error("ssh-sig: ed25519 public key wants 32 bytes");
   return concat([sshString(KEYTYPE), sshString(rawPub)]);
@@ -99,8 +91,6 @@ export async function sign(message, { namespace, privateKey, rawPub, hash = DEFA
 }
 
 // ---- verify: check any armored SSHSIG (incl. ssh-keygen -Y sign output) ------------------------------
-// Returns { ok, by: SHA256 fingerprint, rawPub, namespace }. `expect.namespace` enforces the domain, and
-// `expect.rawPub` pins the signer (verify-from-anyone; the pin is the trust decision, as elsewhere).
 export async function verify(message, armored, expect = {}, opts = {}) {
   const subtle = subtleOf(opts);
   const blob = dearmor(armored);

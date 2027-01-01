@@ -1,20 +1,4 @@
-// scripts/workflow-gaps.mjs — what would actions-enough refuse to run, and why.
-//
-//   node scripts/workflow-gaps.mjs [repo-path ...]        (default: this repo)
-//
-// Runs `git-enough`'s OWN classifier over every `.github/workflows/*.yml` it is pointed at, so the
-// answer is the interpreter's rather than a reader's opinion. `docs/actions-enough.md` asks for
-// exactly this under *Shell steps with no capability yet* — "enumerate the handful… and decide
-// per-case" — and it kept not happening because by hand it is tedious and stale the next day.
-//
-// A STEP IS NOT ONE THING, WHICH IS THE FINDING THIS EXISTS TO SHOW.
-//
-// The interpreter classifies a STEP, and `run: |` holds a BLOCK. A block that runs `git submodule
-// update`, tests a path with `[ -f ]`, and appends to `$GITHUB_OUTPUT` is three different problems
-// wearing one `run-shell`. Reporting the first thing that matched would make the gap look like a
-// list of small decisions when it is mostly a handful of steps that each need several answers — so
-// every bucket a step touches is reported, and the steps touching more than one are counted
-// separately. Those are the expensive ones.
+// what would actions-enough refuse to run, and why.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,10 +21,7 @@ const BUCKETS = [
    "the only bucket a shell interpreter would actually close."],
 ];
 
-// Not a bucket: a cross-cutting property. `$GITHUB_OUTPUT` and friends are files the HOSTED RUNNER
-// creates and reads back between steps. A shell interpreter would run these lines happily and the
-// value would go nowhere — worse than refusing. The runner owns this contract however much shell
-// it learns, so it is counted apart from the shape question.
+// Not a bucket: a cross-cutting property.
 const RUNNER_CONTRACT = /\$\{?GITHUB_(OUTPUT|ENV|STATE|STEP_SUMMARY|PATH)\b/;
 
 const kinds = new Map();

@@ -1,7 +1,4 @@
-// Unit: git-enough/bottle.mjs — the git bottle vends git-enough over the probe line, gated by the consent
-// ladder. Rung-0 reads flow with no prompt; a Rung-1 commit needs a fresh confirmation, persists, and the
-// log/files read it back; an unconfirmed Rung-1 op and an unknown op are refused (and write nothing).
-// Run: node git-enough/bottle.test.mjs
+// Unit: git-enough/bottle.mjs — the git bottle vends git-enough over the probe line, gated by the consent ladder.
 import { gitBottleSession, serveOnHello } from "./bottle.mjs";
 import { repo } from "./repo.mjs";
 import { request } from "../composer/probe-line.mjs";
@@ -49,9 +46,7 @@ async function run() {
   out = await drive(request({ id: "u1", op: "git.nope", confirmed: true }));
   ok(out.some((f) => f.reason && /no such op/.test(f.reason)), "unknown op refused: " + JSON.stringify(out.map((f) => f.reason).filter(Boolean)));
 
-  // 6. THE BOOT GATE — serveOnHello proves the bottle's own domain-anchored attestation before it offers
-  //    anything. Valid for its own host + the pinned key → READY announced; wrong host / wrong key / no
-  //    attestation → it offers nothing (no READY ever posted).
+  // 6. THE BOOT GATE — serveOnHello proves the bottle's own domain-anchored attestation before it offers anything.
   const READY = "probe.line.ready/v1";
   const fakeWin = (hostFull) => {
     const win = { location: { host: hostFull }, posted: [], _l: [] };

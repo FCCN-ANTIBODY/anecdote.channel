@@ -1,6 +1,4 @@
 // Unit: vault/vault-client.mjs — the delivered vault client wraps a probe invoke into a small seekable API.
-// It sends the right op, carries confirmed:true only for the Rung-1 `promote`, and returns the op's data frame.
-// It holds no bytes and no handle. Run: node vault/vault-client.test.mjs
 import { makeVaultClient } from "./vault-client.mjs";
 
 let fails = 0;

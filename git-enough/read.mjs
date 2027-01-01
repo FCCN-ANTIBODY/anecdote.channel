@@ -1,5 +1,4 @@
-// git-enough/read.mjs — parse commit + tree objects and walk a tree. The human/inspection side of the
-// object store (and what the LM-as-historian will use to walk history). Pure, browser-native.
+// parse commit + tree objects and walk a tree.
 
 const dec = new TextDecoder();
 
@@ -37,8 +36,7 @@ export function parseTree(content) {
   return out;
 }
 
-// Walk a tree recursively over an objects Map (oid → {type, content}), yielding every blob as
-// { path, mode, oid, size }. Directories (mode 40000) recurse; sizes are null if the blob is absent.
+// Walk a tree recursively over an objects Map.
 export function* walkTree(objects, treeOid, prefix = "") {
   const t = objects.get(treeOid);
   if (!t || t.type !== "tree") return;

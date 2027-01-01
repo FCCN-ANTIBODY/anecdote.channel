@@ -1,36 +1,11 @@
 // anecdote/v1 — the payload a CONFIRMED send hands off (CONSTITUTION §"Mobile LLM" / §"Responses").
-//
-// This is the schema that route.prepare's {to, label, text} grows into when a statement actually
-// leaves the device. It stays in the same spirit as the rest of the channel: a pure core with no
-// DOM, no network, no event loop, and the one heavy primitive (hashing) behind a single seam, the
-// way the reducer keeps the embedder behind one. It BUILDS and VALIDATES the object; it never
-// transmits and it never signs (signing is the next slice — see "The signing seam" below).
-//
-// The shape, in one breath:
-//
-//   { schema:"anecdote/v1", to, label, body:[ <part>, … ] }
-//
-// where body[0] is always the TEXT statement (the thing you typed, reduced to `label`), and any
-// further parts are ATTACHMENTS. The crux — drawn straight from the boundary work, where a GeoJSON
-// boundary proved an anecdote's content "could be anything":
-//
-//   anecdote does NOT host arbitrary files. Text rides inline; everything else (an image, a
-//   GeoJSON shape, a citation) rides as a REFERENCE — a receipt that says "I have these bytes and
-//   they came from here": a content hash + a provenance source, optionally a pointer to YOUR local
-//   references data-pile that holds them, and optionally the bytes themselves when you choose to
-//   include a copy. The canonical thing is the receipt; the bytes are licensable from your pile
-//   consentfully, never hosted here. (See docs/anecdote-schema.md.)
 
 export const SCHEMA = "anecdote/v1";
 
-// Above this many bytes, an attachment will not carry an inline copy even if you asked to include
-// one — the receipt still goes (hash + source + pile), the bytes stay in your references pile.
-// Text is never subject to this; it is the statement and always rides inline.
+// Above this many bytes, an attachment will not carry an inline copy even if you asked to include one.
 export const INLINE_MAX = 64 * 1024;
 
 // ---- the hashing seam (the only heavy primitive) -------------------------------------------------
-// hash(bytes) -> "sha256:<hex>". Works in the browser (SubtleCrypto) and in Node (node:crypto) with
-// no dependency and no network. Pluggable like the reducer's embedder: pass your own to build/verify.
 export async function defaultHash(bytes) {
   const u8 = toBytes(bytes);
   if (globalThis.crypto && globalThis.crypto.subtle) {
@@ -43,27 +18,13 @@ export async function defaultHash(bytes) {
 
 // ---- parts ---------------------------------------------------------------------------------------
 
-// The statement you typed, reduced to its label. Always body[0], always inline. `text` is the raw
-// utterance (kept verbatim — anecdote never rewrites you); `label` is the reducer's fewest-verbs
-// subject that rides along.
+// The statement you typed, reduced to its label. Always body[0], always inline.
 export function textPart(text, label) {
   if (typeof text !== "string" || text.trim() === "") throw new Error("anecdote: empty statement");
   return { kind: "text", text, label: label || "" };
 }
 
 // Turn raw bytes you want to attach into a REFERENCE part — a receipt, not a hosted file.
-//
-//   attachment = { mediaType, bytes, source, pile?, include? }
-//     mediaType  e.g. "image/jpeg", "application/geo+json", "text/plain"
-//     bytes      Uint8Array | string (the content you are citing)
-//     source     where it came from — a URL, a citation, "drawn by me" (provenance, "came from here")
-//     pile       optional id/url of YOUR references data-pile that holds the bytes
-//     include    if true, also carry an inline copy (subject to INLINE_MAX)
-//
-// Returns { kind:"ref", mediaType, hash, source, pile?, bytes?(base64), receipt }. The `receipt` is
-// the UNSIGNED possession+provenance attestation — the exact object a signer will later sign to make
-// it "something signed to say you have it, and it came from here". This function computes the hash
-// (the "you have it" proof) but does not sign.
 export async function reference(attachment, opts = {}) {
   const { mediaType, bytes, source, pile, include = false } = attachment;
   if (!mediaType) throw new Error("anecdote: reference needs a mediaType");
@@ -80,18 +41,14 @@ export async function reference(attachment, opts = {}) {
     if (u8.length <= inlineMax) part.bytes = b64(u8);
     else part.dropped_inline = { reason: "over inlineMax", bytes_len: u8.length, inlineMax };
   }
-  // The receipt is what gets signed: it binds the content (hash) to its origin (source) and, when
-  // known, to the pile that vouches it is held. No timestamp here — determinism is the core's job;
-  // a signer adds time/identity at signing.
+  // The receipt is what gets signed: it binds the content (hash) to its origin.
   part.receipt = { schema: "anecdote.receipt/v1", hash: digest, source, ...(pile ? { pile } : {}) };
   return part;
 }
 
 // ---- build ---------------------------------------------------------------------------------------
 
-// Assemble an anecdote/v1 from a routed statement plus optional attachments. `routed` is what
-// route.prepare returns ({ to, label, text }); `attachments` are raw {mediaType, bytes, source, …}
-// descriptors (NOT yet references) — this turns each into a receipt via `reference`.
+// Assemble an anecdote/v1 from a routed statement plus optional attachments.
 export async function build(routed, attachments = [], opts = {}) {
   const { to, label, text } = routed || {};
   if (!to || !to.id) throw new Error("anecdote: missing destination (route.prepare first)");
@@ -102,9 +59,7 @@ export async function build(routed, attachments = [], opts = {}) {
 
 // ---- validate (shape, sync) ----------------------------------------------------------------------
 
-// Structural check only — does this look like a well-formed anecdote/v1? Returns { ok, errors }.
-// It does NOT recompute hashes or check signatures (see `verify` for the hash check). The platform
-// can run this on anything it receives without holding any bytes.
+// Structural check only — does this look like a well-formed anecdote/v1?
 export function validate(a) {
   const errors = [];
   const bad = (m) => errors.push(m);
@@ -134,10 +89,7 @@ export function validate(a) {
 
 // ---- verify (hash, async) ------------------------------------------------------------------------
 
-// For every reference that chose to INCLUDE an inline copy, recompute its hash and confirm it
-// matches the receipt — i.e. the carried bytes really are the ones the receipt promises. References
-// that carry no inline copy are reported as { resolvable: false } (their bytes live in a pile and
-// are fetched/licensed elsewhere — out of scope here). Returns { ok, checked, errors }.
+// For every reference that chose to INCLUDE an inline copy, recompute its hash and confirm it matches the receipt.
 export async function verify(a, opts = {}) {
   const shape = validate(a);
   if (!shape.ok) return { ok: false, checked: 0, errors: shape.errors };
@@ -174,10 +126,4 @@ function unb64(s) {
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8;
 }
 
-// The signing seam (next slice): a confirmed send signs `body[i].receipt` (and ultimately the whole
-// envelope) with the constituent's revocable-nonce identity + the Mobile LLM's co-signature
-// (CONSTITUTION §"Mobile LLM": the on-device agent intends to co-sign any submission it touches).
-// This module deliberately stops at the unsigned receipt so the signature primitive can drop in
-// behind one seam, exactly as the embedder/namer and the hash do. How the platform VALIDATES a
-// receipt it cannot see the bytes for (signature + hash now; pile-resolution under license later) is
-// the open question recorded in docs/anecdote-schema.md.
+// The signing seam (next slice): a confirmed send signs `body[i].receipt`.

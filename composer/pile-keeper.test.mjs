@@ -1,10 +1,4 @@
-// Unit: composer/pile-keeper.mjs — the D8 keeper: keyring adoption/forget (residue-free), the
-// hash-chained chronicle, the origin→pile binding, and the vended capability (pull/verify/decrypt
-// trove-side, display frames out, the identity never crossing) — driven through a real elevatedSession
-// against a fixture feed produced with the mirrored consumer core's own primitives. Also the D5 drift
-// guard: the composer mirrors of feed-open/age-open must stay byte-identical to data-pile's bin (the
-// source of truth), checked when the sibling checkout is present.
-// Run: node composer/pile-keeper.test.mjs
+// Unit: composer/pile-keeper.mjs — the D8 keeper: keyring adoption/forget.
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
@@ -127,8 +121,7 @@ for (const bad of ["https://parks-2026.bottles.anecdote.channel", "https://a.b.t
      "a room cannot adopt for another name");
 }
 
-// 5. the D5 drift guard: the composer mirrors match data-pile's bin byte-for-byte (minus the one
-// provenance line), when the sibling checkout is present.
+// 5. the D5 drift guard: the composer mirrors match data-pile's bin byte-for-byte.
 {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
   const dp = process.env.DP_REPO || join(root, "..", "data-pile");

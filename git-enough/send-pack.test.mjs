@@ -1,6 +1,4 @@
-// Tests for smart-HTTP send-pack (phase 3). The FULL push path — discover, pack, send, parse report — is
-// run against a real `git receive-pack` (the exact program GitHub's HTTP backend runs) via an injected
-// fetch; only the literal network socket is left for a live push. Run: node git-enough/send-pack.test.mjs
+// Tests for smart-HTTP send-pack (phase 3).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,8 +15,7 @@ const dirs = [];
 function bareRepo() { const d = mkdtempSync(join(tmpdir(), "git-enough-remote-")); execFileSync("git", ["init", "-q", "--bare", d]); dirs.push(d); return d; }
 const revParse = (bare, ref) => { try { return execFileSync("git", ["--git-dir", bare, "rev-parse", ref], { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return null; } };
 
-// An injected fetch backed by the local `git receive-pack` — the same program GitHub runs behind the
-// smart-HTTP endpoints. GET → advertise-refs; POST → process the request from stdin.
+// An injected fetch backed by the local `git receive-pack`.
 function fetchFor(bare) {
   return async (url, opts = {}) => {
     const out = url.includes("/info/refs")

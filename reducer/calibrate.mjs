@@ -1,16 +1,4 @@
-// Threshold calibration for the real instrument.
-//   node reducer/calibrate.mjs
-//
-// The toy embedder's thresholds (assignT=0.5, mergeT=0.62) are tuned for bag-of-words cosine.
-// all-MiniLM is 384-dim and its cosine distribution is different — unrelated sentences rarely
-// sit near zero, paraphrases sit high — so the reducer needs its OWN numbers. This harness
-// embeds labeled SAME/DIFFERENT pairs and recommends assignT/mergeT that separate them.
-//
-// It compares the FEWEST-VERBS NAMES, not the raw utterances, because assign()/ratchet() embed
-// a label's name — calibration must mirror what the reducer actually compares.
-//
-// Skips cleanly (exit 0) when the package or the vendored weights are absent, so it is safe to
-// run in any checkout; it only does real work once `node reducer/weights.mjs fetch` has run.
+// Threshold calibration for the real instrument. node reducer/calibrate.mjs
 
 import { cos } from "./reducer.mjs";
 import { fewestVerbs, makeMiniLmEmbed, makeNamer } from "./embedders.mjs";
@@ -43,8 +31,7 @@ const DIFFERENT = [
 ];
 
 const embed = await makeMiniLmEmbed();
-// Calibrate over whatever names the reducer will actually mint: the generative namer if it's
-// vendored, else the heuristic. Thresholds then reflect the real naming in use.
+// Calibrate over whatever names the reducer will actually mint.
 const name = (await namerPresent()) ? await makeNamer() : fewestVerbs;
 if (name !== fewestVerbs) console.log(`(naming via generative namer ${namerVersion()})`);
 const score = async ([a, b]) => cos(await embed(await name(a)), await embed(await name(b)));
@@ -73,8 +60,7 @@ if (margin > 0.02) {
   mergeT = r3(D.max + margin * 0.67);
   note = `clean separation (margin ${r3(margin)}): both thresholds sit between the classes.`;
 } else {
-  // Overlap: keep DIFFERENT-precision = 1 by sitting just above the worst false-friend, and
-  // accept that the lowest-similarity true synonyms may not auto-collide (report the cost).
+  // Overlap: keep DIFFERENT-precision = 1 by sitting just above the worst false-friend, and accept…
   assignT = r3(D.max + 0.01);
   mergeT = r3(D.max + 0.03);
   const missed = same.filter((x) => x < assignT).length;

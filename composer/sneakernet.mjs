@@ -1,25 +1,4 @@
-// composer/sneakernet.mjs — THE SNEAKERNET (civic-node #72; docs/dark-mode.md "from polling pull to
-// cascading push"). Everyone carries the last snapshots they saw — not even in agreement, but all
-// signed, all stamped — and drops off whatever is NEWER THAN YOURS, in stacks: every Atlas they
-// carry, offered as one gesture, to goddamn anybody. This module is the pure innards: it composes
-// atlas.snapshot/v1 (the record an Atlas signs — atlas bin/snapshot, "real at one time") with
-// transfer.mjs's three concerns, adding only the sneakernet's own law:
-//
-//   the STACK    — each carried snapshot rides as a carrier-signed transfer (kind "atlas.snapshot";
-//                  the envelope's `by` is the drop-off provenance — who handed it over, never
-//                  identity theater), and the whole set is layout-attested (packLayout), so an
-//                  intruder tile or a missing one is caught by the set, not the eye.
-//   the DROP-OFF — per canonical Atlas (id + the Atlas's own signer), take the newer stamp, keep
-//                  yours where yours is newer, NEVER regress; a copy under a different signer never
-//                  replaces the canon in hand (a new canon is a decision, not a drop-off).
-//   the MASK     — delivering your whole set is possible but DELIBERATE; the ordinary offer is the
-//                  constituency bisect's move: intersect what you both carry and offer the overlap.
-//
-// Chaos-tolerant by law (atlas CONSTITUTION "my record is one record, reachable or not"): the soup
-// of stale-but-once-true dates converges because every copy is signed and stamped — verification is
-// from anyone; the friend list gates action only. No new crypto; no clocks minted here (dates come
-// stamped inside the snapshots; `now` for accepted_at is the caller's claim). One hop of carrying —
-// what you took is now yours to offer, no transitive claims.
+// THE SNEAKERNET (civic-node #72; docs/dark-mode.md "from polling pull to cascading push").
 
 import { attest, verifyAttestation, canonicalize } from "./sign.mjs";
 import { defaultHash } from "./anecdote.mjs";
@@ -43,8 +22,7 @@ export async function verifySnapshotRecord(snapshot, { signer = null } = {}) {
   return { ok: true, trusted: !!signer && att.by === signer, by: att.by, at: snapshot.at, atlas: snapshot.atlas };
 }
 
-// two copies of ONE canon (same atlas, same signer) order by their stamped dates; anything else is
-// two canons — never two dates of one.
+// two copies of ONE canon (same atlas, same signer) order by their stamped dates; anything else is two canons.
 export function newerOf(a, b) {
   if (a.atlas !== b.atlas || a.sig?.by !== b.sig?.by) return { comparable: false };
   const ta = Date.parse(a.at), tb = Date.parse(b.at);
@@ -77,8 +55,6 @@ export async function packStack(snapshots, identity, { shape = {}, ...opts } = {
 }
 
 // ---- the drop-off: merge a received stack into what you keep; newest per canon; never regress ----------
-// kept: the device's kept copies (array of atlas.snapshot-kept/v1). Returns the new kept array plus
-// the honest account of what happened to every tile — taken / already-newer / refused, all named.
 export async function receiveStack({ layout, tiles }, kept = [], { now, friends = [], pins = {} } = {}) {
   if (!now) throw new Error("sneakernet: receiveStack needs `now` — accepted_at is the receiver's own claim");
   const lay = await verifyLayout(layout, tiles, { friends });
@@ -115,8 +91,7 @@ export async function receiveStack({ layout, tiles }, kept = [], { now, friends 
   return { kept: [...keptBy.values()], taken, keptNewer, refused, layout: lay };
 }
 
-// convenience for the exchange gesture: what each side would OFFER the other under the mask — the
-// atlases you both carry (the ordinary offer), with the full-set offer left a deliberate act.
+// convenience for the exchange gesture: what each side would OFFER the other under the mask.
 export function overlapOf(mineCarried, theirsCarried) {
   const theirs = new Set(theirsCarried || []);
   return (mineCarried || []).filter((a) => theirs.has(a)).sort();

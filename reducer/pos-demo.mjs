@@ -1,7 +1,4 @@
-// reducer/pos-demo.mjs — the companion study, in situ: the stopword strip (content) vs POS focal selection,
-// side by side, on the recipe, an agenda, and a messy news-export. Plus footprint, per-sentence latency, the
-// same stall through doc-nodemap's namer seam, and the same grouper wall.
-//   node reducer/pos-demo.mjs
+// the companion study, in situ: the stopword strip.
 import { content } from "./embedders.mjs";
 import { tag, focal, posNamer, tables } from "./pos-tag.mjs";
 import { subtractiveNamer, nodemap, locate, slice } from "./doc-nodemap.mjs";

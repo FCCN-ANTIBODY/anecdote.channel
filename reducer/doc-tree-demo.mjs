@@ -1,12 +1,7 @@
-// reducer/doc-tree-demo.mjs — study the label-reducer as a document reader over a dummy agenda.
-//   node reducer/doc-tree-demo.mjs
-// Uses the dependency-free toy embedder (word-overlap cosine): it proves the INDEX + DESCENT logic and
-// clusters by shared vocabulary; it cannot see synonymy (MiniLM's job). Watch which questions land on the
-// right block by cursor, and which honestly escape.
+// study the label-reducer as a document reader over a dummy agenda.
 import { buildTree, query, printTree } from "./doc-tree.mjs";
 
-// A dummy document shaped like a Fort Collins-style council agenda: linear blocks, plain vocabulary, the kind
-// of "massacred plain-text export" the real target looks like. Blank lines separate blocks (agenda items).
+// A dummy document shaped like a Fort Collins-style council agenda.
 const DOC = `City Council Regular Meeting Agenda
 
 The regular meeting of the City Council convenes on Tuesday, March 4, at 6:00 PM in Council Chambers, 300 Laporte Avenue.

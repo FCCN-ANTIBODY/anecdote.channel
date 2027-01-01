@@ -1,22 +1,4 @@
-// press/chamber.mjs — THE READING ROOM: the document a face is set in before it is shown.
-//
-// D15: "Viewing a bottle is always the sterile experience." A face is somebody else's bytes, so it is read
-// in a `data:` chamber (composer/probe-line.mjs spawnChamber): no origin, no storage, no network, no keys.
-// This module builds that chamber's document. It is a string builder and nothing else — pure, so every
-// promise below is checked by a test that never opens a browser.
-//
-// WHAT THE CHAMBER MAY DO, AND THE ONE THING IT MAY ASK.
-//   - Its Content-Security-Policy is `default-src 'none'`. Styles are inline, images and fonts only `data:`,
-//     and SCRIPT runs only under a per-render nonce — so the one script in the room is ours, and whatever
-//     <script> a bottle carried is inert markup. Bottles hold anything; we treat all of it as not-code.
-//   - Ours does one thing: when a link is pressed it ASKS, down the probe line, `press.follow {href}`. The
-//     chamber goes nowhere itself. Where a link leads — another path in this bottle, another bottle, or out
-//     of the constellation entirely — is the Elevated press's decision, made where the person can see it.
-//
-// STYLES MATCH BY CONSTRUCTION, NOT INHERITANCE (docs/intermediates.md). CSS does not cross an origin
-// boundary, and a data: chamber has no origin to cross from, so the design tokens are passed in as text and
-// inlined. The faces arrive as `data:` URLs or not at all; without them the token stacks fall back to
-// Georgia and Courier, which is the design system's own stated fallback.
+// THE READING ROOM: the document a face is set in before it is shown.
 
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -43,8 +25,7 @@ function fontFaces(fonts = {}) {
   return css;
 }
 
-// The reading page's own use of the tokens. Two voices, as everywhere: the display serif says the loud
-// thing (headings), the mono says the small true thing (everything else).
+// The reading page's own use of the tokens.
 const READING = `
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;padding:var(--space-6,32px) var(--space-5,24px) var(--space-9,96px);background:var(--paper,#fff);color:var(--text-body,#2b2b2b);
@@ -73,9 +54,7 @@ function gapNote(gaps) {
     gaps.map((g) => "<li>" + esc(g) + "</li>").join("") + "</ul></aside>";
 }
 
-// Build the chamber document for a resolved face (press/face.mjs). `nonce` must be fresh per render.
-//   tokens  the design-system CSS as text (colors + spacing + typography), inlined
-//   fonts   { display?, mono? } as data: URLs
+// Build the chamber document for a resolved face (press/face.mjs).
 export function chamberFor(face, { nonce, tokens = "", fonts = {} } = {}) {
   if (!nonce || !/^[A-Za-z0-9+/_-]{16,}$/.test(nonce)) throw new Error("chamber: a fresh nonce is required");
   const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp(nonce)}">` +
@@ -83,9 +62,7 @@ export function chamberFor(face, { nonce, tokens = "", fonts = {} } = {}) {
   const style = `<style>${fontFaces(fonts)}${tokens}${READING}</style>`;
 
   if (face.face === "none" && face.unreachable) {
-    // DID NOT ANSWER is a different fact from NOTHING HERE, and saying the second when the first is true
-    // would be a lie about somebody's place. No network came back at all: DNS may not know the name yet,
-    // or this device is offline.
+    // DID NOT ANSWER is a different fact from NOTHING HERE, and saying the second when the first is true would…
     return `<!doctype html><html lang="en"><head>${head}<title>did not answer</title>${style}</head><body><main class="none">` +
       `<h1>This name did not answer.</h1><p><code>${esc(face.unreachable)}</code> could not be reached from here. It may not be laid yet, or this device may be offline. Nothing is known about what is there.</p></main></body></html>`;
   }
@@ -96,9 +73,7 @@ export function chamberFor(face, { nonce, tokens = "", fonts = {} } = {}) {
   }
 
   if (!face.fragment) {
-    // A whole document came out of the bottle's own layout chain. It keeps its shape; the room's rules go
-    // in FIRST — the policy must be parsed before anything it governs — and its stylesheet links, which
-    // cannot load here, are backed by the reading styles so it is never a bare wall of Times.
+    // A whole document came out of the bottle's own layout chain.
     const doc = String(face.html);
     const inject = head + style;
     if (/<head[^>]*>/i.test(doc)) return doc.replace(/<head[^>]*>/i, (m) => m + inject) .replace(/<\/body>/i, gapNote(face.gaps) + "</body>");

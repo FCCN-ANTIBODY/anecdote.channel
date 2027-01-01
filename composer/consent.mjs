@@ -1,25 +1,4 @@
-// composer/consent.mjs — the revocable nonce + the local trove (CONSTITUTION §"Aggregation").
-//
-// This is where a constituent's POWER over their own data lives. Two ideas, one store:
-//
-//   1. THE NONCE. Every anecdote you send carries a per-submission `nonce` — a random, unlinkable
-//      handle bound under your signature (composer/sign.mjs). It anonymizes (it is not your name and
-//      links to nothing) and it is REVOCABLE: presenting a signed revocation for a nonce withdraws
-//      that contribution from every dataset Anecdote offers. Removal of consent is a first-class,
-//      cryptographic act, not a support ticket.
-//
-//   2. THE TROVE. anecdote.channel is the domain-scoped space where "all of the nonsense lives" —
-//      so this is the natural home for the COMPLETE local record of everything you ever transmitted.
-//      Each receipt keeps the exact signed bytes you sent (the `film` — the same bytes a QR encodes,
-//      so the exact QR you saw is reproducible forever from a few hundred bytes, no pixels stored).
-//      You can list it all, see each one's status, and at any age: KEEP it (let it keep being offered
-//      and earning in the city's live polls) or REVOKE it (pull it). Practical fulfilment of
-//      revocation across old datasets is a real challenge, deliberately out of scope here — this is
-//      the constituent-side ledger and the signed instrument that demands it.
-//
-// Pure core in the house style: it takes a `store` ({get,set,delete}, the reducer's domain-scoped
-// contract) and never reaches the network. Revocations are signed with the same primitive that signs
-// anecdotes (sign.attest), so only the original signer can revoke their own contribution.
+// the revocable nonce + the local trove (CONSTITUTION §"Aggregation").
 
 import { attest, verifyAttestation, canonicalize } from "./sign.mjs";
 
@@ -27,15 +6,13 @@ export const RECEIPT = "anecdote.receipt/v1";
 export const REVOCATION = "anecdote.revocation/v1";
 const TROVE_KEY = "anecdote:trove";
 
-// A fresh, unlinkable handle. Random (not derived from identity), so the platform can tie a
-// contribution to a revocable slot without ever linking your submissions to each other or to you.
+// A fresh, unlinkable handle. Random (not derived from identity), so the platform can tie a contribution…
 export function mintNonce(opts = {}) {
   const rng = opts.randomBytes || ((n) => { const u = new Uint8Array(n); globalThis.crypto.getRandomValues(u); return u; });
   return "nonce:" + b64url(rng(16));
 }
 
-// The QR seed: the exact bytes a confirmed send transmits. The QR image is a deterministic render of
-// these bytes, so storing the seed IS storing "the exact QR you saw" — recoverable in full, forever.
+// The QR seed: the exact bytes a confirmed send transmits.
 export function film(signed) { return canonicalize(signed); }
 
 async function readTrove(store) {
@@ -44,8 +21,7 @@ async function readTrove(store) {
 }
 async function writeTrove(store, trove) { await store.set(TROVE_KEY, JSON.stringify(trove)); }
 
-// Record a sent anecdote into the trove. Requires a signed anecdote carrying its bound nonce. Idempotent
-// per nonce. Returns the stored receipt.
+// Record a sent anecdote into the trove. Requires a signed anecdote carrying its bound nonce.
 export async function record(store, signed) {
   if (!signed || !signed.sig) throw new Error("consent: only a signed anecdote can be recorded");
   if (!signed.nonce) throw new Error("consent: signed anecdote has no nonce to track it by");
@@ -72,9 +48,7 @@ export async function record(store, signed) {
 export async function list(store) { return Object.values(await readTrove(store)); }
 export async function get(store, nonce) { return (await readTrove(store))[nonce] || null; }
 
-// Withdraw consent for one contribution. Produces a SIGNED revocation — the artifact you transmit to
-// pull your data — and marks the local receipt revoked. Only the ORIGINAL signer can revoke: the
-// identity's fingerprint must match the contribution's `by`. Returns the signed revocation.
+// Withdraw consent for one contribution.
 export async function revoke(store, nonce, identity, opts = {}) {
   const trove = await readTrove(store);
   const receipt = trove[nonce];
@@ -99,17 +73,14 @@ export async function verifyRevocation(receiptOrSigned, revocation, opts = {}) {
   return { ok: v.ok && errors.length === 0, by: v.by, errors };
 }
 
-// Hard local delete — forget a receipt entirely (distinct from revoke, which keeps the record but
-// marks it withdrawn). Forgetting does NOT itself withdraw consent already given; revoke first.
+// Hard local delete — forget a receipt entirely.
 export async function forget(store, nonce) {
   const trove = await readTrove(store);
   delete trove[nonce];
   await writeTrove(store, trove);
 }
 
-// Record the async delivery status of a contribution — the seam behind the promise that you will
-// know if your input was not accepted. `delivery` is { state, placement, at? }; the page reads it to
-// become the detail view of its own submission. Also files the placement under "where your data is."
+// Record the async delivery status of a contribution.
 export async function recordDelivery(store, nonce, delivery) {
   const trove = await readTrove(store);
   const receipt = trove[nonce];
@@ -122,8 +93,7 @@ export async function recordDelivery(store, nonce, delivery) {
   return receipt;
 }
 
-// Merge platform-reported placements/earnings into a receipt — "where your data is now and what it
-// has earned for you." The platform feeds these; the core only holds the surface. Returns the receipt.
+// Merge platform-reported placements/earnings into a receipt.
 export async function recordPlacements(store, nonce, placements) {
   const trove = await readTrove(store);
   const receipt = trove[nonce];
@@ -134,11 +104,6 @@ export async function recordPlacements(store, nonce, placements) {
 }
 
 // ---- STANDING GRANTS (probe-line Edge 3) --------------------------------------------------------
-// The behavior-shaped cousin of the nonce. Where a NONCE governs one ARTIFACT you sent, a GRANT governs
-// one standing BEHAVIOR that runs on your behalf over time (the git-enough staging beat, slow LM
-// indexing). Same signing primitive (attest), same store, same "only the original signer may revoke,"
-// same tombstone-on-revoke. So owning a running behavior is expressed with the exact machinery as owning
-// a sent artifact. See docs/probe-line-consent.md (Rung 2 of the consent ladder).
 
 export const GRANT = "probe.grant/v1";
 export const GRANT_RECORD = "probe.grant.record/v1";
@@ -151,9 +116,7 @@ function nowISO(opts = {}) { return opts.now || new Date().toISOString(); }
 async function readGrants(store) { const raw = await store.get(GRANTS_KEY); return raw ? JSON.parse(raw) : {}; }
 async function writeGrants(store, g) { await store.set(GRANTS_KEY, JSON.stringify(g)); }
 
-// Mint a standing grant: an explicit, SIGNED authorization for one behavior over a scope — the Rung-2
-// analogue of a confirmed send. `spec` = { behavior, scope?, cadence?, basis?, expiry? }. Returns the
-// stored record: the attested grant kept whole (re-verifiable) plus mutable bookkeeping outside it.
+// Mint a standing grant: an explicit, SIGNED authorization for one behavior over a scope.
 export async function mintGrant(store, spec, identity, opts = {}) {
   if (!spec || !spec.behavior) throw new Error("consent: a grant needs a behavior");
   const rng = opts.randomBytes || ((n) => { const u = new Uint8Array(n); globalThis.crypto.getRandomValues(u); return u; });
@@ -197,14 +160,12 @@ export function grantLive(record, opts = {}) {
   return !!record && record.status === "live" && !grantExpired(record, opts);
 }
 
-// The behaviors currently authorized to run — what the "running on my behalf" panel and the phase-2
-// authorize() gate read. Live = not revoked and not expired.
+// The behaviors currently authorized to run.
 export async function liveGrants(store, opts = {}) {
   return (await listGrants(store)).filter((r) => grantLive(r, opts));
 }
 
-// Note that a granted behavior acted — feeds the panel's "last activity" without touching the signed
-// grant (so re-verification still holds).
+// Note that a granted behavior acted — feeds the panel's "last activity" without touching the signed grant.
 export async function touchGrant(store, id, opts = {}) {
   const grants = await readGrants(store);
   const record = grants[id];
@@ -214,9 +175,7 @@ export async function touchGrant(store, id, opts = {}) {
   return record;
 }
 
-// Withdraw a standing grant: produce a SIGNED revocation (the instrument that proves you stopped it) and
-// mark the record revoked. Only the ORIGINAL granter may revoke — the identity's fingerprint must match
-// the grant's `by`. Returns the signed revocation (the runtime also sends a `cancel`/`port.close()`).
+// Withdraw a standing grant: produce a SIGNED revocation.
 export async function revokeGrant(store, id, identity, opts = {}) {
   const grants = await readGrants(store);
   const record = grants[id];
@@ -249,8 +208,7 @@ export async function verifyGrantRevocation(record, revocation, opts = {}) {
   return { ok: v.ok && errors.length === 0, by: v.by, errors };
 }
 
-// Hard local delete of a grant record (distinct from revoke, which keeps the tombstone). Forgetting does
-// NOT withdraw a grant already relied upon; revoke first.
+// Hard local delete of a grant record (distinct from revoke, which keeps the tombstone).
 export async function forgetGrant(store, id) {
   const grants = await readGrants(store);
   delete grants[id];

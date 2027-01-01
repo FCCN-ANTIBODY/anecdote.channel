@@ -1,6 +1,4 @@
-// Unit: vault/vault-store.mjs — the seekable shard VFS. Range reads span members; only touched members page
-// in; the working set is bounded (LRU evicts); verified bytes accrue only when a member hash checks; a lying
-// member is dropped, not served. Run: node vault/vault-store.test.mjs
+// Unit: vault/vault-store.mjs — the seekable shard VFS.
 import { vaultStore } from "./vault-store.mjs";
 
 let fails = 0;

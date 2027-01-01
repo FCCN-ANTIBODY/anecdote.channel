@@ -1,6 +1,4 @@
-// Integration: git-enough vended over the probe line, mediated by the consent gate. Read ops (Rung 0)
-// auto-run; commit/push/clone (Rung 1) need a confirm (or a covering grant); a cancel abandons a commit
-// atomically. push/clone go through a real local `git` via an injected fetch. Run: node git-enough/probe-ops.test.mjs
+// Integration: git-enough vended over the probe line, mediated by the consent gate.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -130,9 +128,7 @@ try {
     await s.handle(request({ id: "FF4", op: "git.fast-forward", confirmed: true, input: { ref: "refs/heads/feature", to: "0".repeat(40) } }));
     ok(frames.find((f) => f.type === ERROR && f.id === "FF4" && /not present/.test(f.reason)), "ff to an absent target is refused");
   }
-  // 7. init -> bytes -> load: a newborn repo round-trips through the bytes the data pile persists. One
-  //    adapter INITs and hands back bytes; a FRESH adapter LOADs them and answers reads — "the pile retains
-  //    it between loads and feeds it back," a complete round-trip.
+  // 7. init -> bytes -> load: a newborn repo round-trips through the bytes the data pile persists.
   {
     const maker = repo();
     const { s, frames } = session(maker, {}, immediate);
@@ -152,8 +148,7 @@ try {
     const files = l.frames.find((f) => f.type === FRAME && f.id === "F" && f.files);
     ok(files && files.files.some((x) => x.path === "pile.yml") && files.files.some((x) => x.path === "README.md"), "the rehydrated pile answers git.files with its file-set");
   }
-  // 8. export: serialize the CURRENT repo (Rung 0) so the floor can re-persist after a mutation — the
-  //    load ∘ mutate ∘ export ∘ persist round-trip for any change, not just init.
+  // 8. export: serialize the CURRENT repo (Rung 0) so the floor can re-persist after a mutation.
   {
     const origin = repo();
     const { s, frames } = session(origin, {}, immediate);

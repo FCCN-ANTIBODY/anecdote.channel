@@ -1,10 +1,4 @@
-// scripts/page.test.mjs — RUN the page's own renderer against real data, with a DOM small enough
-// to fit in this file. Dependency-free, like everything else here.
-//
-// Why this exists: the listing vanished in production because a helper was deleted while one
-// caller survived. It threw, the catch swallowed it, and the page fell back to "Please Stand By."
-// — a silent, total failure that `node --check` cannot see because the syntax was fine. Parsing is
-// not running.
+// RUN the page's own renderer against real data, with a DOM small enough to fit in this file.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -13,13 +7,7 @@ import { join, dirname } from "node:path";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(join(ROOT, "index.html"), "utf8");
 
-// A FIXTURE, not sites.json. That file is generated at deploy and gitignored, so reading it here
-// passes on a machine that has run the resolver and fails everywhere else — which is exactly what
-// it did: green locally, ENOENT in CI, red for five commits. A test that depends on an artifact
-// tests the artifact.
-//
-// This covers every shape the renderer branches on: a served name, a shell that leaves, a shell
-// that is shielded, a name that is not answering, a node with extra roles, and an empty place.
+// A FIXTURE, not sites.json. That file is generated at deploy and gitignored.
 const data = {
   apex: "anecdote.channel",
   root: "colorado.anecdote.channel",
@@ -82,8 +70,7 @@ class El {
 class Frag extends El { constructor() { super("frag"); } cloneNode() { const f = new Frag(); f.children = this.children.map(clone); return f; } }
 const clone = (n) => { const c = new El(n.tagName); c.attrs = { ...n.attrs }; c._text = n._text; c.children = n.children.map(clone); return c; };
 
-// Build the <template> contents by hand from the page's own markup, so the test breaks if a
-// template loses an element the script reaches for.
+// Build the <template> contents by hand from the page's own markup.
 function parseTemplate(id) {
   const m = new RegExp(`<template id="${id}">([\\s\\S]*?)</template>`).exec(html);
   assert.ok(m, `template ${id} is missing from index.html`);

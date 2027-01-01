@@ -1,14 +1,4 @@
-// git-enough/objects.mjs — the git object layer, in vendorless browser-native JS (Milestone: Origin).
-//
-// The offline origin needs to speak git UNDERNEATH so a public GitHub repo can be a CLIENT of it — the
-// origin builds real git history locally and later PUSHES it out to the addressable downstream (see
-// docs/git-enough.md). "Compatible with git underneath, not a boy-scout about feature-completeness": this
-// file is phase 0 — the content-addressed object store (blob / tree / commit) with byte-identical object
-// ids, plus the on-disk loose encoding. Everything is native:
-//   - object ids are SHA-1 over "<type> <len>\0<content>" → crypto.subtle.digest('SHA-1')
-//   - loose objects are zlib-deflated → CompressionStream('deflate') (RFC 1950, exactly git's format)
-// No vendored zlib, no vendored sha. Runs identically in the browser and in Node; the tests cross-check
-// every id and byte against a real `git`.
+// the git object layer, in vendorless browser-native JS (Milestone: Origin).
 
 const enc = new TextEncoder();
 
@@ -45,9 +35,6 @@ export async function blob(content) {
 }
 
 // ---- trees ---------------------------------------------------------------------------------------
-// A tree entry is "<mode> <name>\0" ++ 20 raw sha bytes. Entries MUST be sorted the way git sorts them:
-// by name bytes, but a tree (mode 40000) sorts as if its name ended in "/". Modes: 100644 file,
-// 100755 exec, 120000 symlink, 40000 dir, 160000 gitlink.
 function treeSortKey(e) { return enc.encode(e.name + (e.mode === "40000" ? "/" : "")); }
 function byteLess(a, b) {
   const n = Math.min(a.length, b.length);
@@ -65,8 +52,6 @@ export async function tree(entries) {
 }
 
 // ---- commits -------------------------------------------------------------------------------------
-// "tree <hex>\n" ("parent <hex>\n")* "author <ident>\n" "committer <ident>\n" "\n" <message>.
-// An ident is "<name> <<email>> <epoch> <tz>", e.g. "Jane <j@x> 1700000000 +0000".
 function ident(who) { return `${who.name} <${who.email}> ${who.epoch} ${who.tz}`; }
 export function encodeCommit({ tree, parents = [], author, committer, message }) {
   const lines = [`tree ${tree}`];

@@ -1,16 +1,4 @@
-// press/markdown-more.mjs — the README dialect, as a PRE-PASS in front of markdown-enough.
-//
-// jekyll-enough/markdown.mjs is dumb on purpose ("No lists, tables, blockquotes, or images") and its own
-// AGENTS.md refuses widening it. But it has one property that makes widening unnecessary: RAW HTML BLOCKS
-// PASS THROUGH VERBATIM. So the blocks a README actually uses are upgraded to HTML here, before the enough
-// renderer sees them, and everything else reaches it untouched. The enough renderer stays enough; the press
-// — which reads other people's READMEs, a job the civic pages never had — brings its own reading glasses.
-//
-// It plugs in where build.mjs says a reader may be swapped: `buildSite(tree, { renderMarkdown })`.
-//
-// Upgraded: bullet and numbered lists (nested by indent), blockquotes, pipe tables, rules, and images —
-// which become a LINK carrying their alt text, because the chamber a face is read in has no network and a
-// broken image says less than the sentence its author wrote for it.
+// the README dialect, as a PRE-PASS in front of markdown-enough.
 
 import { render as renderEnough, inline } from "../jekyll-enough/markdown.mjs";
 

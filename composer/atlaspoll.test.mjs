@@ -1,6 +1,4 @@
-// Unit: the Atlas-fronted poll — anecdote.atlaspoll/v1. Build/sign/verify with the ok/trusted lineage
-// split, the content id, the custody accessors (age recipient + instigator), and a network-addressed
-// ballot answered against it. Run: node composer/atlaspoll.test.mjs
+// Unit: the Atlas-fronted poll — anecdote.atlaspoll/v1.
 import { generateIdentity } from "./sign.mjs";
 import { verifyBallot } from "./ballot.mjs";
 import { buildAtlasPoll, signAtlasPoll, verifyAtlasPoll, isAtlasPoll, atlasPollId,

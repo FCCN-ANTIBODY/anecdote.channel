@@ -1,11 +1,4 @@
-// git-enough/composite.mjs — resolve composite actions + bin shims for the interpreter (actions-enough
-// phase 2c). A composite action (`runs: { using: composite, steps: [...] }`) is opened to its inner steps,
-// which run through the SAME step map (workflow.mjs). A `run:` that invokes a repo `bin/X` is resolved:
-// if the bin is an `exec node X.mjs` SHIM it becomes a node step; if it is a bash/ruby program (bin/match's
-// matchmaker, a run.sh) it stays a NAMED GAP — the honest boundary of what runs on the device today.
-//
-// Backed by an injected readFile(path) -> string (the held tree in production; a real checkout in tests),
-// so this file does no I/O of its own and stays testable.
+// resolve composite actions + bin shims for the interpreter (actions-enough phase 2c).
 
 import { parseWorkflowSteps } from "./workflow.mjs";
 
@@ -22,8 +15,7 @@ export function makeResolver(readFile) {
       return steps.length ? steps : null;
     },
 
-    // a run string -> the repo-relative X.mjs if it invokes a `bin/X` that is an `exec node X.mjs` shim;
-    // null for a bash/ruby program or a run with no bin reference (the caller then names the gap).
+    // a run string -> the repo-relative X.mjs if it invokes a `bin/X` that is an `exec node X.mjs` shim.
     async resolveBin(runStr) {
       const m = String(runStr || "").match(/(?:^|[\s"'/])bin\/([\w.-]+)/);   // bin/X, incl. inside $GITHUB_ACTION_PATH/../../../bin/X
       if (!m) return null;

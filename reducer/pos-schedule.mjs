@@ -1,17 +1,4 @@
-// reducer/pos-schedule.mjs — the POS reduction SCHEDULE, parser-INJECTED and browser-safe.
-//
-// The rules that turn a parsed utterance into its fewest-verbs kernel, given a compromise-style `nlp`
-// factory passed IN. Kept separate from the compromise import so one source runs in three places:
-//   - Node tests + makePosNamer, via the bare "compromise" package (pos-reduce.mjs);
-//   - the browser model-worker and the Elevated composer page, via the vendored, servable
-//     runtime/compromise.bundle.mjs (a module Worker can't resolve a bare specifier).
-//
-// A NOTE ON "THE SAME EVERYWHERE" (the operator's language worry): this schedule — the light-verb list,
-// the drop-tags — is the ENGLISH-first stage behind the reducer's `name` seam. It is deliberately not the
-// reducer's identity. The seam takes ANY (text) => label, so a different language's stage (or a smarter
-// universal one, if it ever fits on-device) swaps in HERE without a second reducer. The "acts the same
-// everywhere" promise lives in the SEAM and the deterministic contract, never in this word list. Holding
-// that distinction is what keeps a hardcoded list from becoming a fork.
+// the POS reduction SCHEDULE, parser-INJECTED and browser-safe.
 
 import { fewestVerbs } from "./embedders.mjs";
 
@@ -21,8 +8,7 @@ export const DROP_TAGS = [
   "Expression", "Adverb", "Auxiliary", "Modal", "Negative", "Possessive",
 ];
 
-// Delexical / auxiliary verbs dropped even when tagged Verb (step 3). want/need are deliberately KEPT —
-// they carry categorical weight on the needs side (civic-node #98) — this set is a calibration knob.
+// Delexical / auxiliary verbs dropped even when tagged Verb (step 3).
 export const LIGHT_VERBS = new Set(
   ("be is am are was were been being do does did have has had will would shall should can could may " +
    "might must ought oughta gonna gotta get got gets make makes made go goes went come comes came " +
@@ -31,10 +17,7 @@ export const LIGHT_VERBS = new Set(
 
 const CLEAN = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9\- ]/g, " ").replace(/\s+/g, " ").trim();
 
-// Pure: an utterance -> its fewest-verbs caveman kernel, using the injected compromise `nlp`. Deterministic
-// for a fixed compromise version. The small embedder never sees the raw text — only these kernels, so
-// paraphrases collapse downstream (reducer.mjs). Falls back to the v0 heuristic when the parse yields
-// nothing, so reduction degrades but never breaks.
+// Pure: an utterance -> its fewest-verbs caveman kernel, using the injected compromise `nlp`.
 export function reduceWithNlp(nlp, text) {
   const raw = String(text || "").trim();
   if (!raw) return "";

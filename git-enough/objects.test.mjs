@@ -1,6 +1,4 @@
-// Tests for the git object layer — cross-checked against a REAL `git` (2.x). Proves our vendorless,
-// browser-native encoder produces byte-identical objects that git reads back.
-//   node git-enough/objects.test.mjs
+// Tests for the git object layer — cross-checked against a REAL `git` (2.x).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,8 +23,7 @@ try {
     ok(b.oid === g, `blob oid matches git (${b.oid})`);
   }
 
-  // 2. tree: our bytes hash to git's id, git accepts + lists it, and entries come out sorted regardless
-  //    of input order.
+  // 2. tree: our bytes hash to git's id, git accepts + lists it, and entries come out sorted regardless of input…
   {
     const a = await blob("aaa\n"), z = await blob("zzz\n");
     for (const o of [a, z]) git(["hash-object", "-w", "--stdin"], o.content); // write blobs into the repo

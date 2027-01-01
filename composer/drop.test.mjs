@@ -1,6 +1,4 @@
-// Unit: the Atlas drop-door resolver — the three-rule table (turn-in / quell-back shrug /
-// flood-onward) over quell.stillLive and ballot.turnInSubmission. Pure, synchronous, verify-free.
-// Run: node composer/drop.test.mjs
+// Unit: the Atlas drop-door resolver — the three-rule table.
 import { generateIdentity } from "./sign.mjs";
 import { buildBallot, signBallot, SUBMISSION_SCHEMA } from "./ballot.mjs";
 import { buildQuell, signQuell } from "./quell.mjs";

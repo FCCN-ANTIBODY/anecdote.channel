@@ -1,8 +1,4 @@
-// Unit: the workflow interpreter (workflow.mjs) — actions-enough phase 2b. Parses a workflow YAML,
-// classifies each step against the step map, and drives the steps to a git-enough push with injected
-// capabilities. Proves the parser + classifier on both inline YAML (every step kind) and the REAL atlas
-// workflows (when the sibling checkout is present), and the executor end-to-end to a real dry-run pack.
-// Run: node git-enough/workflow.test.mjs
+// Unit: the workflow interpreter (workflow.mjs) — actions-enough phase 2b.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";

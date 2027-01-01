@@ -1,28 +1,4 @@
-// viewer/atlas-offline.mjs — THE OFFLINE ATLAS (civic-node #73): your local copy, everything public,
-// the matcher running for you. Bridges the sneakernet's kept copies (composer/sneakernet.mjs,
-// atlas.snapshot-kept/v1) into repo-world so every surface that already exists just works:
-//
-//   landSnapshot — commit a kept copy's carried files into a git-enough repo, PLUS the derived
-//     `listing/<slug>.json` rows the aggregate index reads (viewer/atlas-index.mjs) — a real git
-//     blob per item, so two Atlases fronting byte-identical content land on the SAME oid and the
-//     mixed feed dedups by construction. The repo registers as kind `atlas.snapshot` (viewer/repos:
-//     trust grade "atlas", source = the Atlas url, pushes nowhere). A newer stamp ADVANCES the same
-//     repo (parent-linked history — the carried record's own timeline); an equal/older stamp is a
-//     no-op (the sneakernet already refuses regression; this is depth, not the gate). The commit
-//     author IS the Atlas's signer fingerprint (provenance in the UI); the committer is the carrier.
-//   atlasView — the whole PUBLIC surface, read back off the repo tip, fully offline: tells, piles,
-//     needs, peers, hearsay doors, antidotes, matches — plus both dates, so staleness stays honest.
-//     No keys, no reach into piles: an Atlas holds none, and neither does its copy.
-//   matchOffline — the exact same matcher contract working for you offline ({need, candidate} ->
-//     {verdict, reason}; atlas bin/match's mixed model, hearsay doors included, marked self-kept).
-//     HONEST DEFAULT: no judge -> needs-judgment -> nothing matches. Your own needs ride alongside
-//     the carried ones — when a new snapshot arrives, the same workflows are working for you.
-//
-// The metadata-crunch decision (#73's open sub-question, recorded): per-slice reflections
-// (/piles/<id>/map.xml) ride the snapshot's EXTENSIBLE FILE LIST (atlas bin/snapshot
-// ATLAS_SNAPSHOT_FILES) — embedded, since content-addressing them to a later fetch contradicts
-// "everything public, on your copy". A snapshot that didn't carry them names them absent; this
-// module renders what rode and never fetches.
+// THE OFFLINE ATLAS (civic-node #73): your local copy, everything public, the matcher running for you.
 
 import { repo as makeRepo } from "../git-enough/repo.mjs";
 import { filesAt } from "../git-enough/read.mjs";

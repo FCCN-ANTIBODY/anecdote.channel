@@ -1,6 +1,4 @@
-// Tests for v2 packfiles (phase 2) — our pack INGESTED by a real `git`. Proves index-pack accepts it,
-// its checksum matches, verify-pack lists our objects, and cat-file reads them back after install.
-//   node git-enough/pack.test.mjs
+// Tests for v2 packfiles (phase 2) — our pack INGESTED by a real `git`.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,8 +24,7 @@ try {
     ok([...objHeader(3, 16)].join() === [0xb0, 0x01].join(), "blob size 16 → continuation + 0x01");
   }
 
-  // 2. A full closure (blobs + tree + commit) packs, and `git index-pack --stdin` installs it; our
-  //    computed checksum equals git's reported pack sha.
+  // 2. A full closure (blobs + tree + commit) packs, and `git index-pack --stdin` installs it; our computed checksum…
   {
     const r = repo();
     const commitOid = await r.commitFiles([

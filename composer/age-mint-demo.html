@@ -40,8 +40,7 @@ import { mintAgeIdentity, recipientOf, parseRecipient } from "./age-mint.mjs";
 const $ = (id) => document.getElementById(id);
 let minted = null;
 
-// WebCrypto X25519 is what the mint needs. A device without it fails on the button with a message
-// that names nothing useful, so say it up front instead.
+// WebCrypto X25519 is what the mint needs.
 let ok = false;
 try { await crypto.subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]); ok = true; } catch {}
 $("env").innerHTML =
@@ -58,8 +57,7 @@ const show = () => {
 $("mint").onclick = async () => {
   try {
     minted = await mintAgeIdentity();
-    // Prove the pair before showing it: a recipient that does not derive from this identity would
-    // create a pile nobody can ever read, and the failure would only appear at first decrypt.
+    // Prove the pair before showing it: a recipient that does not derive from this identity would create a pile…
     const derived = await recipientOf(minted.identity);
     if (derived !== minted.recipient) throw new Error("recipient does not derive from identity — refusing to show a broken pair");
     parseRecipient(minted.recipient);   // and that it is well-formed bech32

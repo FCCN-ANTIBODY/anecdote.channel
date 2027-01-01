@@ -1,7 +1,4 @@
-// Unit: whom you trust and what you keep — the friend list becomes real, and accepting a caught transfer
-// commits the exact bytes with a SIGNED encounter record ("I met this, thus dented, on this day" — the
-// attestation of an anti-attestation, docs/anti-signature.md). Grade confers no privilege; it is the honest
-// label. Run: node composer/accept.test.mjs
+// Unit: whom you trust and what you keep.
 import { memoryStore } from "../reducer/store.mjs";
 import { generateIdentity } from "./sign.mjs";
 import { packTransfer } from "./transfer.mjs";

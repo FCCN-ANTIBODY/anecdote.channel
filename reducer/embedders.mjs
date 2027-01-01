@@ -1,15 +1,4 @@
-// Embedders for the Anecdote reducer. The reducer treats `embed` as a pluggable, possibly
-// async instrument. Two are provided:
-//
-//   toyEmbed     — a deterministic, dependency-free bag-of-content-words embedder. It makes
-//                  token-overlap into cosine similarity, which is enough to PROVE the
-//                  assign/collide/merge LOGIC offline. It does NOT understand synonymy — that
-//                  is the real model's job. "Does the algorithm converge" and "does the model
-//                  load" are deliberately two separate problems.
-//   makeMiniLmEmbed — the real seam: transformers.js + all-MiniLM, on-device, NPM-shipped.
-//                  The singular instrument, supplied as one pinned package. In the browser the
-//                  model weights are cached by the Cache API under the page's origin, so after
-//                  first load it is a domain-scoped local appliance — no network, in memory.
+// Embedders for the Anecdote reducer. The reducer treats `embed` as a pluggable, possibly async instrument.
 
 const STOP = new Set(
   ("a an the is are was were be been being am of at in on to into onto from this that these those" +
@@ -22,8 +11,7 @@ export function content(text) {
   return text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w));
 }
 
-// fewest-verbs naming, v0 heuristic: content words, de-duplicated, in order — the simplest
-// noun-ish phrase we can get without a generative model. v1 swaps in the small LLM here.
+// fewest-verbs naming, v0 heuristic: content words, de-duplicated, in order.
 export function fewestVerbs(text) {
   const seen = new Set(), out = [];
   for (const w of content(text)) if (!seen.has(w)) { seen.add(w); out.push(w); }
@@ -47,22 +35,7 @@ export function toyEmbed(text) {
   return v;
 }
 
-// Real on-device embedder. Requires `npm i` in reducer/ (optional dep: @huggingface/transformers,
-// transformers.js v3+ — it lazy-loads `sharp`, so text feature-extraction runs without native
-// image libs, unlike the older @xenova/transformers which eager-loads sharp at import).
-// Source-agnostic, local-first: by default it loads the IN-REPO, hash-pinned weights at
-// models/ (see weights.mjs) with no network — the "one uniform, verifiable instrument" the
-// CONSTITUTION asks for. `dtype: "q8"` selects the committed quantized ONNX. Pass
-// { local:false, allowRemote:true } where huggingface.co is reachable to fall back to the
-// library's own download (browser-cached in the origin Cache API; Node uses NODE_EXTRA_CA_CERTS).
-//
-//   const embed = await makeMiniLmEmbed();
-//   new Reducer({ embed, name: fewestVerbs, reducerVersion: embed.reducerVersion })
-//
-// The returned function carries `.reducerVersion` — the canonical id keyed by the weights'
-// hash — so callers anchor labels to exactly these bytes, never a look-alike quantization.
-// Node-only (the weights/path/integrity machinery uses node: builtins); this is loaded lazily
-// so the rest of embedders.mjs stays browser-safe for the composer.
+// Real on-device embedder. Requires `npm i` in reducer/.
 export async function makeMiniLmEmbed(model = "Xenova/all-MiniLM-L6-v2",
   { local = true, modelRoot, allowRemote = !local, verifyHash = local, dtype = "q8" } = {}) {
   const { pipeline, env } = await import("@huggingface/transformers");
@@ -95,19 +68,6 @@ export async function makeMiniLmEmbed(model = "Xenova/all-MiniLM-L6-v2",
 }
 
 // Generative fewest-verbs namer (v1) — the `name` seam's upgrade from the heuristic fewestVerbs.
-// A small on-device text2text model (default Xenova/flan-t5-small) rewrites an utterance into its
-// atomic, fewest-verbs concept, so labels are anchored to cleaner names and synonymy the embedder
-// can't see on raw text has a better chance of colliding. Same distribution as the embedder:
-// in-repo, hash-pinned (its own `namer` block in model.lock.json), cold-loaded.
-//
-// Deterministic by construction: greedy decode (do_sample:false, num_beams:1), no RNG — required
-// by the reducer's reproducibility and the cold-load trust model. Falls back to the heuristic
-// `fewestVerbs` whenever the model is degenerate/empty, so naming never breaks reduction.
-//
-//   const name = await makeNamer();
-//   new Reducer({ embed, name, reducerVersion: embed.reducerVersion })
-//
-// Node-only machinery, lazy-imported, so embedders.mjs stays browser-safe for the composer.
 export async function makeNamer(model = "Xenova/flan-t5-small",
   { local = true, modelRoot, allowRemote = !local, verifyHash = local, dtype = "q8",
     maxNewTokens = 16, prompt = (t) => `rewrite as a short topic phrase with few verbs: ${t}` } = {}) {
@@ -143,13 +103,6 @@ export async function makeNamer(model = "Xenova/flan-t5-small",
 }
 
 // POS-guided fewest-verbs namer — the DEFAULT `name` for real reduction (pos-reduce.mjs; #79/#80).
-// Deterministic and offline (compromise, pure-JS), so unlike the generative namer it needs no model
-// and reproduces exactly — the CONSTITUTION's "auditable perceiver". Lazy-imported so embedders.mjs
-// stays loadable without the optional dep; falls back to the v0 heuristic `fewestVerbs` whenever
-// compromise is absent, so naming never breaks (perception degrades, it does not fail).
-//
-//   const name = await makePosNamer();
-//   new Reducer({ embed, name, reducerVersion: embed.reducerVersion })
 export async function makePosNamer() {
   try {
     const { posReduce } = await import("./pos-reduce.mjs");

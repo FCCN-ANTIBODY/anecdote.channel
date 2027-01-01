@@ -1,7 +1,4 @@
-// Unit: gate-queue (gate-queue.mjs) — the Atlas-operator half of the gate. Proves: enqueue is idempotent;
-// ingest attaches resolutions one-per-resolver; tick sorts entries into admitted / pending / expired (decay);
-// and — by design — there is NO judge: a minority against-vote never blocks an honest for-quorum. Real
-// presence proofs + a stub reducer. Run: node composer/gate-queue.test.mjs
+// Unit: gate-queue (gate-queue.mjs) — the Atlas-operator half of the gate.
 import { generateIdentity } from "./sign.mjs";
 import { makeClaim, witnessClaim } from "./presence.mjs";
 import { buildItem, resolveItem } from "./gate.mjs";
@@ -77,8 +74,7 @@ const story = buildItem({ target: ATLAS, text: "a story about my garden", at: no
   ok(t.expired.length === 1 && t.pending.length === 0 && t.admitted.length === 0, "an item past the decay window with no quorum expires, not admitted");
 }
 
-// 5. NO JUDGE: a minority against-vote (drift or a lie) does not block an honest for-quorum, and there is
-// no `escalated` bucket. The dissent stays visible in the admitted tally for an operator's spot-audit.
+// 5. NO JUDGE: a minority against-vote.
 {
   const q = ingest(await enqueue([], story, { at: now }), [
     await vote(story, { admitTrue: true }), await vote(story, { admitTrue: true }), await vote(story, { admitTrue: false }),

@@ -1,14 +1,4 @@
-// git-enough/pack.mjs — v2 packfiles (Milestone: Origin, phase 2). The storage-and-push prerequisite:
-// a set of objects serialized into the one format git transfers over the wire.
-//
-// We emit BASE objects only (no delta compression). A packfile of all-base objects is fully valid — git
-// `index-pack`/`unpack-objects`/`verify-pack` accept it; deltas are only a size optimization we can add
-// later. Everything native: the object bodies are zlib via CompressionStream (reused from objects.mjs),
-// the trailer is SHA-1 via crypto.subtle.
-//
-// v2 layout:  "PACK" | u32 version(2) | u32 count | (objHeader ++ zlib(content))* | 20-byte SHA-1(all-prior)
-//   objHeader: varint where the FIRST byte is [msb=more][3 bits type][4 bits size-low], then 7-bit LE
-//              groups for the rest of the (uncompressed) size. Types: commit 1, tree 2, blob 3, tag 4.
+// v2 packfiles (Milestone: Origin, phase 2).
 
 import { deflate } from "./objects.mjs";
 
@@ -22,8 +12,7 @@ function concat(parts) {
   return out;
 }
 
-// The per-object type+size varint. size is the UNCOMPRESSED content length. Division (not >>) so sizes
-// beyond 2^31 stay correct.
+// The per-object type+size varint. size is the UNCOMPRESSED content length.
 export function objHeader(type, size) {
   const out = [];
   let b = (type << 4) | (size & 0x0f);

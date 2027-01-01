@@ -1,6 +1,4 @@
-// Unit: firmware pinning — build/sign/verify a shell manifest, the trust-on-first-contact decision (pin
-// the day-one signer; refuse a foreign signer; refuse a rollback), and file-integrity. Run:
-// node composer/firmware.test.mjs
+// Unit: firmware pinning — build/sign/verify a shell manifest, the trust-on-first-contact decision.
 import { generateIdentity } from "./sign.mjs";
 import { buildManifest, signManifest, verifyManifest, pinDecision, verifyFiles, FIRMWARE } from "./firmware.mjs";
 

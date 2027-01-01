@@ -1,6 +1,4 @@
 // Tests for GitHub egress (serialize a delivery into an issue/comment and post it).
-// Dependency-free, deterministic; the HTTP seam is faked — no network, no real credential.
-//   node composer/egress-github.test.mjs
 import { memoryStore } from "../reducer/store.mjs";
 import { prepare } from "./route.mjs";
 import { build } from "./anecdote.mjs";

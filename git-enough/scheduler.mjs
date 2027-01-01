@@ -1,21 +1,6 @@
-// git-enough/scheduler.mjs — what drives the staging beat's tick() on a cadence: Origin's "privileged
-// budget" made concrete. The beat (staging-beat.mjs) is pure policy about WHAT/WHEN-relative-to-a-tick;
-// the scheduler is the runtime that decides HOW OFTEN and HOW MUCH background committing you permit, and
-// it flushes on teardown. The beat's own mayRun() gate still governs authority per commit; the scheduler
-// only supplies cadence + a budget, so a revoked/incognito beat simply no-ops under it.
-//
-// Every timing/lifecycle primitive is injectable, so this is testable in Node; browser defaults wire real
-// timers and page-lifecycle events.
+// what drives the staging beat's tick() on a cadence: Origin's "privileged budget" made concrete.
 
-// The core. Auto-starts. Returns { stop, beatOnce, stats }.
-//   beat        a stagingBeat (needs .tick() and .teardownFlush())
-//   period      tempo cadence, ms (default 30s)
-//   minGap      budget: minimum ms between ACTUAL commits (rate limit; no-op ticks don't count)
-//   maxCommits  budget: cap on commits this session (default unlimited)
-//   setTimer/clearTimer  interval primitives (default globalThis.setInterval/clearInterval)
-//   onTeardown  (handler) => unregister — fires handler when the session is going away (default: none;
-//               pass browserTeardown in the app)
-//   now         () => ms clock for budget accounting (default Date.now)
+// The core. Auto-starts. Returns { stop, beatOnce, stats }. beat a stagingBeat.
 export function beatScheduler(beat, {
   period = 30_000, minGap = 0, maxCommits = Infinity,
   setTimer = globalThis.setInterval, clearTimer = globalThis.clearInterval,
@@ -43,8 +28,7 @@ export function beatScheduler(beat, {
   };
 }
 
-// Browser-only: flush on the session going away. Uses pagehide + visibilitychange→hidden (the reliable
-// pair; beforeunload is unreliable on mobile). Returns an unregister fn. Pass as `onTeardown`.
+// Browser-only: flush on the session going away.
 export function browserTeardown(handler) {
   const onHide = () => { if (document.visibilityState === "hidden") handler(); };
   const onPageHide = () => handler();

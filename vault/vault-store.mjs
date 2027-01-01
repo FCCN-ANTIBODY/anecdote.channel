@@ -1,20 +1,6 @@
-// vault/vault-store.mjs — the seekable shard VFS at the heart of the vault (cold-storage) engine. A whale
-// (an oversized payload, see docs/gravel-whale.md) rests as a signed layout of MEMBER-shards; this store
-// presents that set as ONE logical file with a `read(offset, length)` seek — pulling only the members a read
-// touches, holding a BOUNDED working set in memory, and evicting least-recently-used. Pure and Node-testable:
-// the OPFS-conveyor / Downloads / File-System-Access backends are injected, so this brain never touches a
-// browser API. It is the read half; intake/admission is admit.mjs, the glove entry is vault-client.mjs.
-//
-// Two invariants carry the design's "sharding is a memory-loading problem" spine:
-//   1. A MEMBER is the working-set unit. Touch any byte of a member → its WHOLE member pages in, is verified
-//      against its hash, and is served in slices. So no single member may exceed the working-set budget — the
-//      manifest's member cuts must be chosen for the loader (that constraint is checked here, not assumed).
-//   2. ALLOCATE AGAINST VERIFIED BYTES. A member with a hash is served only if it hashes correctly (a lying or
-//      corrupt shard throws — dropped, not served). A member with a null hash is served but counts as
-//      UNVERIFIED (anonymous): readable inert bytes, never counted toward `verifiedBytes`.
+// the seekable shard VFS at the heart of the vault (cold-storage) engine.
 
 // Default digest: SHA-256 → lowercase hex, via the platform WebCrypto (Node 22 + browsers both expose it).
-// Tests inject a fake digest for determinism; production leaves this default.
 async function sha256Hex(bytes) {
   const buf = await globalThis.crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -28,8 +14,6 @@ function normHash(h) {
 }
 
 // Build the logical index from a manifest's contiguous members: cumulative offsets over member lengths.
-// Throws on a malformed manifest (a store that can't trust its own map is useless). Returns the index plus
-// the derived `total`; if the manifest declares a `total`, it must match the summed member lengths.
 function indexManifest(manifest) {
   if (!manifest || !Array.isArray(manifest.members) || !manifest.members.length)
     throw new Error("vault-store: manifest needs a non-empty members[]");
@@ -47,9 +31,7 @@ function indexManifest(manifest) {
   return { index, total: start };
 }
 
-// Open a store over a manifest + a backend. `backend.readMember(id, start, len) => Promise<Uint8Array>` reads
-// raw bytes WITHIN one member (the conveyor/vault/file backend's one job). `workingSet` bounds resident bytes;
-// `digest` is injectable for tests. Returns the reader: read / stat / verifyAll / close.
+// Open a store over a manifest + a backend.
 export function vaultStore({ manifest, backend, workingSet = 256 * 1024 * 1024, digest = sha256Hex } = {}) {
   if (!backend || typeof backend.readMember !== "function")
     throw new Error("vault-store: needs a backend with readMember(id, start, len)");
@@ -75,8 +57,7 @@ export function vaultStore({ manifest, backend, workingSet = 256 * 1024 * 1024, 
     }
   }
 
-  // Ensure a member's whole bytes are resident + verified; returns the resident buffer. Verifies on first load:
-  // a hash mismatch THROWS (drop, don't serve); a null hash loads but never enters `verified`.
+  // Ensure a member's whole bytes are resident + verified; returns the resident buffer.
   async function ensureResident(m) {
     const hit = resident.get(m.id);
     if (hit) { hit.used = ++clock; return hit.bytes; }
@@ -112,8 +93,7 @@ export function vaultStore({ manifest, backend, workingSet = 256 * 1024 * 1024, 
     return out;
   }
 
-  // Page every member through once (bounded by the working set), verifying each — the intake→seal pass. After
-  // it, `stat().complete` is true iff every hashed member verified and the set covers `total`.
+  // Page every member through once (bounded by the working set), verifying each — the intake→seal pass.
   async function verifyAll() {
     for (const m of index) await ensureResident(m);
     return stat();

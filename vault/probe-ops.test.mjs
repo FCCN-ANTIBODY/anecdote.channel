@@ -1,6 +1,4 @@
-// Unit: vault/probe-ops.mjs — the engine op surface. Reads emit the store's frames; `promote` appears only when
-// the bottle was provisioned with a promote intake (like a git-only bottle dropping `install`). A fake api
-// captures emits; a fake store stands in for vault-store. Run: node vault/probe-ops.test.mjs
+// Unit: vault/probe-ops.mjs — the engine op surface.
 import { vaultOps } from "./probe-ops.mjs";
 
 let fails = 0;

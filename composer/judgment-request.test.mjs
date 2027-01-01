@@ -1,8 +1,4 @@
-// Unit: judgment-request (judgment-request.mjs) — the authorization envelope. Proves: the asker signs the
-// request; each proof is BOUND to the asker (a lifted proof is refused); a policy over the established facts
-// decides authorization; the per-parent allowlist refuses boards it doesn't name; and the verified request
-// feeds judgment.assemble. Real presence + enroll artifacts throughout.
-// Run: node composer/judgment-request.test.mjs
+// Unit: judgment-request (judgment-request.mjs) — the authorization envelope.
 import { generateIdentity, attest } from "./sign.mjs";
 import { mintAgeIdentity } from "./age-mint.mjs";
 import { makeClaim, witnessClaim } from "./presence.mjs";

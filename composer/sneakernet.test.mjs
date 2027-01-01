@@ -1,8 +1,4 @@
-// Unit: the sneakernet (composer/sneakernet.mjs, civic-node #72). Two origins with divergent stale
-// sets exchange stacks and CONVERGE on newest-per-Atlas; regression (older-over-newer) is refused;
-// a different signer never replaces a kept canon; intruder/damaged tiles are caught by the set and
-// named, never silently dropped; the ordinary offer is the masked overlap. Composes transfer.mjs —
-// the transport half is proven there, not retested. Run: node composer/sneakernet.test.mjs
+// Unit: the sneakernet (composer/sneakernet.mjs, civic-node #72).
 import { generateIdentity, attest } from "./sign.mjs";
 import { defaultHash } from "./anecdote.mjs";
 import { packStack, receiveStack, verifySnapshotRecord, newerOf, maskCarried, overlapOf } from "./sneakernet.mjs";

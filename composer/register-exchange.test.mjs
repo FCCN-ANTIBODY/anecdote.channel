@@ -1,8 +1,4 @@
-// register-exchange: PR-consent as two signed halves over the transfer envelope (rework slice 4,
-// civic-node#60). Proves the whole gesture end to end with real Ed25519 identities: OPEN → carrier
-// (chunk/reassemble, i.e. QR-sized bricks) → read → MERGE → receipt back → the PAIR verifies —
-// and that every dishonest variation (tamper, swapped receipt, wrong proposer, declined) fails
-// loudly. Also the replay-to-mirror form: the YAML and branch the ordinary PR idiom expects.
+// register-exchange: PR-consent as two signed halves over the transfer envelope (rework slice 4, civic-node#60).
 import { generateIdentity } from "./sign.mjs";
 import { chunk, reassemble } from "./transfer.mjs";
 import {

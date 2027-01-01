@@ -1,9 +1,4 @@
-// Unit: doc-nodemap (doc-nodemap.mjs) — the positional GROUPER. Proves the durable half: the node-map
-// nests by adjacency (doc → block → line → term), every node is cursor-anchored, and `locate` reduces a
-// question to terms, descends to the deepest matching node, and yanks the RAW text at that cursor. The
-// subtractive namer's stall (heterogeneous group → concatenated label) is asserted as expected behavior,
-// not a bug — it marks exactly where a typifying namer will plug in.
-// Run: node reducer/doc-nodemap.test.mjs
+// Unit: doc-nodemap (doc-nodemap.mjs) — the positional GROUPER.
 import { nodemap, locate, slice, subtractiveNamer } from "./doc-nodemap.mjs";
 
 let fails = 0;

@@ -1,13 +1,4 @@
-// Demo: two independent gatherers reduce locally, then their label sets are unioned and
-// the merge-only ratchet collapses the duplicates — the aggregate-by-question collision,
-// with a trust-weighted gatherer count falling out for free. The coda shows the local
-// cache: a dictionary saved to a domain-scoped store and cold-loaded by re-deriving vectors.
-//
-//   node reducer/demo.mjs
-//
-// Uses the dependency-free toy embedder (token overlap -> cosine). It proves the
-// assign/collide/merge LOGIC; it cannot see synonymy — that's MiniLM's job. Watch for the
-// honest miss at the end.
+// Demo: two independent gatherers reduce locally.
 
 import { Reducer } from "./reducer.mjs";
 import { toyEmbed, fewestVerbs } from "./embedders.mjs";
@@ -58,8 +49,7 @@ console.log(
   "no shared tokens, so the toy can't see it. That synonymy is exactly what MiniLM resolves."
 );
 
-// Local cache: persist the collided dictionary to a domain-scoped store, then cold-load it by
-// re-deriving every vector from its durable name — no floats on disk, nothing left in memory.
+// Local cache: persist the collided dictionary to a domain-scoped store.
 const store = memoryStore();           // browser: idbStore(), partitioned per origin
 await U.save(store);
 const cold = await Reducer.load(store, "anecdote:dictionary", { embed: toyEmbed, name: fewestVerbs });

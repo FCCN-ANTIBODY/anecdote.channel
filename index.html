@@ -1,13 +1,5 @@
 <!doctype html>
-<!-- Public holding page for anecdote.channel. The preflight demos (crunch / bench / composer) are
-     no longer linked here — they were pulled down from the public surface and repurposed as build
-     DIAGNOSTICS: still served as files, still reachable by direct path, but visited on purpose
-     (by you, by CI, by the headless verifier) rather than offered to a visitor.
-
-     Append ?diag to this URL to run them: each demo loads in a hidden, offscreen iframe (the
-     iframe[id] rule below parks them at -100vw) and the <code> readout becomes a pass/fail rollup
-     of whether the instrument cold-loads in each surface. Otherwise the public sees only the
-     big centered heading. -->
+<!-- Public holding page for anecdote.channel. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -22,8 +14,7 @@
 <link rel="stylesheet" href="/assets/ds/fonts.css">
 <!-- Hold the app shell so anecdote boots with no connection / origin unreachable (sw.js, docs/origin.md). -->
 <script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js",{type:"module"}).then(function(){return navigator.serviceWorker.ready;}).then(function(){if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:"firmware-check"});}).catch(function(){});});</script>
-<!-- The posture control. Deliberately NOT part of the directory's module script: the listing depends on
-     sites.json and an import, and this must still work on a page where that failed. -->
+<!-- The posture control. Deliberately NOT part of the directory's module script. -->
 <script>
 (function () {
   "use strict";
@@ -65,10 +56,7 @@
           ask({ type: "shell-status" }).then(function (st) { if (st && st.mode) paint(st.mode); });
         });
       });
-      // A FIRST VISIT IS NOT CONTROLLED YET. `ready` resolves once a worker is active, but this page
-      // only gets a controller when the new worker claims it — so asking once means the switch stays
-      // hidden until the next load, which is precisely the visit where someone is least likely to
-      // come back. Ask now, ask again when control arrives, and give up quietly after a few tries.
+      // A FIRST VISIT IS NOT CONTROLLED YET.
       var tries = 0;
       var probe = function () {
         ask({ type: "shell-status" }).then(function (st) {
@@ -83,10 +71,7 @@
 })();
 </script>
 <style>
-  /* The page's own use of the design system. Tokens come from /assets/ds/ — never redefined here.
-     Two voices, no third (typography.css): Playfair says the loud thing, Space Mono says the small
-     true thing underneath it. So a DESTINATION is set in serif — it is the name you would say out
-     loud — and everything structural (the levels, the notes) is mono. */
+  /* The page's own use of the design system. Tokens come from /assets/ds/ — never redefined here. */
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--paper); }
   body {
@@ -104,8 +89,7 @@
     padding: var(--space-8) var(--gutter) var(--space-5);
     border-bottom: var(--rule) solid var(--border);
   }
-  /* The masthead is a row only when there is room for one; the posture control drops below the
-     wordmark on a phone rather than squeezing the name. */
+  /* The masthead is a row only when there is room for one. */
   .mast-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
   .mast-name { min-width: 0; }
 
@@ -114,9 +98,7 @@
     font-size: var(--text-eyebrow); letter-spacing: .08em; text-transform: uppercase;
     color: var(--text-muted, currentColor); opacity: .65;
   }
-  /* THE GRADIENT IS THE AXIS — permissive at one end, guarded at the other — but it sits UNDER the
-     track as a rule rather than behind the labels. Behind them it has to win a contrast fight against
-     whatever the theme's text colour is, in both schemes, and it loses one of them every time. */
+  /* THE GRADIENT IS THE AXIS — permissive at one end, guarded at the other. */
   .posture-track {
     display: inline-grid; grid-auto-flow: column;
     border: var(--rule) solid var(--border); border-radius: .4rem; overflow: hidden;
@@ -158,18 +140,12 @@
   }
 
   /* ---- the directory ----------------------------------------------------------------- */
-  /* A place heading flush left; categories in a fixed left column that never moves; the names
-     they hold in the column beside it. One name reads as a row across, several stack on the
-     right while the category stays put. */
-  /* The content keeps the full gutter. Headers reach OUT of it to the left; nothing pushes the
-     names inward, because column width is the one thing here worth spending. */
+  /* A place heading flush left; categories in a fixed left column that never moves. */
+  /* The content keeps the full gutter. */
   /* The one knob for how thick the black is. */
   :root { --hdr-h: .5rem; --rule-cat: clamp(10px, calc(var(--gutter) - 26px), 70px); }
 
-  /* THE HEADER WRAPPER OWNS THE BOX.
-     .hdr sets the height — one number, every level, so every black box is the same height.
-     .hdr-N sets the left border — wider the smaller the header, which is what indents it.
-     The header element inside is not touched: no margins, no line-height, no alignment. */
+  /* THE HEADER WRAPPER OWNS THE BOX. .hdr sets the height. */
   .hdr {
     height: var(--hdr-h);
     display: flex;
@@ -177,29 +153,17 @@
     margin-left: calc(var(--gutter) * -1);   /* border starts at the screen edge */
     padding-left: .5rem;
   }
-  /* THE BLACK LIVES ENTIRELY IN THE GUTTER AND NEVER LEAVES IT. A header's text lands at most
-     on the content line, never past it — these hang LEFT of the content, they do not indent into
-     it. So the widest a border may be is the gutter itself, less the padding. */
-  /* The category rule GROWS WITH THE GUTTER, because it lives in it. Derived from --gutter rather
-     than given its own breakpoints, so the invariant above holds by construction at every width:
-     the bar is always the gutter less 26px, which is always less than the gutter less the .5rem
-     padding, so it can never reach the content line no matter how the gutter is retuned.
-     Stays stubby at 10px through mobile and small tablet (gutter <= 36px, i.e. up to ~720px wide),
-     then opens out — ~46px on a 1440px laptop, reaching its 70px ceiling exactly as the gutter
-     tops out. Same clamp() idiom as the type scale, so the page still changes uniformly. */
+  /* THE BLACK LIVES ENTIRELY IN THE GUTTER AND NEVER LEAVES IT. */
+  /* The category rule GROWS WITH THE GUTTER, because it lives in it. */
   .hdr-1 { border-left: 4px solid var(--ink); margin-bottom: var(--space-5); }
   .hdr-2 { border-left: var(--rule-cat) solid var(--ink); }
   .hdr > * { margin: 0; }
 
-  /* No max-width. --measure is 64ch, a READING width for mono body text, and this is a directory
-     listing set in display serif — a long site name wrapped early against a prose measure while
-     the desktop viewport sat half empty. The gutter already holds the page off the edge. */
+  /* No max-width. --measure is 64ch, a READING width for mono body text, and this is a directory listing set… */
   #directory { padding: var(--space-7) var(--gutter) var(--space-9); }
   #directory[hidden] { display: none; }
 
-  /* A city is a divider and a quiet label, not a headline. It was set in the display serif at
-     the same size as the site names, so it read as another clickable thing — and there is nothing
-     to click: we do not serve a directory per city yet. Mono, and it stops pretending. */
+  /* A city is a divider and a quiet label, not a headline. */
   .place-block + .place-block {
     margin-top: var(--space-7);
     border-top: 1px solid var(--border-faint);
@@ -213,8 +177,7 @@
     text-transform: uppercase;
     color: var(--text-strong);
   }
-  /* A solid rule hanging left of the label. The longer the bar, the higher the header — the
-     hierarchy is a length you can see at a glance rather than a font size you have to compare. */
+  /* A solid rule hanging left of the label. */
 
   .rows {
     display: grid;
@@ -255,8 +218,7 @@
   .also { color: var(--ink-faint); }
 
   @media (max-width: 34rem) {
-    /* Too narrow for two columns: the category becomes a heading over its names, which keeps
-       the same reading order rather than inventing a second layout. */
+    /* Too narrow for two columns. */
     .rows { grid-template-columns: 1fr; row-gap: var(--space-2); }
     .cat { padding-top: var(--space-3); }
     .items { margin-bottom: var(--space-3); }
@@ -285,11 +247,7 @@
       <p class="eyebrow" id="eyebrow">Please Stand By.</p>
     </div>
 
-    <!-- THE UPDATE POSTURE, ON THE PAGE THAT IS ALWAYS THE FIRST ONE OPENED.
-         One axis, three stops, monotone in how much motion is allowed — which is why it is drawn as a
-         gradient rather than three unrelated buttons. It decides what may REPLACE what this device
-         holds; it never decides what can be SEEN. Hidden until a worker is actually controlling this
-         page, because a switch wired to nothing is worse than no switch. -->
+    <!-- THE UPDATE POSTURE, ON THE PAGE THAT IS ALWAYS THE FIRST ONE OPENED. -->
     <div class="posture" id="posture" hidden>
       <span class="posture-k">updates</span>
       <div class="posture-track" role="group" aria-label="Update posture">
@@ -304,14 +262,7 @@
 </header>
 <nav id="directory"></nav>
 
-<!-- THE LISTING, AS HTML FRAGMENTS. Not a Liquid loop and not a build product: these are ordinary
-     <template> elements, the browser's own template syntax, cloned once per row at runtime.
-
-     The point of this whole apparatus is that you can publish shitty source files and get a
-     website with no build. So this page IS the source. It is served exactly as committed, and it
-     interprets itself when it loads. Liquid's job here is includes — which is how an iframe gets
-     composed — and iteration is HTML's job, because HTML already has a way to say "this shape,
-     repeated". -->
+<!-- THE LISTING, AS HTML FRAGMENTS. -->
 <template id="t-place">
   <section class="place-block">
     <div class="hdr hdr-1"><h2 class="place-name"></h2></div>
@@ -337,12 +288,7 @@
 <script type="module">
   import { entryParts } from "/directory.mjs";
 
-  // BIND TO THE PAGE AND INTERPRET IT. That is the whole job. This file is served exactly as it
-  // was committed — no build ran, nothing was pre-rendered, and there is no artifact anywhere.
-  // Publishing here means committing a source file.
-  //
-  // Iteration is HTML's: <template> cloned per row. The data is data. Nothing here reimplements a
-  // templating language to do what the browser already does.
+  // BIND TO THE PAGE AND INTERPRET IT. That is the whole job.
   const nav = document.getElementById("directory");
   const eyebrow = document.getElementById("eyebrow");
   eyebrow.textContent =
@@ -388,16 +334,13 @@
       nav.append(p);
     }
   } catch {
-    // Origin unreachable, or no data. The masthead stands by — a page that says less rather than
-    // a page that lies.
+    // Origin unreachable, or no data. The masthead stands by — a page that says less rather than a page that lies.
     eyebrow.textContent = "Please Stand By.";
   }
 </script>
 
 <script type="module">
-  // Public default: nothing runs, nothing loads. The heading stands by.
-  // ?diag runs the pulled-down demos as build diagnostics in hidden offscreen iframes
-  // (the iframe[id] rule parks them offscreen) and rolls their cold-load up into the readout.
+  // Public default: nothing runs, nothing loads.
   if (new URLSearchParams(location.search).has("diag")) {
     const DIAGS = [
       { id: "diag-crunch",   src: "composer/crunch.html?real=1", name: "crunch" },

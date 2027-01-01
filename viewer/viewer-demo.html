@@ -33,8 +33,7 @@ const author = { name: "you", email: "you@origin", epoch: Math.floor(Date.now() 
 const session = repo();
 await session.commitFiles([{ path: "index.html", content: "<h1>example.com — on ice</h1>\n" }], { author, message: "browse: example.com" });
 await session.commitFiles([{ path: "index.html", content: "<h1>example.com — on ice</h1>\n" }, { path: "notes/thoughts.txt", content: "a private note about this page\n" }], { author, message: "browse: example.com (annotated)" });
-// A poll pile: authored offline as the anecdote.poll/v1 data object, with a few deliveries fetched back
-// from the Tell so the widget has live results to tally.
+// A poll pile: authored offline as the anecdote.poll/v1 data object.
 const poll = repo();
 await authorPoll(poll, { pile: "cd04-q1", poll: "park-budget", type: "multichoice",
   text: "Fund the neighborhood park this year?", options: ["Fund it", "Hold off"],

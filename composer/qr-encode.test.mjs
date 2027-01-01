@@ -1,9 +1,4 @@
-// Unit: qr-enough byte-mode encoder. The output is verified scannable against real decoders (zbar) and a
-// reference encoder (segno) out of band; these in-repo guards keep it honest without a camera: (1) the
-// block-table INVARIANT (data + ec == the version's total — catches typo-prone ECC tables); (2) a SELF-DECODE
-// round-trip through inverse placement + unmask + de-interleave (the DATA path); (3) an RS SYNDROME check
-// (the EC path — self-decode trusts EC, so only this catches a bad generator/divisor, which a scanner would
-// reject as "data irrecoverable"); (4) computed BCH/GF, no hand-typed magic. Run: node composer/qr-encode.test.mjs
+// Unit: qr-enough byte-mode encoder.
 import { encodeQR, decodeSelf, encodeBytes, decodeBytesSelf, dataCodewords, chooseVersion, rsEncode, rsGen, _gf } from "./qr-encode.mjs";
 
 let fails = 0;
@@ -51,10 +46,7 @@ const TOTAL_CW = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466, 53
   ok(decodeSelf(q.modules, q.version, q.ecLevel, q.mask) === url, "the real poll URL round-trips");
 }
 
-// 3b. Reed–Solomon syndrome check: [data ‖ rsEncode(data)] must be a valid codeword — every syndrome
-// (the codeword evaluated at α^0 … α^(ec-1)) is zero. Self-decode can't catch a bad generator because it
-// trusts the EC bytes; a real scanner runs RS and rejects a nonzero syndrome ("data irrecoverable"). This
-// guard is what actually pins the EC path.
+// 3b. Reed–Solomon syndrome check: [data ‖ rsEncode(data)] must be a valid codeword — every syndrome.
 {
   const { EXP, gfMul } = _gf;
   const evalAt = (cw, a) => cw.reduce((r, c) => gfMul(r, a) ^ c, 0);   // Horner, MSB-first

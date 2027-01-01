@@ -49,13 +49,7 @@ const keyring = repo();
 await keyring.commitFiles([{ path: "rotations.json", content: "[]\n" }], { author, message: "keyring init" });
 registry.register({ label: "keyring", kind: "keyring", repo: keyring });
 
-// Atlas snapshots — no longer mocked: this is the REAL pipeline end to end (civic-node #71 -> #72 ->
-// #73). Each Atlas SIGNS its record (atlas.snapshot/v1, content inline under per-file content-ids); a
-// CARRIER packs the layout-attested stack (composer/sneakernet.mjs) and this origin receives it —
-// verify-from-anyone, newest-per-canon, provenance riding — then landSnapshot commits the carried
-// files plus the derived listing/<slug>.json rows the mixed feed reads. "park-budget" is
-// byte-identical in both Atlases' registries, so the feed shows it ONCE with both sources: git's own
-// content addressing is the dedup, exercised through the same code a thumb-drive delivery would run.
+// Atlas snapshots — no longer mocked: this is the REAL pipeline end to end (civic-node #71 -> #72 -> #73).
 const teS = new TextEncoder();
 async function signedSnapshot(atlasId, identity, files) {
   const out = [];

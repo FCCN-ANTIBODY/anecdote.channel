@@ -1,22 +1,4 @@
-// git-enough/publish-cli.mjs — the operator's trigger for a LIVE send-pack (Milestone: Origin, phase 3).
-//
-// The protocol is verified offline against a real `git receive-pack` (send-pack.test.mjs). This is the
-// thin CLI that fires the one remaining live step — a real push to a downstream GitHub repo — under the
-// operator's own hand, with the PAT read from the environment (never a flag, never logged).
-//
-//   OFFLINE_ORIGIN_PAT=<token> node git-enough/publish-cli.mjs <repo-url> [options]
-//
-// Options:
-//   --ref <refs/heads/main>     ref to advance (default refs/heads/main)
-//   --root                      commit a FRESH ROOT — the King's Leap (replaces downstream history;
-//                               the downstream must allow force pushes)
-//   --message "<msg>"           commit message (default a generic one)
-//   --file <path>=<content>     add a file (repeatable); default is a single README.md
-//   --user <name>               HTTP Basic username (default x-access-token; the token is the password)
-//   --dry-run                   build + pack locally and print the plan; NO network, NO token needed
-//
-// Token scope: fine-grained PAT with Contents: Read and write on the target repo (+ Workflows: R/W only
-// if a file is under .github/workflows/). For --root, enable force pushes on the branch.
+// the operator's trigger for a LIVE send-pack (Milestone: Origin, phase 3).
 
 import { repo } from "./repo.mjs";
 import { packRepo } from "./pack.mjs";

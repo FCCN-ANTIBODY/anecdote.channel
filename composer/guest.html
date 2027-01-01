@@ -1,18 +1,5 @@
 <!doctype html>
-<!-- anecdote.channel GUEST — the iframe a host (a Tell's poll sheet) opens and says hello to.
-     This is the runtime tunnel made real (composer/tunnel.mjs, docs/tunnel.md): it runs on the
-     anecdote.channel origin, so the signing key and the trove live HERE, on one origin, across
-     every Tell you ever answer — the host can never reach them.
-
-     The flow: the host posts `hello` (its destination + poll context + the egress config). We
-     prove the destination, then show a tiny composer. You type; it canonical-labels locally
-     (the reducer); on a CONFIRMED send we build → sign (with a fresh revocable nonce, the Mobile
-     LLM co-signing by its pinned id) → record the receipt in our trove → post it out the door →
-     and the page BECOMES the detail view of its async status. Nothing runs on a loop but your
-     keystrokes and the host's messages (CONSTITUTION §"Mobile LLM").
-
-     Served same-origin in the demo (composer/host-demo.html frames it). In production the host is
-     a Tell origin and this is the anecdote.channel origin — two origins, one narrow door. -->
+<!-- anecdote.channel GUEST — the iframe a host (a Tell's poll sheet) opens and says hello to. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -61,14 +48,9 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 
   // --- deps: everything that gives a constituent power lives on THIS origin -----------------
-  // The reducer's heuristic namer is the canonical-labeling instrument here (instant, offline).
-  // The real pinned MiniLM/namer drops in behind the same `name` seam via the worker bus
-  // (composer/model-bus.mjs) — that is the "llm agent wiring" upgrade; the agent id below would
-  // then carry the model's hash-pinned reducerVersion instead of this heuristic tag.
   const agent = { instrument: "reducer:fewestVerbs/heuristic", constitution: location.origin + "/CONSTITUTION.md" };
 
-  // SIMULATED GitHub — the demo posts nothing to the network. A real deploy injects the github
-  // fetch api (composer/egress-github.mjs defaultApi) and a real semi-public credential.
+  // SIMULATED GitHub — the demo posts nothing to the network.
   let simSeq = 1;
   async function simulatedGithub({ path }) {
     const n = simSeq++;
@@ -84,7 +66,6 @@
   let hostOrigin = null, ctx = null;
 
   // --- the narrow door: messages from the host (hello / status) ----------------------------
-  // We only ever ANSWER the host; we never act on our own except on your confirmed send.
   window.addEventListener("message", async (ev) => {
     const d = ev && ev.data;
     if (!d || typeof d.type !== "string" || !d.type.startsWith("anecdote.tunnel.")) return;

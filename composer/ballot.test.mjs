@@ -1,6 +1,4 @@
-// Unit: the hand-signed ballot — an answer that travels as a person. Build/sign/verify from anyone,
-// content-id convergence, and the turn-in projection onto the mirror's tell.submission/v1 idiom.
-// Run: node composer/ballot.test.mjs
+// Unit: the hand-signed ballot — an answer that travels as a person.
 import { generateIdentity } from "./sign.mjs";
 import { buildBallot, signBallot, verifyBallot, isBallot, ballotId, turnInSubmission,
          BALLOT_SCHEMA, SUBMISSION_SCHEMA } from "./ballot.mjs";

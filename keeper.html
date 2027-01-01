@@ -1,13 +1,6 @@
 <!doctype html>
 <html lang="en">
-<!-- anecdote.channel/keeper.html — THE KEEPER'S FACE (docs/decisions.md D8). A pile's room embeds this
-     page as its Elevated guest; the trove behind it holds the pile's age identity, and what crosses the
-     port is only ever the CAPABILITY — verified, decrypted display frames — never the secret. The
-     session binds to the embedding room's browser-attested origin at the hello (the name is the key:
-     parks-2026's room can ask only about parks-2026), and CONSENT happens HERE, in this origin's own
-     pixels — the Allow button below is a surface the room cannot paint, spoof, or click. Every vend is
-     appended to the keeper's hash-chained local chronicle. Visited directly (not embedded), this page
-     only explains itself: a keeper with no room asking has nothing to serve. -->
+<!-- THE KEEPER'S FACE (docs/decisions.md D8). -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>anecdote — your keeper</title>
@@ -31,8 +24,7 @@ import { keeperOps, pileForOrigin, readChronicle, READ_BEHAVIOR } from "/compose
 const mount = document.getElementById("mount");
 
 if (window.parent !== window) {
-  // The inverted hello, keeper as the capable child: announce READY, adopt the one INIT, bind the
-  // session to the embedding origin the browser attests.
+  // The inverted hello, keeper as the capable child.
   let served = null;
   globalThis.__KEEPER_BOOT__ = new Promise((resolve) => {
     addEventListener("message", (event) => {
@@ -40,9 +32,7 @@ if (window.parent !== window) {
       const origin = event.origin;
       const pile = pileForOrigin(origin);
 
-      // The session's consent state: empty until the OPERATOR clicks Allow in THESE pixels. The allow
-      // is a session-lived grant scoped to exactly the bound pile — the ladder's standard shape, held
-      // in memory only (standing grants are the grants panel's job, later).
+      // The session's consent state: empty until the OPERATOR clicks Allow in THESE pixels.
       const grants = [];
       served = serveProbeLine(event.ports[0], {
         ops: keeperOps({ origin, storage: localStorage }),

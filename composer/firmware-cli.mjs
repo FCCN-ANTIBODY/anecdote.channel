@@ -1,18 +1,4 @@
-// composer/firmware-cli.mjs — the operator's ceremony: build + sign the shell's firmware.json (Node).
-// The possession guarantee is the OPERATOR's to arm — with THEIR key. This tool hashes the shell files,
-// builds an anecdote.firmware/v1 manifest, and signs it with a firmware key you hold (never committed).
-// The SW (slice 1b) pins that signer at a holder's first contact and thereafter refuses any manifest not
-// signed by the same key. When no firmware.json is deployed, pinning is simply dormant (the SW falls back
-// to its static shell), so this is opt-in: run it, hold the key, commit firmware.json, and pinning is live.
-//
-// Usage:
-//   node composer/firmware-cli.mjs --key firmware.key.jwk --version 1 --out firmware.json <path...>
-//     --key      Ed25519 private key as JWK. Created if the file doesn't exist (KEEP IT SAFE, don't commit).
-//     --version  monotonic; the SW refuses a manifest whose version ≤ the one held (no downgrade).
-//     --out      where to write the signed manifest (default: firmware.json at repo root).
-//     <path...>  the shell files to pin, repo-relative (e.g. /poll.html /composer/poll-answer.mjs …).
-//
-// Paths in the manifest are the URL paths the SW serves (leading "/"); bytes are read from the repo root.
+// the operator's ceremony: build + sign the shell's firmware.json (Node).
 
 import fs from "node:fs";
 import path from "node:path";

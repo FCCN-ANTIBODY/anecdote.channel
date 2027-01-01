@@ -1,28 +1,4 @@
-// composer/egress-github.mjs — "out the door": serialize a delivery into a GitHub issue/comment and
-// post it, so a response actually reaches a Tell's mailbox (CONTRACT.md → "Ingress: QR → authorized
-// Issue → digest"). Pure serialization + an injected HTTP seam, in the house style.
-//
-// THREE distinct tokens, never confused (this is the crux):
-//   - the POST CREDENTIAL — a semi-public, GitHub-acceptable write token the Tell minted into the QR
-//     so a respondent needs no GitHub account of their own. It is used ONLY in the Authorization
-//     header; it is NEVER serialized into the body, the placement, or the trove. (Its blast radius is
-//     "anyone with the QR can comment on this one repo" — a public comment box, which is what a poll
-//     inbox is; mitigations live in docs/egress-github.md.)
-//   - the `tok` — the existing HMAC capability bound to {pile,poll,round} that the Tell's bin/authz
-//     verifies to ACCEPT a submission. It rides in the body, as it already does.
-//   - the `run` — a non-secret id that tells QRs/runs apart ("identify the semi-public token"). It is
-//     serialized as metadata and as a label, so a human can filter by run; it is not a credential.
-//
-// Two modes:
-//   - "comment"  — POST a comment onto a CANONICAL per-poll issue the Tell opened when it made the
-//                  poll answerable. The comment's position in that one thread is a free, verifiable,
-//                  contemporaneous ordinal ("which cohort this came in with") — gracefully better than
-//                  a random issue id. Comments carry no labels, so the metadata lives in the body block.
-//   - "issue"    — POST a fresh issue per response (labels available for human filtering).
-//
-// The body stays forward-compatible with the Tell's existing parser (bin/collect-submissions reads a
-// fenced ```tell``` block: pile/poll/round/type/asker/shown_guidance/answer/ts/tok). We keep `answer`
-// the raw statement (a string) and ADD `nonce` (revocation linkage), `run`, and the full `anecdote`.
+// "out the door": serialize a delivery into a GitHub issue/comment and post it, so a response actually reaches…
 
 import { submissionBlock as qrSubmissionBlock } from "./submission.mjs";
 
@@ -84,9 +60,7 @@ export function labelsFor(deliver, opts = {}) {
   return ["via:anecdote", c.poll && `poll:${c.poll}`, c.round && `round:${c.round}`, opts.run && `run:${opts.run}`].filter(Boolean);
 }
 
-// Build the GitHub API request — no network, no credential. opts:
-//   repo {owner,name}, mode "comment"|"issue", canonicalIssue (number, comment mode), run, title,
-//   shownGuidance, qr, at
+// Build the GitHub API request — no network, no credential.
 export function request(deliver, opts = {}) {
   const { repo, mode } = opts;
   if (!repo || !repo.owner || !repo.name) throw new Error("egress: need repo {owner,name}");
@@ -103,8 +77,7 @@ export function request(deliver, opts = {}) {
   throw new Error(`egress: unknown mode ${mode}`);
 }
 
-// Post it. `api` is injected: async ({method,path,body,token}) => {status, json}. Default uses fetch.
-// The credential is passed to the api ONLY; it never enters the returned placement.
+// Post it. `api` is injected: async ({method,path,body,token}) => {status, json}.
 export async function post(deliver, opts = {}) {
   const req = request(deliver, opts);
   const api = opts.api || githubApi;
@@ -124,9 +97,7 @@ export async function post(deliver, opts = {}) {
   return { placement, delivery: { state: "pending", placement, at: opts.at || null } };
 }
 
-// Interpret a later-fetched issue/comment into an acceptance state, so the page can resolve "was my
-// input accepted?" The Tell signals it differently per mode (a real cross-repo convention — see doc):
-//   issue  : the Tell labels `ingested` (accepted) or `rejected[:reason]` and closes it.
+// Interpret a later-fetched issue/comment into an acceptance state, so the page can resolve "was my input accepted?"
 //   comment: comments can't be labeled, so the Tell reacts (👍 accepted / 👎 rejected) — by convention.
 export function interpretStatus(obj, opts = {}) {
   if (!obj) return { state: "pending" };

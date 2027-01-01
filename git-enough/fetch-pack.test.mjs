@@ -1,6 +1,4 @@
-// Tests for the Castle's inbound transport — fetch + clone — run against a real `git upload-pack`
-// (the program GitHub's backend runs for fetch) via an injected fetch. Node supplies the inflate seam.
-//   node git-enough/fetch-pack.test.mjs
+// Tests for the Castle's inbound transport — fetch + clone — run against a real `git upload-pack`.
 import zlib from "node:zlib";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
@@ -51,9 +49,7 @@ try {
   const g = (args, input) => execFileSync("git", ["-C", src, ...args], { input, maxBuffer: 1 << 26 });
   execFileSync("git", ["init", "-q", "-b", "main", src]);
   g(["config", "user.name", "Src"]); g(["config", "user.email", "s@x"]);
-  // github.com's own upload-pack allows wanting any reachable oid, not just ref tips (how `git fetch
-  // origin <full-sha>` works against it) — opt a bare local git into the same behavior so the targeted
-  // fetch tests below exercise a real, unmodified `git upload-pack --stateless-rpc`.
+  // github.com's own upload-pack allows wanting any reachable oid, not just ref tips.
   g(["config", "uploadpack.allowReachableSHA1InWant", "true"]);
   let v1 = ""; for (let i = 0; i < 3000; i++) v1 += `line ${i}: the state's page is the real-time democracy\n`;
   mkdirSync(join(src, "d2"), { recursive: true }); writeFileSync(join(src, "d2", "n.txt"), "nested\n");
@@ -99,9 +95,7 @@ try {
     ok(dec.decode(obj.content) === "nested\n", "fetchObject returns the exact bytes for a non-tip oid");
   }
 
-  // 6. fetchObjects: several already-known NON-COMMIT oids (a tree + a blob) stay minimal — exactly the
-  // objects asked for, nothing extra. (A commit oid would NOT stay minimal here — see the code comment on
-  // fetchObjects — so this deliberately proves the case that actually matters for tier 4.)
+  // 6. fetchObjects: several already-known NON-COMMIT oids (a tree + a blob) stay minimal.
   {
     const rootTreeOid = g(["rev-parse", "HEAD^{tree}"]).toString().trim();
     const nestedOid = g(["rev-parse", "HEAD:d2/n.txt"]).toString().trim();
@@ -110,8 +104,7 @@ try {
       "fetchObjects resolves a tree + a blob to their real types, no ref history pulled in");
   }
 
-  // 7. THE SPARSE PATH WALK: fetchFileAt walks tree → nested tree → blob, one small fetch per level —
-  // never a sibling blob (big.txt, ~3000 lines, is never asked for when reading d2/n.txt).
+  // 7. THE SPARSE PATH WALK: fetchFileAt walks tree → nested tree → blob, one small fetch per level.
   {
     const rootTreeOid = g(["rev-parse", "HEAD^{tree}"]).toString().trim();
     const nestedOid = g(["rev-parse", "HEAD:d2/n.txt"]).toString().trim();

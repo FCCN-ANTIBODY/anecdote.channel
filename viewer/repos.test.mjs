@@ -51,8 +51,7 @@ const { session, poll, keyring } = await fixtures();
   ok(gradeRepo({ kind: "atlas.snapshot", downstreams: [] }).grade === "atlas", "a kept Atlas snapshot → atlas");
 }
 
-// 5. An Atlas snapshot: a kept copy, graded `atlas`, carrying the Atlas URL it was verified against as
-// `source` (not a downstream — nothing is pushed there).
+// 5. An Atlas snapshot: a kept copy, graded `atlas`, carrying the Atlas URL it was verified against as `source`.
 {
   const reg = repoRegistry();
   const atlas = repo();

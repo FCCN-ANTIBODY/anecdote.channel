@@ -1,13 +1,4 @@
-// viewer/repos.mjs — the first system-viewer type: your repositories (docs/system-viewer.md). The metaphor
-// is your GitHub account page — every repo you host locally, public and private, with the metadata that
-// makes it more than a Files app: its local `anecdote://` id, its **downstreams** (where the offline origin
-// pushes — the mirrors it forces to match), its kind, and a **trust grade** for the on-screen meter.
-//
-// The offline origin hosts MANY repos (native session piles, Tell-twinned poll piles, the private
-// keyring, and — the landing-index demo's addition — kept copies of Atlases we've seen,
-// `atlas.snapshot`, whose **source** is the Atlas URL the snapshot was verified against rather than
-// something we push to). This registry tracks them + their metadata; the git facts come from each
-// git-enough repo(). Pure view-model; a chamber widget renders it.
+// the first system-viewer type: your repositories (docs/system-viewer.md).
 
 import { anecdoteUrl } from "./anecdote-url.mjs";
 import { parseCommit } from "../git-enough/read.mjs";
@@ -27,13 +18,7 @@ export function repoRegistry() {
   };
 }
 
-// The trust grade behind the meter. Everything here is LOCAL (the anecdote:// scheme asserts that); the
-// grade is about provenance/authority, not location:
-//   private  — the keyring (most-private, its own probe line)
-//   native   — created here, no upstream (a session pile is inherently yours)
-//   mirrored — we push it to a downstream we force to match (a poll pile)
-//   atlas    — a kept copy of someone else's signed public snapshot (an Atlas we've seen)
-//   local    — anything else held locally
+// The trust grade behind the meter.
 export function gradeRepo(entry) {
   const hasDownstreams = (entry.downstreams || []).length > 0;
   let grade;

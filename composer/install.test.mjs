@@ -1,6 +1,4 @@
-// Unit: composer/install.mjs — the signed install manifest a storage engine hands a consumer. Every blob is
-// platform-signed and hash-bound; the consumer verifies against the pin before it would mount/import. A
-// tampered blob, a wrong signer, or a missing entry all fail. Run: node composer/install.test.mjs
+// Unit: composer/install.mjs — the signed install manifest a storage engine hands a consumer.
 import { mintInstall, verifyInstall, INSTALL, BLOB } from "./install.mjs";
 import { generateIdentity } from "./sign.mjs";
 import { PLATFORM_KEY } from "./platform-key.mjs";
@@ -59,10 +57,7 @@ async function run() {
   // 7. not-a-manifest → rejected before any crypto.
   ok((await verifyInstall({ schema: "nope" }, { platformKey: platform.fingerprint })).ok === false, "a non-manifest is rejected");
 
-  // 8. platformKey defaults to the canonical PLATFORM_KEY (composer/platform-key.mjs) — the single source of
-  // truth, an environment-sourced slot (ANECDOTE_PLATFORM_KEY, or null when the environment hasn't provided
-  // it). Null → self-consistency (no signer enforced); a set value → enforced by default; an explicit
-  // fingerprint always overrides.
+  // 8. platformKey defaults to the canonical PLATFORM_KEY (composer/platform-key.mjs).
   ok(PLATFORM_KEY === (process.env.ANECDOTE_PLATFORM_KEY || null), "the platform key is the environment-sourced slot (ANECDOTE_PLATFORM_KEY, or null)");
   if (PLATFORM_KEY === null) ok((await verifyInstall(man)).ok, "with no env pin, verifyInstall defaults to self-consistency only");
   ok(!(await verifyInstall(man, { platformKey: impostor.fingerprint })).ok, "an explicit fingerprint always overrides the default");

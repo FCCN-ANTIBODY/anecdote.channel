@@ -1,7 +1,4 @@
-// Unit: the met-record — a server's footprint, left by someone else's foot. A Tell-minted, Tell-SIGNED
-// token, scanned by a body with a presence claim, bound under the body's signature — three signatures,
-// ZERO secrets to re-verify. The operator's location never appears; the bodies are the proof.
-// Run: node composer/met.test.mjs
+// Unit: the met-record — a server's footprint, left by someone else's foot.
 import { generateIdentity } from "./sign.mjs";
 import { mintQR } from "./qr-mint.mjs";
 import { buildPoll } from "../viewer/poll.mjs";

@@ -1,26 +1,9 @@
-// reducer/doc-tree.mjs — the LABEL-REDUCER AS A DOCUMENT READER (a study demo, not a shipped feature).
-//
-// The label-reducer's other half: not just MAKING labels, but READING with them. This builds, from a
-// document, a TREE OF REDUCED TERMS anchored to CURSOR POSITIONS in the raw text — a map of where
-// information lives, NOT an outline (the tree is keyword-clusters, not the document's own headings). Then it
-// answers a label-reduced question by descending that tree until it lands on a cursor, and yanks the raw
-// text there. The reduction is a QUERY STUB; the answer always comes from the raw bytes at the cursor.
-//
-// It is built on the existing reducer with no new model: `assign` groups blocks under labels (the leaves,
-// each carrying its blocks' cursors); agglomerating those labels' name-embeddings builds the levels up — the
-// same merge-only convergence `ratchet` does, but RETAINED as a tree instead of flattened. Descent is the
-// inverse: nearest-child by cosine, level by level, until the question's labels run out (land) or nothing
-// clears the bar (an early escape hatch — the critical label isn't in the document).
-//
-// The embedder is injected (toyEmbed for a deterministic, dependency-free study; MiniLM drops in for real
-// synonymy). Pure — segment/build/query take text and return data to inspect.
+// the LABEL-REDUCER AS A DOCUMENT READER (a study demo, not a shipped feature).
 
 import { Reducer, cos } from "./reducer.mjs";
 import { toyEmbed, fewestVerbs } from "./embedders.mjs";
 
 // ---- segment: raw text -> blocks with cursors ----------------------------------------------------------
-// Blocks are the atomic units the tree anchors to. Split on blank lines (a paragraph/agenda-item is a
-// block); each keeps its char range + line so the answer can be yanked verbatim from the source.
 export function segment(text) {
   const blocks = [];
   const re = /\n[ \t]*\n/g;
@@ -39,9 +22,6 @@ export function segment(text) {
 }
 
 // ---- build: blocks -> reduced-term tree with cursor anchors --------------------------------------------
-// Levels: assign every block to a label (the leaves), then agglomerate the labels' name-vectors at a
-// LOOSENING threshold, level by level, so each parent groups the children that read as the same term. Every
-// node carries the union of the cursors beneath it — so any node points back into the raw document.
 export async function buildTree(text, { embed = toyEmbed, name = fewestVerbs, assignT = 0.5, levelTs = [0.62, 0.5, 0.38] } = {}) {
   const blocks = segment(text);
   const r = new Reducer({ embed, name, assignT });
@@ -55,8 +35,7 @@ export async function buildTree(text, { embed = toyEmbed, name = fewestVerbs, as
     children: null,
   })));
 
-  // Agglomerate up: at each (loosening) threshold, union-find nodes whose names embed within it; a group of
-  // >1 becomes a parent (the earliest name is canonical, its vec anchors the parent); singletons pass through.
+  // Agglomerate up: at each (loosening) threshold, union-find nodes whose names embed within it; a group of >1…
   const levels = [level];
   for (const t of levelTs) {
     const parent = new Array(level.length).fill(-1);
@@ -84,10 +63,6 @@ export async function buildTree(text, { embed = toyEmbed, name = fewestVerbs, as
 function dedupeCursors(cs) { const seen = new Set(); return cs.filter((c) => (seen.has(c.id) ? false : seen.add(c.id))); }
 
 // ---- query: a label-reduced question -> a cursor + the raw text there ----------------------------------
-// Descend from the root: at each node, pick the child whose term is nearest the question's embedding; descend
-// while it clears `descendT`. When we can descend no further (a leaf, or no child clears the bar) we have
-// LANDED — return the cursors there and the raw text yanked from the document. If even the root's best child
-// misses `floorT`, that's the early escape: the document has no term for this question.
 export async function query(tree, question, { descendT = 0.3, floorT = 0.2 } = {}) {
   const qv = await tree.embed(question);
   const path = [];

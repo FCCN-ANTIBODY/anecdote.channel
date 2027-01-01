@@ -59,7 +59,7 @@ diagnostics — those are not the demo surface; the table above is.
    implementation — ahead of the deferred backlog. Roadmapping does *not* live in issues; it lives
    in the documents (`notes/`, civic-node `VISION.md`), off the public issue surface.
 2. **The deferred half lives in one place** — civic-node
-   [`OPEN-QUESTIONS.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md).
+   [`OPEN-QUESTIONS.md`](https://github.com/DiscoveryWritten/notes/blob/civic-node/civic-node/study/OPEN-QUESTIONS.md).
    Record a deferral there, never as caveats threaded through law or spec.
 3. **`notes/anecdote.channel/study/` is the design corpus** — `origin.md` (the offline-first thesis), `probe-line-v1.md`
    (normative; supersedes the older `probe-line.md` shaping note), `git-enough.md`,
@@ -131,3 +131,6 @@ Design notes, research, plans and experiments go in `notes/`, not in this repo. 
 you write. `update = none` keeps CI, and anyone who mounts this repo, from trying to fetch it.
 
 A comment or a data file here that names `docs/x.md` means the file of that name in `notes/anecdote.channel/study/`.
+
+Comments in code and config are one line. Anything longer goes in `notes/anecdote.channel/comments/`, one note per source file at
+the same path, which is where the long comments that used to be here went.

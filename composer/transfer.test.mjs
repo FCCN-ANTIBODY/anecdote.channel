@@ -1,6 +1,4 @@
-// Unit: offline transfer innards — the signed envelope (verify-from-anyone, trust-is-local), chunking
-// (bricks in the road, whole-payload checksum), and the layout (constellation integrity — an intruder tile
-// is caught by the set, not the eye). Carrier-agnostic; no QR yet. Run: node composer/transfer.test.mjs
+// Unit: offline transfer innards — the signed envelope (verify-from-anyone, trust-is-local), chunking.
 import { generateIdentity } from "./sign.mjs";
 import { packTransfer, verifyTransfer, transferId, chunk, reassemble, packLayout, verifyLayout, TRANSFER } from "./transfer.mjs";
 

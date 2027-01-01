@@ -1,13 +1,4 @@
-// composer/drop.mjs — the ATLAS DROP DOOR resolver: what a node does with a hand-carried ballot it
-// receives (docs/ballot-mesh.md "The Atlas door"; civic-node #86, atlas.anecdote.channel CONSTITUTION
-// "I accept hand-carried ballots at one signed door, and I judge none of them").
-//
-// This is the PURE routing half of the door — the three-rule table as one synchronous function,
-// composed over quell.mjs's freshness/quell law and ballot.mjs's turn-in projection. Per received
-// ballot it picks ONE of three fates and nothing else. It does NOT verify (verify-from-anyone is the
-// caller's intake step, verifyBallot), it does NOT dedup (content-id convergence is the satchel's /
-// archive's job, ballotId), it does NOT transmit — and, the whole stance, it never judges a ballot's
-// GENUINENESS. A witness that routes, not a judge of fitness. We never block; the carrier learns the
+// the ATLAS DROP DOOR resolver: what a node does with a hand-carried ballot it receives.
 // outcome at turn-in (the Tell's 👍/👎).
 //
 // The three fates:

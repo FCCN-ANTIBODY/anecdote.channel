@@ -1,24 +1,13 @@
 <!doctype html>
 <html lang="en">
-<!-- composer/constituency-demo.html — THE SELF-CONSTITUENCY ASSERTION, with no watchers at any point
-     (composer/constituency.mjs; docs/presence.md). You hold signed atlas dumps and find YOURSELF inside
-     them, on-device. The whole point this page makes visible: a normal app skims your location by force to
-     use it, and that reading goes straight into metrics that fuel other metrics — the digital DNA you shed
-     without meaning to. Here the geometry runs in your hand; your position never leaves; the only thing that
-     could ever go out is a claim you deliberately make. This page proves it: a live counter shows outbound
-     network calls stay at ZERO while you bisect, even if you hand it your real device location.
-
-     (For a self-contained demo the atlas dumps are minted in-page from throwaway keys; in production they
-     are fetched — or CAUGHT over the gravel — and verified exactly the same way. The crypto here is real:
-     real Ed25519 signatures, real verifyDump/holdDumps/whereAmI.) -->
+<!-- THE SELF-CONSTITUENCY ASSERTION, with no watchers at any point (composer/constituency.mjs; docs/presence.md). -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>anecdote — where am I a constituent?</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#990049">
 <link rel="icon" href="/icon.svg">
-<!-- Instrument the network BEFORE anything else loads, so the "outbound calls" counter is truthful from
-     the very first byte. Nothing on this page should ever increment it after boot. -->
+<!-- Instrument the network BEFORE anything else loads. -->
 <script>
   window.__net = { calls: 0, log: [] };
   (function () {

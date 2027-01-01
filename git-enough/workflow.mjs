@@ -1,17 +1,9 @@
-// git-enough/workflow.mjs — the workflow INTERPRETER (docs/actions-enough.md, phase 2). Reads a GitHub
-// workflow YAML, classifies each step against the step map (the plan's table), and drives the steps to a
-// git-enough push. It runs on the DEVICE against the held tree; the capabilities that actually do work
-// (run a node script, push) are INJECTED, so this file stays a pure interpreter and the heavy bits
-// (bundle-action.mjs, send-pack.mjs) plug in. Composite actions in engine submodules, jekyll, and raw
-// shell are classified and NAMED as gaps rather than silently skipped — filled as each is needed.
+// the workflow INTERPRETER (docs/actions-enough.md, phase 2).
 
-// A single-line YAML scalar: drop an inline `# comment` (space-preceded, so a literal '#' in a token
-// survives), then strip surrounding quotes. Block scalars (run: |) are captured raw and never pass here.
+// A single-line YAML scalar: drop an inline `# comment`.
 const unquote = (s) => { const t = String(s == null ? "" : s).replace(/\s+#.*$/, "").trim(); return t.replace(/^["'](.*)["']$/, "$1"); };
 
-// A small, sufficient parser for the workflow shape our repos use: `steps:` blocks whose entries are
-// `- uses:`/`- name:`/`- id:` items with `run:` (single line or `|` block) and nested `with:` maps.
-// Comments and blank lines are skipped. Returns { name, steps: [{ uses?, run?, name?, id?, with? }] }.
+// A small, sufficient parser for the workflow shape our repos use.
 export function parseWorkflowSteps(yaml) {
   const lines = String(yaml || "").split("\n");
   const nameM = yaml.match(/^name:\s*(.*)$/m);
@@ -67,10 +59,7 @@ export function classifyStep(step) {
 }
 export function planSteps(steps) { return steps.map(classifyStep); }
 
-// Evaluate a step's `if:` — enough of the expression language for our conditions: `inputs.KEY == 'v'`
-// / `!= 'v'`. Unset inputs read as '' (GitHub's rule), so `inputs.ledger-key != ''` is false on the
-// device (the key is HELD, not passed in). Returns true / false, or null when we can't decide (run it,
-// GitHub's default, but the caller notes it).
+// Evaluate a step's `if:` — enough of the expression language for our conditions: `inputs.KEY == 'v'` / `!= 'v'`.
 export function evalIf(expr, inputs = {}) {
   if (!expr) return true;
   const e = String(expr).replace(/^\$\{\{\s*/, "").replace(/\s*\}\}$/, "").trim();
@@ -79,15 +68,7 @@ export function evalIf(expr, inputs = {}) {
   return null;
 }
 
-// Drive the classified steps against the held tree, ending in a git-enough push. Capabilities are injected:
-//   runNode(script, ctx)     — run one `node <script>` against the ambient virtual fs (bundle-action.mjs).
-//   push(ctx)                — a git-enough push of the resulting tree (send-pack.mjs); dry-run first.
-//   openAction(path, ctx)    — resolve a composite action to its inner steps (composite.mjs); optional.
-//   resolveBin(runStr, ctx)  — if a `run:` invokes a bin that is an `exec node X.mjs` SHIM, return X.mjs;
-//                              null for a bash/ruby program (composite.mjs); optional.
-// checkout/setup are no-ops (the device holds the tree and IS the runtime). Anything not runnable yet —
-// a bash bin, jekyll, raw shell, an unresolved composite — is a NAMED GAP, never a silent skip. The gaps
-// ARE the reproducibility map: they name exactly which bins still need a JS battery. Returns { log, pushed }.
+// Drive the classified steps against the held tree, ending in a git-enough push.
 async function runSteps(planned, caps, log, depth = 0) {
   const { runNode, openAction, resolveBin, ctx, inputs = {} } = caps;
   let wantsPublish = false;
@@ -128,8 +109,7 @@ export function stepLabel(p) {
   return "";
 }
 
-// The crown's index: parse every workflow, classify its steps, and group by the `name:` prefix, sorted
-// as GitHub sorts (by the name). sources: [{ id, yaml }]. Pure + browser-safe — the crown page renders it.
+// The crown's index: parse every workflow, classify its steps, and group by the `name:` prefix, sorted as GitHub…
 export function crownList(sources = []) {
   const items = sources.map((s) => {
     const wf = parseWorkflowSteps(s.yaml || "");

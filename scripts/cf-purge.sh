@@ -1,25 +1,10 @@
 #!/usr/bin/env bash
 # Purge Cloudflare's cache for what a deploy actually changed — the last step of the Pages deploy.
-#
-# anecdote.channel is served AS-IS via GitHub Pages behind Cloudflare (no Jekyll build — pages.yml uploads
-# the repo root), so DISK PATH == URL PATH and a changed file maps to exactly ONE changed URL. That makes
-# this precise by nature: purge each changed file's URL. We fall back to purging the whole zone only when
-# there's no diff to inspect (schedule / workflow_dispatch / first push) or the diff can't be read.
-#
-# Env (set by the workflow):
-#   CLOUDFLARE_CACHE_TOKEN  token scoped to Zone > Cache Purge   (empty => no-op, unless DRYRUN)
-#   CLOUDFLARE_ZONE_ID    the zone id                          (empty => no-op, unless DRYRUN)
-#   SITE_URL              site origin (default https://anecdote.channel)
-#   EVENT                 github.event_name
-#   BEFORE_SHA            github.event.before (push only)
-#   AFTER_SHA             github.sha
-#   DRYRUN                if set, print the plan and make no network calls (needs no token)
 set -uo pipefail
 
 DRY="${DRYRUN:-}"
 if [ -z "$DRY" ] && { [ -z "${CLOUDFLARE_CACHE_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ZONE_ID:-}" ]; }; then
-  # Name what is missing, not just that something is. A silent no-op here is indistinguishable
-  # from a working purge, and looks exactly like a site that will not refresh.
+  # Name what is missing, not just that something is.
   miss=""
   [ -z "${CLOUDFLARE_CACHE_TOKEN:-}" ] && miss="CLOUDFLARE_CACHE_TOKEN"
   [ -z "${CLOUDFLARE_ZONE_ID:-}" ] && miss="${miss:+$miss and }CLOUDFLARE_ZONE_ID (as a repo Variable or Secret)"
@@ -32,9 +17,7 @@ auth=(-H "Authorization: Bearer ${CLOUDFLARE_CACHE_TOKEN:-}" -H "Content-Type: a
 site_url="${SITE_URL:-https://anecdote.channel}"; site_url="${site_url%/}"
 
 
-# ONE CALL, AND IT CHECKS. `curl -fsS ... | jq` looks careful and is not: the pipeline's status is
-# JQ's, so a refused request leaves `set -e` untouched and the job green. That is how a 401 sat in
-# the log under a passing run — the same shape as the missing zone id it was hiding behind.
+# ONE CALL, AND IT CHECKS. `curl -fsS ... | jq` looks careful and is not: the pipeline's status is JQ's.
 cf_purge_call() { # $1 = json body
   local out code
   out="$(curl -sS -w $'\n%{http_code}' "${auth[@]}" "$api" --data "$1" 2>&1)" || true
@@ -44,12 +27,6 @@ cf_purge_call() { # $1 = json body
     return 0
   fi
   # SAY WHICH TOKEN THIS IS, WHEN THAT IS KNOWABLE — and never imply more than was learned.
-  # /user/tokens/verify is USER-scoped: a token scoped to a zone cannot call it and is refused,
-  # which says nothing about whether the token is good. Observed here: the same secret reads this
-  # zone's certificate packs successfully in acm-sync while verify returns nothing. So an
-  # unidentified token is an unanswerable question, NOT a bad credential, and the message must not
-  # let the two be confused. The id, when it comes, is an identifier rather than a credential —
-  # the one in the dashboard URL — so printing it is safe and makes the row findable.
   local who wid wstatus
   who="$(curl -sS "${auth[@]}" "https://api.cloudflare.com/client/v4/user/tokens/verify" 2>&1 || true)"
   wid="$(printf '%s' "$who" | sed -n 's/.*"id":"\([0-9a-f]*\)".*/\1/p' | head -1)"

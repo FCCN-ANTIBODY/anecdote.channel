@@ -1,6 +1,4 @@
-// Tests for reading packfiles (the Castle read-side). Round-trips our own pack, and — the real proof —
-// reads a DELTIFIED pack produced by a real `git`, reconstructing every object with an oid + content that
-// matches `git cat-file`. Node supplies the byte-accurate inflate seam. Run: node git-enough/unpack.test.mjs
+// Tests for reading packfiles (the Castle read-side).
 import zlib from "node:zlib";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, readdirSync } from "node:fs";
@@ -42,8 +40,7 @@ try {
   // 2. applyDelta: a hand-built copy+insert delta reconstructs the target.
   {
     const base = new Uint8Array([...Buffer.from("Hello, world!")]);          // 13 bytes
-    // delta: srcSize=13, dstSize=18; copy base[0..5] ("Hello,"), insert " there", copy base[6..7] (" w")… keep simple:
-    // target = "Hello," + " git!" = copy[0..6] + insert " git!"
+    // delta: srcSize=13, dstSize=18; copy base[0..5] ("Hello,"), insert " there", copy base[6..7] (" w")… keep simple.
     const delta = new Uint8Array([13, 11, 0x90, 6, 5, 0x20, 0x67, 0x69, 0x74, 0x21]);
     // ^ src=13, dst=11; copy op 0x90 (offset byte + size byte) offset=0 size=6 → "Hello,"; insert op 5 → " git!"
     const out = applyDelta(base, delta);

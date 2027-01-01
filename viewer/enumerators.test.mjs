@@ -1,5 +1,4 @@
 // Tests for the raw-storage enumerators, with in-memory fakes mimicking each browser API's shape.
-//   node viewer/enumerators.test.mjs
 import { enumerateLocalStorage, enumerateIndexedDB, enumerateCaches, enumerateOPFS, storageEstimate, enumerateAll } from "./enumerators.mjs";
 
 let fails = 0;

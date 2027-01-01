@@ -1,19 +1,4 @@
-// probe-test/gesture.ui.test.mjs — THE GESTURE GATE, DRIVEN. The docs and unit tests defer the browser
-// half of the consent surface to "probe-test/drive-gesture.mjs (Chromium virtual authenticator)" — a
-// harness that was never committed. This is that drive, landed: composer/gesture.mjs run in a real
-// headless Chromium against a CDP virtual platform authenticator, proving the whole "you are the
-// second factor" claim end to end:
-//
-//   1. ENROLL — a real passkey ceremony (navigator.credentials.create) on the anecdote origin;
-//   2. THE GATE — gatedAttest signs only after a live user-VERIFIED assertion whose challenge is the
-//      hash of the exact artifact; verifyGated accepts, uv flag and signer fingerprint checked;
-//   3. THE SMUDGE — an ungated artifact (plain attest, no gesture) is rejected by a gesture-requiring
-//      verifier: an intruder who skips the ceremony leaves a visible mark, never a passable fake;
-//   4. NO REPLAY — a gesture lifted from artifact A onto artifact B fails (challenge binds the bytes);
-//   5. THE REFUSAL — the same authenticator with user-verification WITHHELD (setUserVerified false)
-//      refuses the ceremony, and NOTHING gets signed — the failure IS the gate.
-//
-// Run: node probe-test/gesture.ui.test.mjs   (skips cleanly when no Chromium is available)
+// THE GESTURE GATE, DRIVEN. The docs and unit tests defer the browser half of the consent surface…
 import { findChromium, withPage } from "./harness.mjs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
@@ -28,8 +13,7 @@ if (!chromium) {
   process.exit(0);
 }
 
-// The fixture exposes STEPS the test invokes one at a time, so the authenticator's state can be
-// flipped over CDP between them. Real modules, real origin, real ceremonies.
+// The fixture exposes STEPS the test invokes one at a time.
 const FIXTURE = `<!doctype html><meta charset="utf-8"><title>the gesture gate</title>
 <script type="module">
 import { enrollGesture, gatedAttest, verifyGated } from "/composer/gesture.mjs";

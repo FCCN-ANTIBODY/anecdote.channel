@@ -1,27 +1,4 @@
-// scripts/serve-constellation.mjs — the SUBDOMAIN WORLD on one port, for the press (press/README.md).
-//
-//   node scripts/serve-constellation.mjs          # then open http://anecdote.localhost:8137/press/
-//   PORT=9000 node scripts/serve-constellation.mjs
-//
-// scripts/serve.mjs serves ONE origin, which is all the older demos needed. The press is an iframe onto
-// other origins, so it needs the others to exist. Browsers resolve every `*.localhost` name to loopback by
-// themselves (no /etc/hosts, no DNS), and each distinct hostname is a distinct ORIGIN with its own storage —
-// so one server keyed by the Host header gives real same-origin walls between real hostnames:
-//
-//   anecdote.localhost                 this repo (the apex)
-//   <name>.anecdote.localhost          the sibling checkout ../<name>.anecdote.channel, served AS COMMITTED —
-//                                      no build. That is the point: the press reads source.
-//   <label>.library.anecdote.localhost the library's shelf (docs/decisions.md D18). A label resolves to
-//                                        press/fixtures/shelf/<label>/, else a sibling checkout by that name
-//                                        (../<label> or ../<label>.anecdote.channel) — the thawed group,
-//                                        shelved by label — else THE FLOOR.
-//   <name>.tell.anecdote.localhost     Tell's own floor (../tell.anecdote.channel/floor) when it is there.
-//
-// THE FLOOR (docs/flooring.md): a label nobody shelved anything at still answers, with one identical tile.
-// "A miss on the rack is an invitation rather than a 404." Here that tile is press/floor/, a STAND-IN for
-// what the library will lay across *.library with the bottles driver mounted — it is not that floor.
-//
-// Dependency-free, read-only, loopback-only. Dotfiles are never served (a sibling checkout has a .git).
+// the SUBDOMAIN WORLD on one port, for the press (press/README.md).
 
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -48,7 +25,6 @@ const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const dir = (p) => (existsSync(p) ? p : null);
 
 // Which directory answers for a hostname: { root, floor } — floor true means "the tile, at every path".
-// Pure apart from existence checks, and exported so the mapping is testable without binding a port.
 export function rootFor(hostname, { group = GROUP, root = ROOT } = {}) {
   const h = String(hostname || "").toLowerCase();
   if (h === APEX) return { root, floor: false };

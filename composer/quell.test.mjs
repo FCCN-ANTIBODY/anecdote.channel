@@ -1,6 +1,4 @@
-// Unit: the quell — two claims told apart by who signed. Author quell ends the QUESTION (terminal,
-// prunes ballots); host quell closes ONE door (a de-listing that loses to same-host freshness).
-// Run: node composer/quell.test.mjs
+// Unit: the quell — two claims told apart by who signed.
 import { generateIdentity } from "./sign.mjs";
 import { buildBallot, signBallot } from "./ballot.mjs";
 import { addBallots, applyQuells } from "./satchel.mjs";

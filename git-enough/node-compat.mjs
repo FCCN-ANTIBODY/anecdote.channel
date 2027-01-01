@@ -1,17 +1,9 @@
-// git-enough/node-compat.mjs — the Node-compat layer for actions-enough (docs/actions-enough.md, phase 1).
-//
-// A virtual fs + path + env over an IN-MEMORY tree (a Map of posix-path -> bytes), so a workflow step's
-// file operations run on the DEVICE against the git-enough working tree instead of a hosted runner's disk.
-// This is the scarce core the plan names: the repo's bin/*.mjs are fs + path + WebCrypto, so this shim is
-// most of what "run the workflow locally" needs. Browser-native and pure — the same code Node uses in the
-// tests. The remaining builtins a script might touch (node:crypto createHash, node:zlib) are named gaps
-// added when a real step needs them; WebCrypto (subtle) already works in both Node and the browser.
+// the Node-compat layer for actions-enough (docs/actions-enough.md, phase 1).
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
 // Posix-normalize to a virtual-root-relative key: drop leading "/" and "./", collapse "//", resolve "."/"..".
-// Every fs key is relative to one virtual root, so an absolute path and its relative twin land on one entry.
 export function normalize(p) {
   const raw = String(p == null ? "" : p).replace(/\\/g, "/");
   const parts = [];
@@ -69,8 +61,7 @@ export function virtualFs(seed = {}) {
   };
 }
 
-// A tiny posix `path` — the pure subset the scripts use. Browser-safe (node:path can't be bare-imported
-// in a worker); returns virtual-root-relative results consistent with virtualFs keys.
+// A tiny posix `path` — the pure subset the scripts use.
 export const path = {
   sep: "/",
   join(...ps) { return normalize(ps.filter((x) => x != null && x !== "").join("/")); },

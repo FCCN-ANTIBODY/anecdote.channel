@@ -1,5 +1,4 @@
-// Unit: scripts/serve-constellation.mjs — which directory answers for which hostname. No port is bound.
-// Run: node scripts/serve-constellation.test.mjs
+// Unit: scripts/serve-constellation.mjs — which directory answers for which hostname.
 import { rootFor } from "./serve-constellation.mjs";
 import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";

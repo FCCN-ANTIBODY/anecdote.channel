@@ -1,20 +1,5 @@
 <!doctype html>
-<!-- press/broadcast.html — THE TARGET. A page that does nothing but broadcast.
-     (press/broadcast.mjs for the profiles; docs/preview-paradigm.md for why this exists.)
-
-     It is deliberately not a skin and not an experience. It is the thing you point the OTHER phone at, so
-     that "two phones doing this on front cams and screens" produces numbers instead of impressions. It
-     takes a file (or makes one of a size you pick), cuts it the way you choose, shows it, and states the
-     floor it is working against. Nothing else: no navigation, no pile, no keeper, no storage.
-
-     THE MEASUREMENT IT SETS UP. Every plan reports `floorScreens` — the fewest screen-reads a perfect
-     camera would need. The catcher on the other phone reports what it actually took. Observed ÷ floor is
-     the YIELD, and it is the only number here that cannot be computed in advance: it is the camera, the
-     screen, the glare, the distance and the hands. Everything else on this page is arithmetic, printed so
-     that the one measured number has something to be measured against.
-
-     RUN IT AGAINST: press/counter.html's "Take", any press skin's "read a bottle", or the bare floor at
-     <label>.library.<apex>. All three end in the same catcher (press/catch.mjs). -->
+<!-- THE TARGET. A page that does nothing but broadcast. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -84,8 +69,7 @@ let transfer = null, plan = null, timer = null, screen = 0, started = 0;
 const knobs = () => ({ profile: $("profile").value, cut: $("cut").value, tiles: +$("tiles").value,
                        blockSize: +$("blockSize").value, ecLevel: $("ecLevel").value, fps: +$("fps").value });
 
-// The payload. A file taken here is NOT kept, sent or signed as yours in any meaningful sense — it is
-// wrapped as a transfer so it has the shape a catcher recognises, and this page has no storage at all.
+// The payload. A file taken here is NOT kept, sent or signed as yours in any meaningful sense.
 async function take(kind, bytes, what) {
   transfer = await packTransfer("data-pile", bytes, me);
   $("what").textContent = what;
@@ -106,9 +90,7 @@ function draw() {
   box.style.gridTemplateColumns = `repeat(${cols}, auto)`;
   while (box.children.length > frames.length) box.lastChild.remove();
   while (box.children.length < frames.length) box.append(document.createElement("canvas"));
-  // Tiles share the screen, so the scale each can take is what is left after dividing it up. A collage is
-  // legible or it is not, and that is the trade the profile is making — so it is made visible here rather
-  // than hidden by a scrollbar.
+  // Tiles share the screen, so the scale each can take is what is left after dividing it up.
   const room = Math.min(box.clientWidth, box.clientHeight) / cols;
   const scale = Math.max(1, Math.floor(room / (plan.size + 8)));
   frames.forEach((f, i) => drawFrame(box.children[i], f, { scale, ecLevel: plan.ecLevel }));
@@ -139,8 +121,7 @@ $("file").addEventListener("change", async (e) => {
 });
 $("make").addEventListener("click", async () => {
   const kb = Math.max(0, +$("synth").value);
-  // Incompressible on purpose: a payload of zeroes would flatter every profile, because deflate would eat
-  // it and the number on screen would be about the filler rather than about the optics.
+  // Incompressible on purpose: a payload of zeroes would flatter every profile.
   const bytes = new Uint8Array(kb * 1024);
   crypto.getRandomValues(bytes);
   await take("synthetic", bytes, `${kb} KB of random bytes`);

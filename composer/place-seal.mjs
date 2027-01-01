@@ -1,23 +1,4 @@
-// composer/place-seal.mjs — THE WIRE between the in-place secret and the age battery: a decryption keyed
-// to presence-right-now. age-seal.mjs seals to X25519 recipients; presence.mjs proves you are here — but
-// nothing yet made a DECRYPTION depend on being here (docs/place-seal.md). This does, and only for LIVE.
-//
-// The move: a payload sealed to the CURRENT EPOCH recipient opens only with that epoch's seed — a secret
-// DISPLAYED in the constituency (a caught QR, the presence.md "in-place code") that ROTATES faster than it
-// can usefully travel. Hold a fresh beacon → you open live. Walk away → the epoch rotates → new live
-// payloads stop opening. Anything you already opened, you re-seal to your OWN recipient (toSnapshot) and
-// carry anywhere, forever. That is the whole live/snapshot boundary, expressed in crypto — the grain of
-// this system (decay, not a wall).
-//
-// No server, no new credential. The epoch seed is DERIVED from the place secret the operator already holds
-// (qr-mint.mjs's TELL_QR_SECRET — "you run your own Tell"), under a "place-seal:" domain prefix so it never
-// collides with the poll tokens the same secret mints. The operator seals in their own Elevated page and
-// paints the beacon; the present body scans it in theirs. Nothing regional is ever asked of anyone.
-//
-// The honest ceiling (docs/place-seal.md, and last-turn's impossibilities): the seed is a secret that CAN
-// be photographed and relayed inside its rotation window — so "live" is gated to "someone present within
-// the last epoch, who may have relayed." That is a floor raised, not a wall built. The witness (presence.mjs)
-// and the judge-over-history are what harden a spoofable instant into a costly-to-fake standing ability.
+// THE WIRE between the in-place secret and the age battery: a decryption keyed to presence-right-now.
 
 import { encrypt, decrypt } from "./age-seal.mjs";
 import { encodeIdentity, recipientOf } from "./age-mint.mjs";
@@ -43,8 +24,7 @@ async function hmacHex(keyStr, msgStr) {
   const key = await subtle().importKey("raw", te.encode(keyStr), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return toHex(await subtle().sign("HMAC", key, te.encode(msgStr)));
 }
-// HMAC-SHA256(keyStr, msgStr) -> raw 32 bytes (the seed IS an X25519 scalar; any 32 bytes is valid, the
-// curve clamps internally).
+// HMAC-SHA256(keyStr, msgStr) -> raw 32 bytes.
 async function hmac32(keyStr, msgStr) {
   const key = await subtle().importKey("raw", te.encode(keyStr), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await subtle().sign("HMAC", key, te.encode(msgStr)));
@@ -58,9 +38,7 @@ export function epochOf(at, windowMs = DEFAULT_WINDOW_MS) {
   return Math.floor(t / windowMs);
 }
 
-// The place's epoch seed — DERIVED, never stored. Two-step like qr-mint (a per-place sub-key, then the
-// epoch), so one TELL_QR_SECRET keys many places and its poll tokens without any cross-use. Only the
-// operator can compute this (they hold `secret`); everyone else must CATCH it in the beacon.
+// The place's epoch seed — DERIVED, never stored.
 export async function deriveSeed(secret, place, epoch) {
   if (!secret) throw new Error("place-seal: need the place secret (you run the Tell)");
   if (!place || typeof place !== "string") throw new Error("place-seal: a beacon names a place");
@@ -68,8 +46,7 @@ export async function deriveSeed(secret, place, epoch) {
   return hmac32(kPlace, "epoch:" + String(epoch));                    // raw 32-byte seed
 }
 
-// A seed -> the age identity/recipient pair for that epoch. The identity is the SECRET (opens live); the
-// recipient is what live payloads are sealed TO. Deterministic: same seed, same pair, on any device.
+// A seed -> the age identity/recipient pair for that epoch.
 export async function epochKeys(seed, opts = {}) {
   if (!(seed instanceof Uint8Array) || seed.length !== 32) throw new Error("place-seal: seed wants 32 bytes");
   const identity = encodeIdentity(seed);
@@ -85,9 +62,7 @@ export async function deriveEpoch(secret, place, epoch, opts = {}) {
 
 // ---- the beacon (the in-place QR) -----------------------------------------------------------------
 
-// Mint the beacon a place PAINTS for the epoch: it CARRIES the seed (the seed is the in-place secret being
-// handed to present bodies — controlled exposure, by design) and is operator-SIGNED so a catcher can trust
-// it came from the place and not a decoy. `at` is injectable for deterministic artifacts under test.
+// Mint the beacon a place PAINTS for the epoch: it CARRIES the seed.
 export async function mintBeacon(secret, place, identity, { at, windowMs = DEFAULT_WINDOW_MS } = {}) {
   const when = at || new Date().toISOString();
   const epoch = epochOf(when, windowMs);
@@ -95,11 +70,7 @@ export async function mintBeacon(secret, place, identity, { at, windowMs = DEFAU
   return attest({ schema: BEACON, place, epoch, window: windowMs, seed: b64(seed), at: when }, identity);
 }
 
-// Verify a caught beacon end to end: shape + the embedded-key signature (verify-from-anyone; pass
-// `placeKey` to REQUIRE a pinned operator), then report FRESHNESS against `now`. Fresh = the beacon's epoch
-// is the current one, an allowed number of epochs behind (grace, matching what sealLive covers), or one
-// ahead (clock skew). Staleness never makes the beacon INVALID — it makes it unusable for opening LIVE, and
-// the caller is told which. Returns { ok, by, place, epoch, seed:Uint8Array|null, fresh, current, errors }.
+// Verify a caught beacon end to end: shape + the embedded-key signature.
 export async function verifyBeacon(beacon, { placeKey = null, now, windowMs, grace = DEFAULT_GRACE } = {}) {
   if (!beacon || beacon.schema !== BEACON) return { ok: false, by: null, place: null, epoch: null, seed: null, fresh: false, current: null, errors: ["not a place beacon"] };
   const v = await verifyAttestation(beacon, {});
@@ -121,9 +92,7 @@ export async function verifyBeacon(beacon, { placeKey = null, now, windowMs, gra
 
 // ---- seal / open LIVE -----------------------------------------------------------------------------
 
-// Operator side: seal a LIVE payload to the current epoch recipient AND the previous `grace` epochs, so a
-// body whose beacon straddled a rotation still opens it. Only someone holding one of those epoch seeds
-// (i.e. present within the grace window) can open the result. Returns { file, epoch, epochs, recipients }.
+// Operator side: seal a LIVE payload to the current epoch recipient AND the previous `grace` epochs.
 export async function sealLive(secret, place, plaintext, { at, windowMs = DEFAULT_WINDOW_MS, grace = DEFAULT_GRACE } = {}) {
   const when = at || new Date().toISOString();
   const epoch = epochOf(when, windowMs);
@@ -141,10 +110,7 @@ export async function openWithSeed(seed, file, opts = {}) {
   return decrypt(identity, file, opts);
 }
 
-// Catcher side, the real entry: open a LIVE file using a caught beacon. Refuses unless the beacon verifies
-// AND is fresh (you hold a CURRENT in-place secret) — this is the whole point, that a stale beacon opens
-// nothing new. Pass { allowStale:true } only for tooling that means to bypass the freshness gate. Verifies
-// provenance with `placeKey` when you pin the operator. Returns the plaintext (Uint8Array) or throws.
+// Catcher side, the real entry: open a LIVE file using a caught beacon.
 export async function openLive(beacon, file, { now, placeKey = null, windowMs, grace = DEFAULT_GRACE, allowStale = false } = {}) {
   const v = await verifyBeacon(beacon, { placeKey, now, windowMs, grace });
   if (!v.ok) throw new Error("place-seal: unusable beacon — " + v.errors.join("; "));
@@ -157,11 +123,7 @@ export async function openLive(beacon, file, { now, placeKey = null, windowMs, g
 
 // ---- the live -> snapshot custody move ------------------------------------------------------------
 
-// The discipline that keeps a decrypted live payload from ever resting as plaintext: on first open, RE-SEAL
-// it to your OWN recipient. The result is portable (carry/share it anywhere) and openable ONLY by your
-// identity — copying the bytes to someone else is useless, their stanza was never written. This is "the
-// Atlas had a hand in supplying the key, but it made it for you": the hand was the live seal; the you-only
-// copy is this. Snapshots do not rotate — that is exactly why they are the shareable, walk-around form.
+// The discipline that keeps a decrypted live payload from ever resting as plaintext.
 export async function toSnapshot(plaintext, myRecipient) {
   if (!myRecipient) throw new Error("place-seal: toSnapshot needs your age recipient");
   return encrypt(myRecipient, plaintext);

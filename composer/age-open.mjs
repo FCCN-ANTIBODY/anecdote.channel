@@ -1,9 +1,5 @@
 // composer/age-open.mjs — VENDORED verbatim from data-pile/bin/age-open.mjs (the source of truth; mirror discipline D5, drift-guarded by composer/pile-keeper.test.mjs).
-// data-pile/bin/age-open.mjs — OPEN an age file with a held identity, on-device. A decrypt-only slice of
-// the age battery (anecdote.channel/composer/age-seal.mjs + age-mint.mjs), inlined self-contained so a
-// ported bin needs no `age` binary: bech32 decode, X25519 (WebCrypto), HKDF/HMAC (WebCrypto), age v1
-// header parse, ChaCha20-Poly1305 STREAM. No gesture/attest surface — this only opens. Node + browser.
-//   decrypt(identity, ageFileBytes) -> Uint8Array plaintext
+// OPEN an age file with a held identity, on-device.
 import { open } from "./chacha20poly1305.mjs";
 
 const enc = new TextEncoder(), dec = new TextDecoder();

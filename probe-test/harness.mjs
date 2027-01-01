@@ -1,34 +1,4 @@
-// probe-test/harness.mjs — REAL-CHROMIUM ground truth for the UI, committed. The docs carry years of
-// "VERIFIED (Chromium, headless)" prose describing manual edge walks that never landed as runnable
-// tests; this harness is where those claims become executable. It drives the actual browser over the
-// Chrome DevTools Protocol with NOTHING vendored: Node 22's built-in WebSocket is the wire, node:http
-// serves the origins, and the browser is whatever Chromium the environment already has (CHROMIUM env
-// var, or a well-known binary on PATH). No browser found → suites SKIP cleanly, the same posture as
-// data-pile's ssh-optional legs and the reducer's MiniLM skip. CI runners carry Chrome; a laptop
-// without one still gets the full pure-Node suite.
-//
-// The constellation's real topology is cross-origin BY DESIGN — a made-up <name>.tell.anecdote.channel
-// floor iframes tell.anecdote.channel, which forwards to anecdote.channel; bottles live on their own
-// sub-sub-domains. So the harness serves MANY ORIGINS from one node:http server keyed by Host header,
-// and launches Chromium with --host-resolver-rules mapping EVERY hostname to 127.0.0.1: the pages run
-// on their true production hostnames, same-origin boundaries genuinely between them, while any request
-// to a host the test did not stand up lands on this server (recorded, refused) instead of the network.
-// Each origin is served over real TLS (self-signed, waved through), so it is a secure context and
-// crypto.subtle is live exactly as it is in production — the signing suite runs for real.
-//
-// Site-isolation process-splitting is disabled so every frame's JS context is reachable from one CDP
-// session (contexts are enumerated per frame; evaluate targets a frame by its URL). That switch moves
-// frames into one PROCESS; the same-origin policy, postMessage origin attestation, and sandboxed
-// data: chamber powerlessness are renderer semantics and stay fully enforced — they are what these
-// tests exist to exercise.
-//
-// House shape: dependency-free ESM, everything injectable, one file. A UI suite composes:
-//   const chromium = findChromium();            // null → log "skip" and exit 0
-//   const server = await serveOrigins({ "anecdote.channel": { root: repoRoot } });
-//   const browser = await launch({ server, chromium });
-//   const page = await browser.page();
-//   await page.goto("http://anecdote.channel:" + server.port + "/poll.html?...");
-//   await page.waitFor("!!document.querySelector('h3')", { frame: "data:" });
+// REAL-CHROMIUM ground truth for the UI, committed.
 
 import https from "node:https";
 import { spawn, execFileSync } from "node:child_process";
@@ -42,19 +12,7 @@ const CANDIDATES = [
   "chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "chrome",
 ];
 
-// macOS installs browsers as app bundles and puts NOTHING on PATH, so the PATH sweep above finds
-// nothing on the machine most of this work happens on — every UI suite "skipped", green, forever.
-// These are checked after PATH so a Linux/CI box still wins on its own terms.
-//
-// ORDER IS BY WHETHER THE THING ACTUALLY DRIVES CDP, not by preference. Measured 2026-09-02:
-//   Chromium, Chrome      work.
-//   Brave                 same engine, untested here — ahead of the two known-bad ones on that basis.
-//   Edge                  LAUNCHES AND CRASHES immediately (mach_o crash-handler noise, then exit).
-//   Arc                   reaches "DevTools listening" and then never completes a navigation —
-//                         its custom shell swallows the load, so the harness times out rather than
-//                         failing fast. Last on purpose: a browser that hangs is worse than none.
-// Arc and Edge are listed anyway so the skip message can say what was found and rejected instead of
-// leaving someone to rediscover this. If you have only those two, install a real Chromium.
+// macOS installs browsers as app bundles and puts NOTHING on PATH.
 const MAC_BUNDLES = [
   "/Applications/Chromium.app/Contents/MacOS/Chromium",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -63,10 +21,7 @@ const MAC_BUNDLES = [
   "/Applications/Arc.app/Contents/MacOS/Arc",
 ];
 
-// The Chromium to drive: $CHROMIUM wins (an explicit path), then well-known names on PATH, then the
-// macOS app bundles. Returns null when the environment has none — the caller's cue to skip, never
-// to fail. $CHROMIUM is still the override for anything unusual, including a browser listed here as
-// known-bad: this function chooses a default, it does not police the choice.
+// The Chromium to drive: $CHROMIUM wins.
 export function findChromium(env = process.env) {
   if (env.CHROMIUM && existsSync(env.CHROMIUM)) return env.CHROMIUM;
   for (const name of CANDIDATES) {
@@ -79,9 +34,7 @@ export function findChromium(env = process.env) {
   return null;
 }
 
-// What a suite prints when findChromium() came back null. Names what was looked for, so "skipped"
-// is a diagnosis rather than a shrug — the old message left you to guess whether the browser was
-// missing, misnamed, or on a path nobody searched.
+// What a suite prints when findChromium() came back null.
 export function noBrowserReason() {
   return "no browser found — searched $CHROMIUM, then " + CANDIDATES.join("/") + " on PATH, then "
     + MAC_BUNDLES.length + " macOS app bundles. Set CHROMIUM=/path/to/chrome to point at one.";
@@ -100,10 +53,7 @@ const MIME = {
 };
 const mimeOf = (p) => MIME[extname(p).toLowerCase()] || "application/octet-stream";
 
-// Resolve a request path against one origin's config. An origin is served from a directory (`root`),
-// an in-memory tree (`tree`: path → content, e.g. a jekyll-enough build), or both (tree wins). The
-// `fallback` path (e.g. "index.html") answers any path that resolves to no file — the wildcard-mask
-// edge behavior ("every wildcard path serves the one Floor template"), opted into per origin.
+// Resolve a request path against one origin's config.
 function lookup(origin, reqPath) {
   const clean = normalize(decodeURIComponent(reqPath.split("?")[0])).replace(/^\/+/, "");
   const tryPaths = clean === "" || clean.endsWith("/")
@@ -129,32 +79,7 @@ function lookup(origin, reqPath) {
   return null;
 }
 
-// Serve a set of origins from one ephemeral 127.0.0.1 port, keyed by Host header. Every request is
-// recorded on `served` (host, path, hit/miss) so a suite can assert exactly what the pages reached
-// for — the floor's "no fetches at all" and the bottle-maker's "no network before the click" are
-// assertable facts here, not prose. A host the map doesn't name gets a 404 and a `foreign` record:
-// with the browser resolving every hostname to this server, a page phoning anywhere shows up.
-//
-// Two transports:
-//   default    — https on an EPHEMERAL port (self-signed via the openssl CLI; the browser launches with
-//                --ignore-certificate-errors); pages address each other with the port stitched in.
-//                Right for single-origin suites (portable: no privileges). This used to be plain http
-//                with the origins granted secure-context by name — Chrome 152 ended that: HTTPS-First
-//                balanced mode rewrites http://<public hostname>:<port> to https:// before the request
-//                leaves, the plain server answers with bytes that are not TLS, and the page lands on
-//                chrome-error://chromewebdata. Every suite that then waits for a data: chamber times
-//                out on a frame that never existed. Serving real TLS means there is nothing to upgrade.
-//   tls: true  — REAL https on 443 (self-signed via the openssl CLI; the browser launches with
-//                --ignore-certificate-errors). This is for the cross-origin chains: shipped pages pin
-//                absolute production URLs (the floor's stage on https://tell.anecdote.channel, Tell's
-//                forward to https://anecdote.channel/poll.html), and only the true scheme+port lets
-//                those bytes run UNMODIFIED. Needs the 443 bind (root, CAP_NET_BIND_SERVICE, or
-//                `sysctl net.ipv4.ip_unprivileged_port_start=443` in CI); returns null when the
-//                environment refuses — the suite's cue to skip, never to fail.
-// The browser's own infrastructure phones home (spellcheck dictionaries, account state, autofill,
-// component updates) even with the disable flags; with every hostname resolved to the harness those
-// land here too. They are BROWSER traffic, not page traffic — recorded on `noise`, kept out of
-// `foreign` so "no request escaped" stays an assertion about the pages under test.
+// Serve a set of origins from one ephemeral 127.0.0.1 port, keyed by Host header.
 const BROWSER_NOISE = /(^|\.)(gvt1\.com|google\.com|googleapis\.com|gstatic\.com|googleusercontent\.com|youtube\.com|cloudflare-dns\.com|dns\.google)$/;
 
 export async function serveOrigins(origins, { tls = false } = {}) {
@@ -178,11 +103,7 @@ export async function serveOrigins(origins, { tls = false } = {}) {
       res.setHeader("access-control-allow-headers", "*");
       return res.end();
     }
-    // An origin may declare an `api` handler — a stand-in for a JSON API (a fake api.github.com, a
-    // submit relay) so pages can be driven through their REAL egress adapters with every request
-    // RECORDED (method, path, auth header, body) on `server.apiCalls`. Non-GET requests route to it;
-    // GETs still serve files, so one origin can be both a site and an API. The handler returns
-    // { status, json } — the same contract the adapters' transports expect back.
+    // An origin may declare an `api` handler — a stand-in for a JSON API.
     if (origin.api && req.method !== "GET" && req.method !== "HEAD") {
       const chunks = [];
       req.on("data", (c) => chunks.push(c));
@@ -203,14 +124,12 @@ export async function serveOrigins(origins, { tls = false } = {}) {
     served.push({ host, path: req.url, hit: !!found });
     if (!found) { res.statusCode = 404; return res.end("harness: not found"); }
     res.setHeader("content-type", mimeOf(found.path));
-    // GitHub Pages serves everything with a permissive ACAO — cross-origin module imports and
-    // fetches between the constellation's origins behave in the harness as they do deployed.
+    // GitHub Pages serves everything with a permissive ACAO.
     res.setHeader("access-control-allow-origin", "*");
     res.end(found.content);
   };
 
-  // Both transports are TLS now; `tls` only decides the port (443, the true production scheme+port, vs
-  // ephemeral). One self-signed cert covers every served hostname — the browser is told to ignore it.
+  // Both transports are TLS now; `tls` only decides the port (443, the true production scheme+port, vs ephemeral).
   const dir = mkdtempSync(join(os.tmpdir(), "probe-test-tls-"));
   try {
     execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256",
@@ -240,18 +159,12 @@ export async function serveOrigins(origins, { tls = false } = {}) {
 
 // ---- the browser over CDP ------------------------------------------------------------------------
 
-// Launch headless Chromium aimed at the harness server and open a CDP connection. Every hostname
-// resolves to 127.0.0.1 ("MAP * …"), each served origin is secure-context, and the profile is a
-// throwaway tmp dir removed on close.
-// The launch window is generous: on a busy CI runner Chrome can spend >20s in startup (blocking
-// dbus connection attempts each eat seconds before the DevTools endpoint appears).
+// Launch headless Chromium aimed at the harness server and open a CDP connection.
 export async function launch({ server, chromium, timeout = 90000 } = {}) {
   const bin = chromium || findChromium();
   if (!bin) throw new Error("harness: no chromium (findChromium() first and skip)");
   const profile = mkdtempSync(join(os.tmpdir(), "probe-test-"));
-  // Every served origin is genuinely secure (TLS on both transports); only the self-signed cert needs
-  // waving through. (--unsafely-treat-insecure-origin-as-secure is gone with the plain transport — it
-  // granted secure-context status but never exempted an origin from Chrome 152's https upgrade.)
+  // Every served origin is genuinely secure (TLS on both transports); only the self-signed cert needs waving through.
   const trust = ["--ignore-certificate-errors"];
   const proc = spawn(bin, [
     "--headless=new", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage",
@@ -323,9 +236,7 @@ export async function launch({ server, chromium, timeout = 90000 } = {}) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// One tab. Tracks every frame (by navigation events), every JS execution context (so evaluate can
-// target ANY frame — the floor, the Tell it iframes, the data: chamber inside that), and every
-// network request the page makes.
+// One tab. Tracks every frame (by navigation events), every JS execution context.
 async function makePage({ send, listeners, sessionId, targetId }) {
   const frames = new Map();     // frameId → { url, parentId }
   const contexts = new Map();   // contextId → { frameId, origin, isDefault }
@@ -362,8 +273,7 @@ async function makePage({ send, listeners, sessionId, targetId }) {
   mainFrameId = tree.frameTree.frame.id;
   frames.set(mainFrameId, { url: tree.frameTree.frame.url, parentId: null });
 
-  // frame selector → frameId. A string matches by substring of the frame's current URL; a function
-  // gets ({ frameId, url }) and decides. Undefined → the main frame.
+  // frame selector → frameId. A string matches by substring of the frame's current URL; a function gets.
   const frameIdOf = (frame) => {
     if (frame === undefined || frame === null) return mainFrameId;
     for (const [id, f] of frames) {
@@ -389,9 +299,7 @@ async function makePage({ send, listeners, sessionId, targetId }) {
       await loaded;
     },
 
-    // Evaluate in a frame's own JS context (awaits promises; returns by value). `frame` targets an
-    // iframe by URL substring — e.g. "data:" reaches the powerless chamber, "tell.anecdote.channel"
-    // the iframed Tell — exactly the boundaries the constellation is made of.
+    // Evaluate in a frame's own JS context (awaits promises; returns by value).
     async eval(expression, { frame } = {}) {
       const fid = frameIdOf(frame);
       if (!fid) throw new Error("harness: no frame matching " + frame);
@@ -407,8 +315,7 @@ async function makePage({ send, listeners, sessionId, targetId }) {
       return result.value;
     },
 
-    // Poll an expression until truthy (frames and contexts appear asynchronously — iframes boot,
-    // chambers hello — so retry evaluate-level failures until the deadline, then surface the last).
+    // Poll an expression until truthy.
     async waitFor(expression, { frame, timeout = 15000, every = 100 } = {}) {
       const deadline = Date.now() + timeout;
       let lastErr = null;
@@ -423,28 +330,18 @@ async function makePage({ send, listeners, sessionId, targetId }) {
       throw new Error("harness: waitFor timed out: " + expression + (lastErr ? "\n  last: " + lastErr.message : ""));
     },
 
-    // Independent storage measurement (CDP Storage domain): what the BROWSER says an origin holds,
-    // outside anything the page could fake. This is how "the blank state is real" gets proven — a
-    // teardown suite fills every storage kind, runs the page's own wipe, then asks the browser
-    // whether the origin's usage actually reached zero.
+    // Independent storage measurement (CDP Storage domain).
     async usage(origin) {
       const { usage, quota, usageBreakdown } = await send("Storage.getUsageAndQuota", { origin }, sessionId);
       return { usage, quota, breakdown: usageBreakdown };
     },
 
-    // The browser's own root-level clear for an origin (what the user's site-settings "clear data"
-    // does). A teardown suite uses this to prove the LAYERED guarantee: the page's wipe reaches
-    // everything the platform exposes; this reaches the backend artifacts beneath (e.g. IndexedDB
-    // tombstones awaiting compaction).
+    // The browser's own root-level clear for an origin (what the user's site-settings "clear data" does).
     async clearOrigin(origin) {
       await send("Storage.clearDataForOrigin", { origin, storageTypes: "all" }, sessionId);
     },
 
-    // A virtual platform authenticator (CDP WebAuthn domain), so passkey ceremonies — enroll, the
-    // user-verified gesture, and the REFUSAL when verification is withheld — run for real in headless.
-    // Defaults to an internal CTAP2 authenticator that verifies its user; setUserVerified(false) turns
-    // the same authenticator into a presence-only one, which a userVerification:"required" ceremony
-    // must refuse — the gate's failure mode, drivable.
+    // A virtual platform authenticator (CDP WebAuthn domain), so passkey ceremonies.
     async webauthn(options = {}) {
       await send("WebAuthn.enable", {}, sessionId);
       const { authenticatorId } = await send("WebAuthn.addVirtualAuthenticator", { options: {
@@ -466,9 +363,6 @@ async function makePage({ send, listeners, sessionId, targetId }) {
 // ---- the one-call form ---------------------------------------------------------------------------
 
 // Stand up origins + browser + one page, run the suite body, tear everything down whatever happens.
-// Resolves false without running the body when the environment can't host the run (no Chromium; or
-// tls requested and 443 refused) — the caller logs the skip:
-//   if (!await withPage({ origins }, async (page, h) => { ... })) console.log("skipped");
 export async function withPage({ origins, chromium = findChromium(), tls = false }, body) {
   if (!chromium) return false;
   const server = await serveOrigins(origins, { tls });

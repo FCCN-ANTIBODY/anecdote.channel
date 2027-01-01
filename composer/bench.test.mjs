@@ -1,5 +1,4 @@
-// Tests for the benchmark stats core. Dependency-free, deterministic.
-//   node composer/bench.test.mjs
+// Tests for the benchmark stats core. Dependency-free, deterministic. node composer/bench.test.mjs
 import { percentile, stats, ms, mb } from "./bench.mjs";
 
 let fails = 0;

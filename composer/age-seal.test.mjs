@@ -1,6 +1,4 @@
-// Unit: age-seal (age-seal.mjs) — the age v1 encrypt/decrypt battery. The oracle is the REAL `age` binary
-// when present (the strongest check: our ciphertext must open under `age -d`, and `age -r … -e` must open
-// under ours); an always-on self round-trip covers environments without it. Run: node composer/age-seal.test.mjs
+// Unit: age-seal (age-seal.mjs) — the age v1 encrypt/decrypt battery.
 import { spawnSync } from "node:child_process";
 import { mintAgeIdentity } from "./age-mint.mjs";
 import { encrypt, decrypt } from "./age-seal.mjs";

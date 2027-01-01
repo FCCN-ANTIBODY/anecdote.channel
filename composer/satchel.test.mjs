@@ -1,6 +1,4 @@
-// Unit: the satchel — what you carry for others. Verify-before-keep, dedup convergence, the pinned
-// conduit vs the last-N passive buffer, the reducer screen seam, staleness pruning, and the
-// arrived() hold-for-turn-in partition. Run: node composer/satchel.test.mjs
+// Unit: the satchel — what you carry for others.
 import { generateIdentity } from "./sign.mjs";
 import { buildBallot, signBallot } from "./ballot.mjs";
 import { addBallots, exchangeOffer, solicit, takeOffered, pruneSatchel, arrived, isPinned } from "./satchel.mjs";
@@ -36,8 +34,7 @@ ok(mine.satchel.filter((e) => !isPinned(e, ["budget"])).length === 100, "the pas
 const newestBland = mine.satchel.filter((e) => e.ballot.poll === "bland").map((e) => e.ballot.answer);
 ok(!newestBland.includes("a10") && newestBland.includes("a129"), "the buffer keeps the NEWEST, drops the oldest");
 
-// 3. the exchange economy: pins are the PUSH tier (first on the wire, newest first); the slush is
-// pull-only, solicitable by label, never pushed.
+// 3. the exchange economy: pins are the PUSH tier (first on the wire, newest first).
 const offer = exchangeOffer(mine.satchel, { pins: ["budget"] });
 ok(offer.push.length === 120 && offer.available.length === 100, "push carries the pinned tier; slush stays available");
 ok(offer.push.every((b) => (b.labels || []).includes("budget")), "everything pushed is what I champion");

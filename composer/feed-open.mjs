@@ -1,25 +1,5 @@
 // composer/feed-open.mjs — VENDORED verbatim from data-pile/bin/feed-open.mjs (the source of truth; mirror discipline D5, drift-guarded by composer/pile-keeper.test.mjs).
-// data-pile/bin/feed-open.mjs — OPEN A DELIVERED FEED IN THE ROOM: the pile's consumer core, ported to
-// WebCrypto so the owner's device — the browser vault, no `age`, no `openssl`, no `jq` — can do what
-// bin/verify + bin/decrypt do. BYTE-MIRRORS the bash semantics (bin/lib.sh is the source of truth; keep
-// them in sync by hand, the constellation's mirror discipline):
-//
-//   entries digest:  sha256( jq -cS '.entries' )            — canonical sorted-keys compact JSON
-//   head signature:  ssh-keygen -Y sign over the digest, namespace data-pile (drop: data-pile-drop),
-//                    stored base64(armored) in head.sig
-//   chain:           seq == index; prev_hash links this_hash; this_hash = sha256 of the block file
-//   ratchet:         K_{n+1} = sha256("ratchet:" || K_n)     (hex-string keys, forward-only)
-//   commitment:      ratchet_pub = sha256("pub:" || K_n)
-//   block cipher:    aes-256-ctr, key = K_n (hex), iv = sha256("iv:" || K_n)[:32 hex]
-//   channel 2:       an entry naming `key` carries its own age-wrapped per-block key — no seed involved
-//
-// Verify-from-anyone; trust decides ACTION: verifyFeed needs no secret and refuses loudly with a reason
-// (never a silent pass). The SIGNATURE verifier is an injected seam — `verifySignature({ message,
-// armored, namespace }) -> { ok, by?, reason? }` — so this module stays dependency-free while the room
-// injects a real one (anecdote.channel composer/ssh-sig.mjs verify, the ssh-keygen-interoperable
-// verifier) and a constrained box degrades exactly like DP_ALLOW_UNSIGNED. openFeed then unwraps the
-// seed with the held identity (bin/age-open.mjs — WebCrypto, node + browser) and walks the ratchet,
-// refusing any key that misses its published commitment. Node + browser; no deps.
+// OPEN A DELIVERED FEED IN THE ROOM: the pile's consumer core, ported to WebCrypto so the owner's device.
 
 import { decrypt as ageDecrypt } from "./age-open.mjs";
 
@@ -35,8 +15,7 @@ async function sha256hex(subtle, data) {
   return hex(await subtle.digest("SHA-256", bytes));
 }
 
-// jq -cS: keys sorted recursively, compact output. The manifest's values are ASCII (hashes, names,
-// timestamps), so JSON.stringify's escaping agrees with jq's.
+// jq -cS: keys sorted recursively, compact output.
 export function canonicalEntries(entries) {
   const sort = (v) => Array.isArray(v) ? v.map(sort)
     : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sort(v[k])]))
@@ -59,21 +38,6 @@ const b64decode = (s) => typeof Buffer !== "undefined" ? new Uint8Array(Buffer.f
   : Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 // ---- bin/verify, in the room ---------------------------------------------------------------------
-// manifest: the parsed manifest.json. blocks: { name -> Uint8Array } (every file the entries name).
-// verifySignature: the injected seam (required unless allowUnsigned — fail closed, like the bash).
-//
-// partial: for a reader that holds only SOME blocks — a disclosed excerpt, an ejected piece, a
-// player that has fetched eight chunks of ninety-three. An absent block becomes "not held" rather
-// than fatal. This is NOT a relaxed verifier; it verifies a strictly SMALLER claim:
-//   with no block bytes at all -> the signer committed to this exact ordered list of N block
-//                                 hashes (digest + signature + prev_hash linkage)
-//   per block actually held    -> these bytes are the block committed at seq K
-// Both halves together are exactly the whole check, so nothing is given up by fetching lazily.
-// The result always carries `complete` and the `notHeld` seqs, so a caller can never report a
-// partial verification as a full one. Absent blocks WITHOUT partial stay fatal, as before.
-//
-// Returns { ok:true, digest, entries, signed, complete, held, notHeld } or { ok:false, reason }
-// — never a silent pass.
 export async function verifyFeed({ manifest, blocks, source = "tell", verifySignature = null, allowUnsigned = false, partial = false } = {}, opts = {}) {
   const subtle = subtleOf(opts);
   if (!manifest || !Array.isArray(manifest.entries) || !manifest.head) return { ok: false, reason: "not a feed manifest" };
@@ -98,14 +62,12 @@ export async function verifyFeed({ manifest, blocks, source = "tell", verifySign
   const held = [], notHeld = [];
   for (let i = 0; i < manifest.entries.length; i++) {
     const e = manifest.entries[i];
-    // Checkable from the manifest alone. Fatal in every mode: the signed digest covers these,
-    // so a reader holding no bytes whatsoever can still be lied to here if we skipped them.
+    // Checkable from the manifest alone.
     if (e.seq !== i) return { ok: false, reason: `entry ${i} out of order (seq=${e.seq})` };
     const ph = e.prev_hash == null ? "null" : String(e.prev_hash);
     if (ph !== prev) return { ok: false, reason: `broken chain at seq ${i} (prev_hash=${ph} expected=${prev})` };
     if (!/^sha256:[0-9a-f]{64}$/.test(e.ratchet_pub || "")) return { ok: false, reason: `bad ratchet_pub at seq ${i}` };
-    // Channel 2: every entry must NAME its key. Naming is a manifest property and stays fatal;
-    // HAVING the file is a holding property, which is the only thing partial relaxes.
+    // Channel 2: every entry must NAME its key.
     if (source === "drop" && !e.key) return { ok: false, reason: `drop entry ${i} carries no key file (channel 2 requires one)` };
 
     const bytes = blocks && blocks[e.block];
@@ -125,11 +87,6 @@ export async function verifyFeed({ manifest, blocks, source = "tell", verifySign
 }
 
 // ---- bin/decrypt, in the room --------------------------------------------------------------------
-// Owner-only: needs the held identity. keyFiles: { name -> Uint8Array } for channel-2 entries naming a
-// `key`; seedAge: the age-wrapped genesis seed (channel 1). The unwrapped key text is trimmed of
-// trailing newlines exactly as bash command substitution would. Every derived/unwrapped key must match
-// the entry's published commitment or the whole open refuses. Returns { records: [{ seq, block, bytes,
-// text }] } or throws with the bash die's sentence.
 export async function openFeed({ manifest, blocks, seedAge = null, keyFiles = {}, identity, seqs = null } = {}, opts = {}) {
   const subtle = subtleOf(opts);
   if (!identity) throw new Error("feed-open: no identity (the owner's age secret key)");

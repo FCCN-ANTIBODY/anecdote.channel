@@ -1,17 +1,4 @@
-// git-enough/send-pack.mjs — smart-HTTP push to a downstream (Milestone: Origin, phase 3 — the headline).
-//
-// The inversion realized: the un-addressable offline origin PUSHES its already-built, signed history to an
-// addressable GitHub repo, which fast-forwards to what we published (docs/git-enough.md). No PRs, no
-// supplication. This is `git push` over smart-HTTP, hand-rolled:
-//
-//   1. discover — GET <repo>.git/info/refs?service=git-receive-pack  → the ref advertisement (old oids)
-//   2. send     — POST <repo>.git/git-receive-pack  with  (ref-update commands ++ flush ++ packfile)
-//   3. report   — parse the server's report-status (unpack ok / ok <ref> / ng <ref> <why>)
-//
-// Auth is HTTP Basic with the token as the password (the homebrew fine-grained PAT: Contents R/W). The
-// wire framing is pkt-line; the pack is phase 2. The transport (`fetch`) is injectable, so the whole path
-// is tested offline by pointing it at a real `git receive-pack --stateless-rpc` — the exact program
-// GitHub's backend runs — and only the literal network call is exercised live.
+// smart-HTTP push to a downstream (Milestone: Origin, phase 3 — the headline).
 
 import { packRepo } from "./pack.mjs";
 
@@ -27,7 +14,6 @@ function concat(parts) {
 }
 
 // ---- pkt-line framing ----------------------------------------------------------------------------
-// A pkt-line is a 4-hex-digit length (counting the 4 length bytes) + payload. "0000" is a flush-pkt.
 export function pktLine(payload) {
   const bytes = typeof payload === "string" ? enc.encode(payload) : payload;
   const len = bytes.length + 4;
@@ -36,8 +22,7 @@ export function pktLine(payload) {
 }
 export const FLUSH = enc.encode("0000");
 
-// Split a byte stream into pkt-lines. Returns [{ payload }] and { flush:true } markers; 0001/0002
-// delimiter/response-end pkts are skipped.
+// Split a byte stream into pkt-lines.
 export function parsePktLines(bytes) {
   const out = []; let i = 0;
   while (i + 4 <= bytes.length) {
@@ -52,8 +37,6 @@ export function parsePktLines(bytes) {
 }
 
 // ---- advertisement (server → us) -----------------------------------------------------------------
-// Parse info/refs (or `git receive-pack --advertise-refs`). Handles the optional "# service=" http
-// preamble and the empty-repo "capabilities^{}" sentinel. → { refs: {name: oid}, capabilities: [] }.
 export function parseAdvertisement(bytes) {
   const refs = {}; let capabilities = [];
   for (const l of parsePktLines(bytes)) {
@@ -71,7 +54,6 @@ export function parseAdvertisement(bytes) {
 }
 
 // ---- the push request (us → server) --------------------------------------------------------------
-// updates: [{ old, new, ref }] (old = ZERO to create). The first command carries the capability list.
 export function buildReceivePackRequest({ updates, pack, capabilities = ["report-status"] }) {
   if (!updates || !updates.length) throw new Error("send-pack: no ref updates");
   const parts = [];
@@ -133,9 +115,7 @@ export async function sendPack({ url, credential, updates, pack, capabilities, f
   return parseReportStatus(new Uint8Array(await res.arrayBuffer()));
 }
 
-// Publish a repo's ref to a downstream: discover the current oid, pack, push. Uses the advertised old
-// oid so the update is accepted (create, fast-forward, or — if the downstream allows force — a King's Leap
-// replace). Returns { advertised, report, upToDate? }.
+// Publish a repo's ref to a downstream: discover the current oid, pack, push.
 export async function publish(repo, { url, credential, ref = "refs/heads/main", fetch = globalThis.fetch, capabilities } = {}) {
   const newOid = repo.readRef(ref);
   if (!newOid) throw new Error(`publish: nothing at ${ref} to push`);
