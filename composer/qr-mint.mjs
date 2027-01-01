@@ -1,19 +1,4 @@
-// composer/qr-mint.mjs — the "project" face: mint a poll's QR from an anecdote.poll/v1 object (the mirror
-// of tell.anecdote.channel's bin/qr). The offline origin, WHEN IT HOLDS the pile's QR secret (i.e. you run
-// your own Tell), can derive the same authorization token bin/qr does and assemble a byte-identical QR — so
-// anecdote is self-sufficient for the whole poll lifecycle: author → MINT → answer → host → tally, with the
-// Tell minting nothing. (docs/system-viewer.md, the poll object's "project" face.)
-//
-// Token — tell-lib.sh tl_token, byte-for-byte:
-//   k_pile = HMAC-SHA256(secret,  "qr:"+pile)                        -> lowercase hex (64 chars)
-//   tok    = HMAC-SHA256(k_pile,  "tok:"+pile+":"+poll+":"+round)    -> hex
-// The second HMAC keys on the hex STRING (not the raw digest) — openssl -hmac takes the key as a string, so
-// we do too. The secret stays Elevated; a powerless data: chamber can REQUEST a mint but never sees it.
-//
-// Signature (sig/kid) is the orthogonal, optional provenance half — an SSHSIG/Ed25519 signature over the
-// canonical preimage. bin/authz verifies it only-if-present, so a token-bearing QR is fully working WITHOUT
-// it; producing the signature is the deferred slice (docs/qr-provenance.md, "raw-signature tooling"). We
-// build the canonical preimage here (qrCanon) so signing can drop straight in later.
+// the "project" face: mint a poll's QR from an anecdote.poll/v1 object.
 
 const te = new TextEncoder();
 const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -31,35 +16,21 @@ export async function hmacHex(keyStr, msgStr) {
   return toHex(await subtle().sign("HMAC", key, te.encode(msgStr)));
 }
 
-// The authorization token, byte-identical to tl_token. The intermediate per-pile key is a hex string and is
-// used verbatim as the key for the second HMAC.
+// The authorization token, byte-identical to tl_token.
 export async function mintToken(secret, pile, poll, round) {
   const kPile = await hmacHex(secret, "qr:" + pile);
   return hmacHex(kPile, `tok:${pile}:${poll}:${round}`);
 }
 
-// RFC 3986 unreserved-only percent-encoding, matching jq @uri (encodeURIComponent leaves !'()* alone, so we
-// encode those too). Uppercase hex, space -> %20. This is how every value rides in the URL.
+// RFC 3986 unreserved-only percent-encoding, matching jq @uri.
 const enc = (s) => encodeURIComponent(String(s)).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 
-// The canonical signing preimage (tl_qr_canon): drop the provenance metadata (sig/kid) and the whole
-// backend credential/routing slot (post, submit, sealed) — none of those are anecdote's to sign, and the
-// relay address / sealed credential must rotate without re-minting a printed QR — then C-locale sort the
-// whole "k=v" lines. JS default sort is code-unit order, which equals C-locale byte order for the ASCII we
-// emit. This set is byte-identical to tell-lib.sh's tl_qr_canon; the two MUST move together.
+// The canonical signing preimage (tl_qr_canon): drop the provenance metadata.
 export function qrCanon(pairs) {
   return pairs.filter((p) => !/^(sig|kid|post|submit|sealed)=/.test(p)).slice().sort().join("\n");
 }
 
-// Assemble the QR URL from an anecdote.poll/v1 object, byte-compatible with bin/qr. Param order matches
-// bin/qr exactly: pile, poll, round, tok, type, mode, run, then canonical?, asker?, q?, opts?, guidance?,
-// repo?, then sig?, kid? (appended after the signed preimage, exactly as bin/qr does). Pass `sign` =
-// { identity, namespace? } (the device identity from sign.mjs) to add a provenance signature over the
-// canonical preimage. Returns { url, tok, round, run, canon, pairs, sig?, kid? }.
-//
-// mode=issue is RETIRED, mirroring bin/qr byte-for-byte: the comment paradigm is the paradigm — one
-// poll, one canonical issue, every reply a comment on it. A canonical-less QR still mints; with no public
-// backend thread to comment on, an answer to it is simply HELD and carried through the mesh (ballot-mesh).
+// Assemble the QR URL from an anecdote.poll/v1 object, byte-compatible with bin/qr.
 export async function mintQR(poll, { secret, domain = "https://tell.anecdote.channel", repo, asker = "",
                                      mode = "comment", canonical = "", run, sign } = {}) {
   if (!secret) throw new Error("qr-mint: minting needs the pile's TELL_QR_SECRET (you run the Tell)");
@@ -92,9 +63,7 @@ export async function mintQR(poll, { secret, domain = "https://tell.anecdote.cha
   return out;
 }
 
-// Mint as a probe-line capability. Rung 1 (one confirm per mint — a QR is a shareable authorization). The
-// SECRET is held here, Elevated; the chamber hands only the poll object + routing and gets back the URL, so
-// the secret never crosses the probe line into the powerless chamber.
+// Mint as a probe-line capability. Rung 1 (one confirm per mint — a QR is a shareable authorization).
 export function qrMintOps({ secret, domain, repo, identity, namespace } = {}) {
   if (!secret) throw new Error("qr-mint ops: need the pile's QR secret (Elevated-held)");
   const sign = identity ? { identity, namespace } : undefined;   // sign QRs with the device key if given

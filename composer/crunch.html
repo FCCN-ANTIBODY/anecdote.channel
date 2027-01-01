@@ -1,13 +1,5 @@
 <!doctype html>
-<!-- anecdote.channel — "crunch behind your cursor" proof.
-     What you type is crunched OFF the main thread (a Web Worker bus) and chased to its nearest
-     meaning: live snippet suggestions from a small concept dictionary, updating as you pause.
-     Embedder-agnostic: the toy embedder runs instantly with no network; on-device MiniLM drops
-     into the same bus where its wasm runtime is served (your machine / a CDN-reachable host).
-     Nothing leaves the device; the worker is dormant except when answering your keystrokes.
-
-     Run it (ES modules + worker need http, not file://):
-       node scripts/serve.mjs            # then open http://localhost:8000/composer/crunch.html -->
+<!-- anecdote.channel — "crunch behind your cursor" proof. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -80,8 +72,7 @@
   import { nearest, debounce } from "./crunch.mjs";
   import { intentOf } from "./route.mjs";
 
-  // A small seeded concept dictionary — the labels a reducer might already hold. We embed each
-  // once (via the bus) and then rank them against what you type.
+  // A small seeded concept dictionary — the labels a reducer might already hold.
   const LABELS = [
     "park shade", "library hours", "trash pickup", "bus routes", "potholes",
     "crosswalk safety", "bike lanes", "noise complaint", "water quality", "dog park",

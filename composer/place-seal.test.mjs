@@ -1,8 +1,4 @@
-// Unit: place-seal (place-seal.mjs) — the presence-keyed live seal + the snapshot custody move. The oracle
-// for the crypto is the same age battery age-seal.test.mjs verifies against the real `age` binary; here we
-// prove the WIRING: a live payload opens ONLY with a fresh in-place beacon, a stale/foreign/absent beacon
-// opens nothing, and a re-sealed snapshot is portable to its holder alone. Deterministic time throughout.
-// Run: node composer/place-seal.test.mjs
+// Unit: place-seal (place-seal.mjs) — the presence-keyed live seal + the snapshot custody move.
 import { mintAgeIdentity } from "./age-mint.mjs";
 import { generateIdentity } from "./sign.mjs";
 import {

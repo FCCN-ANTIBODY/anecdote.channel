@@ -1,6 +1,4 @@
-# CI · run every *.test.mjs suite. The repo is dependency-free (pure Node ESM), and the git-enough suites
-# cross-check against a real `git`, so all CI needs is Node + git — both on the runner. The reducer's
-# MiniLM suites skip cleanly when the optional transformers dep isn't installed, keeping CI light.
+# CI · run every *.test.mjs suite.
 name: "CI · tests"
 
 on:
@@ -15,10 +13,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      # `submodules: recursive` because the -enough family is moving out into its own
-      # repositories and mounting back at the same paths. Without this the mount is an empty
-      # directory, and an empty directory is not an error to anything here — scripts/test.mjs now
-      # fails on one rather than skipping it, and this is the other half of that pair.
+      # `submodules: recursive` because the -enough family is moving out into its own repositories and mounting back…
       - uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -32,8 +27,6 @@ jobs:
       - name: Run all suites
         run: node scripts/test.mjs
 
-      # The directory's own preflight. A listed host with no wildcard covering it in
-      # config/san-list.txt is a TLS error for visitors, and the deploy is too late to find out —
-      # so it fails here, on the PR that added the name. Probes only; writes nothing.
+      # The directory's own preflight.
       - name: Directory — probe hosts and verify TLS coverage
         run: node scripts/sync-sites.mjs --check

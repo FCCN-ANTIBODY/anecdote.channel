@@ -1,13 +1,4 @@
-// Integration test for the REAL instrument (all-MiniLM-L6-v2). Unlike test.mjs (dependency-free,
-// always runs), this needs the @xenova/transformers package AND the vendored, verified weights.
-// It SKIPS cleanly (exit 0) when either is absent, so a plain checkout and CI stay green.
-//
-//   cd reducer && npm i
-//   node reducer/weights.mjs fetch
-//   node reducer/minilm.test.mjs
-//
-// The headline assertion is the one the toy CANNOT pass: synonyms with no shared tokens
-// ("library catalog codes" / "Dewey numbers") collide onto one label.
+// Integration test for the REAL instrument (all-MiniLM-L6-v2).
 
 import { Reducer, cos } from "./reducer.mjs";
 import { fewestVerbs, toyEmbed, makeMiniLmEmbed } from "./embedders.mjs";
@@ -21,7 +12,6 @@ if (!(await present())) {
 }
 
 // Calibrated thresholds, read from model.lock.json (written by `node reducer/calibrate.mjs`).
-// Provisional fallbacks apply until the lock carries them.
 const { assignT, mergeT, pinned: thresholdsPinned } = thresholds();
 if (!thresholdsPinned) console.log(`minilm.test: thresholds not yet calibrated — using provisional ${assignT}/${mergeT} (run calibrate.mjs).`);
 
@@ -57,9 +47,7 @@ async function reduce(r, us) { for (const u of us) await r.assign(u); return r; 
   ok(U.labels[0].aliases.length >= 1, "the folded synonym is recorded as an alias");
 }
 
-// 3b. Honest limit: MiniLM-L6 is small. Synonymy that needs world knowledge ("Dewey decimal" =
-//     "library catalog") sits BELOW the precision-preserving merge threshold and does NOT fold.
-//     Encoded so the limitation is explicit, not a surprise — calibrate.mjs reports it too.
+// 3b. Honest limit: MiniLM-L6 is small.
 {
   const A = await reduce(mk(), ["Dewey decimal numbers on this shelf"]);
   const B = await reduce(mk(), ["the library catalog codes here"]);

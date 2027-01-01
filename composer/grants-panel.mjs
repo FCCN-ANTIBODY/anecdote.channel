@@ -1,17 +1,4 @@
-// composer/grants-panel.mjs — the "running on my behalf" panel (probe-line consent, Edge 3 phase 4).
-//
-// The fine-grained sibling of the coarse recording toggle: the recording switch says "recorded, or not";
-// this panel is the per-behavior breaker. Its whole job is LEGIBILITY — a standing behavior you cannot
-// SEE running has no business running (docs/probe-line-consent.md, "legibility = legitimacy"). Revoking
-// is one tap and is a signed act only you can make (consent.revokeGrant).
-//
-// Borrowing the civic-node poll-lifecycle idiom (.github/ISSUE_TEMPLATE/poll-lifecycle.md → "Proof of
-// lifecycle: current state + the artifact that proves it"): every row states its STATE and the exact
-// ARTIFACT that PROVES that state — the signed grant when live, the signed revocation when revoked, the
-// expiry when expired. Nothing is asserted; each state points at what makes it true.
-//
-// Pure view-model core (testable in Node) + a thin DOM renderer at the bottom (browser-only), same shape
-// as the rest of the channel.
+// the "running on my behalf" panel (probe-line consent, Edge 3 phase 4).
 
 import { listGrants, grantExpired } from "./consent.mjs";
 
@@ -53,8 +40,7 @@ export function panelRow(record, opts = {}) {
   };
 }
 
-// The whole panel view model from a list of grant records. Live behaviors first (they need attention),
-// then most-recently-active. `recordingOn` is the master switch shown above the per-behavior breakers.
+// The whole panel view model from a list of grant records.
 export function buildPanel(grants, opts = {}) {
   const rows = (grants || []).map((r) => panelRow(r, opts));
   rows.sort((a, b) =>
@@ -75,9 +61,7 @@ export async function panelView(store, opts = {}) {
 
 // ---- thin DOM renderer (browser-only; the view, not the logic) --------------------------------------
 
-// Render the panel into `container`. `onRevoke(grant)` is invoked when a live row's Revoke is tapped
-// (the caller wires it to consent.revokeGrant + the runtime's cancel/port.close). Returns nothing; call
-// again with a fresh view to re-render.
+// Render the panel into `container`.
 export function renderPanel(container, view, { onRevoke, document: doc = globalThis.document } = {}) {
   container.textContent = "";
   const head = doc.createElement("header");

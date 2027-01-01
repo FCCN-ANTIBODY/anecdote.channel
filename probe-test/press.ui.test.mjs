@@ -1,23 +1,4 @@
-// probe-test/press.ui.test.mjs — THE PRESS, IN A REAL BROWSER, ACROSS REAL ORIGINS.
-//
-// press/*.test.mjs prove the parts in Node. This proves the composition where it actually has to hold: a
-// real Chromium, the true production hostnames, and genuine same-origin walls between them — the apex at
-// anecdote.channel, bottles on the library's shelf at <label>.library.anecdote.channel, and a FLOOR that
-// answers every path at every unclaimed label (the harness's `fallback`, i.e. a real wildcard mask).
-//
-// What it holds the press to:
-//   - the halt fetches NOTHING from anywhere until a person acts (docs/single-attention.md)
-//   - a README is shown as the index, in a data: chamber that cannot reach the network, and the bottle's own
-//     <script> does not run in it (D15: viewing a bottle is always the sterile experience)
-//   - a link pressed inside the chamber is ASKED about over the probe line and followed by the press;
-//     a link out of the constellation moves nothing and is announced
-//   - unbuilt Jekyll renders from source with its missing piece named; a miss on the shelf is the floor
-//   - WRITE: a statement said over a page is signed, printed into a pile, and points at that page's version
-//   - READ: a floor on ANOTHER ORIGIN holds the lens, the press does the catching, what arrives opens
-//     sterile, and nothing is written until "Slap it down"
-//   - one remembered view, restored on return
-//
-// Run: node probe-test/press.ui.test.mjs   (skips cleanly without a Chromium)
+// THE PRESS, IN A REAL BROWSER, ACROSS REAL ORIGINS.
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
 import { findChromium, withPage } from "./harness.mjs";

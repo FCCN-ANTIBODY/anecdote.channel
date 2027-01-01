@@ -1,16 +1,4 @@
-// git-enough/repo.mjs — refs, a staging index, and working commits (Milestone: Origin, phase 1).
-//
-// Phase 0 gave us objects; this turns them into HISTORY. It is the shared floor under BOTH repo-init
-// entry points (docs/git-enough.md → "Two repo-init entry points"):
-//   - GREENFIELD: the scaffold factory inits, then commits flow from several hands (system, you,
-//     side-effects) — author/committer are just parameters, so "who committed" needs no extra machinery.
-//   - IMPORT (the King's Leap): photocopy a tree and commit it as a FRESH ROOT under your identity —
-//     literally `commitFiles(files, { parents: [] })`. (The Castle — full-lineage object import — needs a
-//     later pack-read phase; the Leap needs only this.)
-//
-// Everything is in-memory + browser-native (built on objects.mjs). Serialization to a real .git layout is
-// via looseFiles()/refFiles() (pure — returns paths + bytes; the caller writes them wherever storage
-// lives). The tests write them to disk and let a real `git` read the history back.
+// refs, a staging index, and working commits (Milestone: Origin, phase 1).
 
 import { blob, tree, commit, looseBytes, loosePath } from "./objects.mjs";
 
@@ -23,8 +11,7 @@ export function repo() {
 
   async function addBlob(content) { return put(await blob(content)); }
 
-  // Build a tree (with nested directories) from a flat index of { path, oid, mode }. Subtrees are written
-  // as their own objects; returns the root tree oid.
+  // Build a tree (with nested directories) from a flat index of { path, oid, mode }.
   async function writeTree(index) {
     const build = async (items) => {
       const files = [];                 // { mode, name, oid }
@@ -48,8 +35,6 @@ export function repo() {
   }
 
   // The steady beat, and the King's Leap, in one call: stage `files` into a tree and commit it onto `ref`.
-  // With no existing ref (or parents:[] forced) this is a ROOT commit — a fresh lineage. `files` is
-  // [{ path, content, mode? }]. Returns the new commit oid and advances the ref.
   async function commitFiles(files, { author, committer, message, ref = "refs/heads/main", root = false } = {}) {
     if (!author) throw new Error("git-enough: a commit needs an author");
     const index = [];
@@ -74,8 +59,7 @@ export function repo() {
 
 // ---- serialization to a real .git layout (pure: paths + bytes; caller writes them) ------------------
 
-// The loose object files: { path: "objects/xx/rest…", bytes }. Write these under .git/ and any real git
-// reads the objects.
+// The loose object files: { path: "objects/xx/rest…", bytes }.
 export async function looseFiles(r) {
   const out = [];
   for (const [id, o] of r.objects) out.push({ path: loosePath(id), bytes: await looseBytes(o.type, o.content) });

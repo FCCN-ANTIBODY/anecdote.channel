@@ -1,6 +1,4 @@
-// Unit: the meet — the combined gesture moment's trade, end to end between two parties in
-// memory. Greeting-driven solicitation, scope-directed couriering, quells-before-ballots on
-// receive, and the co-signed exchange receipt. Run: node composer/meet.test.mjs
+// Unit: the meet — the combined gesture moment's trade, end to end between two parties in memory.
 import { generateIdentity } from "./sign.mjs";
 import { buildBallot, signBallot } from "./ballot.mjs";
 import { buildQuell, signQuell } from "./quell.mjs";
@@ -19,8 +17,7 @@ const voter = await generateIdentity();
 const mint = (poll, answer, labels, scope) =>
   signBallot(buildBallot({ pile: "cd04-q1", poll, answer, ts: "2026-07-01T00:00:00Z", labels, scope }), voter);
 
-// Alice carries: budget (her pin), parks (slush), a roads ballot scoped to oregon, and an
-// author quell for the dead "old-poll" whose ballot still lingers in her pocket.
+// Alice carries: budget (her pin), parks.
 const aBudget = await mint("budget", "Keep", ["budget"]);
 const aParks = await mint("parks", "More", ["parks"]);
 const aRoads = await mint("roads", "Fix", ["roads"], "oregon");
@@ -34,8 +31,7 @@ let bobhold = { satchel: (await addBallots([], [bDead])).satchel, quells: [] };
 const bobHello = greeting({ pins: ["parks"], scopes: ["oregon"] });
 ok(bobHello.schema === GREETING_SCHEMA, "a greeting declares pins + scopes");
 
-// 1. Alice's offer to Bob: her quell, her budget push, the parks slush HIS pins solicited,
-//    and the oregon-scoped roads ballot HE can turn in — the dead ballot stays home.
+// 1. Alice's offer to Bob: her quell, her budget push, the parks slush HIS pins solicited, and the oregon-scoped…
 const offer = meetOffer(alicehold, { pins: ["budget"], peerGreeting: bobHello });
 const polls = offer.ballots.map((b) => b.poll);
 ok(offer.quells.length === 1, "quells ride first and whole");
@@ -44,8 +40,7 @@ ok(polls.includes("parks"), "the peer's pins solicited the slush without a secon
 ok(polls.includes("roads"), "scope-directed couriering: the oregon ballot goes to the oregon-bound peer");
 ok(!polls.includes("old-poll"), "the dead ballot had nothing selecting it (a carrier who LEARNS a quell prunes at receive, as Bob is about to)");
 
-// 2. Bob receives: the quell verifies, turns terminal via the author kid he knows, prunes his
-//    own lingering dead ballot, and blocks the incoming budget/parks/roads NOT AT ALL.
+// 2. Bob receives: the quell verifies, turns terminal via the author kid he knows, prunes his own lingering dead…
 const bAfter = await receiveMeet(bobhold, offer, {
   pins: ["parks"], now: Date.parse("2026-07-03T00:00:00Z"),
   authorKidFor: (pile, poll) => (poll === "old-poll" ? author.fingerprint : undefined),
@@ -61,8 +56,7 @@ const forged = { ...endQ, ts: "2026-01-01T00:00:00Z" };
 const unmoved = await receiveMeet({ satchel: bAfter.satchel, quells: [] }, { quells: [forged], ballots: [] }, {});
 ok(unmoved.quells.length === 0 && unmoved.satchel.length === 3, "a tampered quell neither enters nor prunes");
 
-// 3. The co-signed receipt: Alice signs the transcript naming Bob; Bob countersigns; anyone
-//    verifies both signatures AND that the countersigner is the named peer.
+// 3. The co-signed receipt: Alice signs the transcript naming Bob; Bob countersigns.
 const ids = await transcriptIds(offer);
 ok(ids.length === offer.quells.length + offer.ballots.length, "the transcript summarizes what crossed");
 const receipt = await exchangeReceipt({ peer: bob.fingerprint, ts: "2026-07-03T00:00:00Z", sent: ids }, alice);

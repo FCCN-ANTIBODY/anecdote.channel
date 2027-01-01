@@ -62,8 +62,6 @@ command -v curl >/dev/null || die "curl is required"
 [[ -f "$CONFIG" ]]                   || die "config not found: $CONFIG"
 
 # ---- Cloudflare API wrapper -------------------------------------------------
-# cf METHOD PATH [json-body]  -> prints `.result` on success, aborts otherwise.
-# The token is passed via header (never on argv) so it cannot leak through ps.
 cf() {
   local method="$1" path="$2" body="${3:-}" resp
   if [[ -n "$body" ]]; then
@@ -84,7 +82,6 @@ cf() {
 }
 
 # ---- 1. read + normalize + validate desired hosts ---------------------------
-# strip comments/blanks, trim, lowercase, dedupe, sort.
 mapfile -t HOSTS < <(
   sed -e 's/#.*//' "$CONFIG" \
     | tr 'A-Z' 'a-z' \
@@ -119,7 +116,6 @@ ADV=$(jq -c '[.[] | select(.type == "advanced")]' <<<"$PACKS")
 log "existing advanced packs: $(jq 'length' <<<"$ADV")"
 
 # ---- 3. already in sync? ----------------------------------------------------
-# A pack matches if its sorted host set equals the desired set.
 MATCH_ID=$(jq -r --argjson want "$DESIRED_JSON" \
   'map(select((.hosts | sort) == $want)) | (.[0].id // empty)' <<<"$ADV")
 

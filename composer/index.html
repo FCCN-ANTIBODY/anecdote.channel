@@ -1,12 +1,5 @@
 <!doctype html>
-<!-- anecdote.channel composer — experience prototype.
-     Type a statement; it is label-reduced locally to its kernel of intent; the "to" picker
-     shows where it can go. Nothing leaves the device. There is no event loop beyond your own
-     input, and a send is always a confirmed action (CONSTITUTION §"Mobile LLM"). The routing
-     logic is the dependency-free core in route.mjs; this file is only its view.
-
-     Run it (ES modules need http, not file://):
-       python3 -m http.server 8000   # then open http://localhost:8000/composer/ -->
+<!-- anecdote.channel composer — experience prototype. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -95,9 +88,7 @@
 <script type="module">
   import { plan, prepare } from "./route.mjs";
 
-  // The local cache: your "installed" anecdote already knows your registered Atlases (public,
-  // by jurisdiction, with neighbor suggestions), your private direct-address Tells, and each
-  // destination's constitution shorthand. Self-muted topics persist per-origin in localStorage.
+  // The local cache: your "installed" anecdote already knows your registered Atlases.
   const cache = {
     tells: [
       { id: "neighbors", name: "Neighborhood Tell", kind: "tell", url: "https://nbhd.example", excludes: ["harassment"] },

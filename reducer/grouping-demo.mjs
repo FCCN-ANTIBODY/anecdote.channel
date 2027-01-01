@@ -1,9 +1,4 @@
-// reducer/grouping-demo.mjs — the late grouping pass, both ways, over the recipe.
-//   node reducer/grouping-demo.mjs
-// Shows the on-stall path: the same node-map, read once with the subtractive labels (the stall), then again
-// after a grouping pass with a typifying namer present (labels upgrade to types; cursors unchanged), and the
-// degrade (no namer held → subtractive labels stand). The stub typifier stands in for a model in a bottle;
-// in the real path resolveGroupingNamer probes the hub and returns null when no bottle answers.
+// the late grouping pass, both ways, over the recipe.
 import { nodemap, locate, slice } from "./doc-nodemap.mjs";
 import { regroup } from "./grouping.mjs";
 

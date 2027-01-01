@@ -1,9 +1,4 @@
-// Unit: the foundational/on-demand hydration discipline (viewer/hydration.mjs, anecdote#91 items
-// 4–6). The Atlas's OWN manifest marks the foundational class (never inferred; malformed marks
-// nothing); a foundational miss is a NAMED gap retried on the next sync, never silently skipped;
-// an on-demand miss degrades gracefully ("not fetched yet"); heldStatus tells a #90 row held /
-// stale / reachable. The wire is fetch-pack's business (proven there) — tests drive the `hydrate`
-// seam. Run: node viewer/hydration.test.mjs
+// Unit: the foundational/on-demand hydration discipline (viewer/hydration.mjs, anecdote#91 items 4–6).
 import { readFoundational, syncFoundational, hydrateOnDemand, heldStatus, FOUNDATIONAL_SCHEMA } from "./hydration.mjs";
 import { materializedStore } from "./materialize.mjs";
 

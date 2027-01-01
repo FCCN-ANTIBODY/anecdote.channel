@@ -1,11 +1,4 @@
-// git-enough/run-node-live.mjs — the live runNode: bundle an unchanged bin/*.mjs and FIRE ITS main()
-// against the held tree (actions-enough phase 2 finale). Phase 2a proved a bundled script's exported
-// function runs on the virtual fs; this reproduces the CLI semantics GitHub uses — `node bin/x.mjs args`
-// — by setting process.argv so the script's own `if (import.meta.url === pathToFileURL(argv[1]))` main
-// guard fires. Node-only (it drives process.argv/env + dynamic import); a browser run shims process later.
-//
-//   const runNode = makeRunNode(bundleAction, sourceRoot);   // sourceRoot: where the bin/*.mjs SOURCE lives
-//   await runNode("bin/attest-heartbeat.mjs", { fs, env, argv });   // runs against the ambient virtual fs
+// the live runNode: bundle an unchanged bin/*.mjs and FIRE ITS main() against the held tree.
 
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";

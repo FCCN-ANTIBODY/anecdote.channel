@@ -1,8 +1,4 @@
-// Unit: the poll-answer path across the backend line — the neutral core (composer/submission.mjs), the
-// github adapter (composer/egress-github.mjs), and the router (composer/submit-route.mjs). BYTE-PARITY of
-// the `tell.submission/v1` block (and the comment body the adapter builds from it) is the migration
-// contract, frozen here against a local oracle. The offline/no-route case HOLDS for the mesh — never a
-// github.com link. Run: node composer/submission.test.mjs
+// Unit: the poll-answer path across the backend line — the neutral core (composer/submission.mjs), the github adapter.
 import { elevatedSession, request, FRAME, ERROR } from "./probe-line.mjs";
 import { parseQR, submissionBlock, answerView, SUBMISSION_SCHEMA, CANONICAL_REPO } from "./submission.mjs";
 import { commentRequest, commentBody, deliver } from "./egress-github.mjs";
@@ -42,8 +38,7 @@ const TS = "2026-07-01T00:00:00.000Z";
   ok(parseQR("pile=p&poll=q&round=1&tok=t&repo=me/mine").backend.repo === "me/mine", "a clean OWNER/NAME &repo is honored");
 }
 
-// 1b. THE ROUTING NAMESPACE LAW (#105): backend-owned fields live under cfg.backend, never at the top;
-// the core's own outputs (the neutral block, the view) surface none of them.
+// 1b. THE ROUTING NAMESPACE LAW (#105): backend-owned fields live under cfg.backend, never at the top.
 {
   const cfg = parseQR("pile=cd04-q1&poll=budget&round=1&tok=abc123&type=open&canonical=7&repo=me/mine&submit=" + encodeURIComponent("https://x/submit") + "&post=ghs_tok");
   ok(cfg.backend && cfg.backend.repo === "me/mine" && cfg.backend.canonical === "7"
@@ -178,9 +173,7 @@ const TS = "2026-07-01T00:00:00.000Z";
   ok(failed && /403/.test(failed.error) && failed.held === true && !("issueUrl" in failed), "a failed submit is surfaced (error) and HELD for retry/carry — never a link");
 }
 
-// 7b. NO PUBLIC ROUTE → HELD for the mesh (the offline/presence default). Nothing is posted, no link is
-// offered — the signed answer waits and travels (composer/ballot.mjs). A credential with no canonical also
-// holds; the adapter is never touched without a thread to comment on.
+// 7b. NO PUBLIC ROUTE → HELD for the mesh (the offline/presence default).
 {
   const cfg = parseQR("pile=cd04-q1&poll=budget&round=1&tok=abc123&type=open");   // no canonical, no route
   ok(cfg.backend.canonical === null, "a QR with no canonical carries none");
@@ -203,8 +196,7 @@ const TS = "2026-07-01T00:00:00.000Z";
   ok(!called, "the credentialed route was never exercised without a thread");
 }
 
-// 8. the QR-carried post credential — parsed, never in provenance/body, and used as the anonymous route
-// WHEN the poll has a canonical thread.
+// 8. the QR-carried post credential.
 {
   const CRED = "ghs_public_qr_token";
   const QR = `pile=cd04-q1&poll=budget&round=1&tok=abc123&type=open&canonical=7&sig=SIGBYTES&kid=SHA256%3Akkk&post=${CRED}`;
@@ -265,8 +257,7 @@ const TS = "2026-07-01T00:00:00.000Z";
   ok(seen && seen.token === "ghs_host", "an explicitly host-injected credential still wins over the relay");
 }
 
-// 9. the terms pointer (antidote docs/faces.md): rides the namespace, lands in the block ONLY when
-// present (absent = byte-identical to the oracle era), malformed = no pointer at all.
+// 9. the terms pointer (antidote docs/faces.md): rides the namespace, lands in the block ONLY when present.
 {
   const C = "sha256:" + "a".repeat(64);
   const withC = parseQR(`pile=cd04-q1&poll=budget&round=1&tok=t1&constitution=${C}`);

@@ -1,7 +1,4 @@
-// The "it feels real" proof (actions-enough): a REAL antidote workflow runs END TO END on the device —
-// the held tree, the interpreter, an unchanged bin firing its main(), and a git-enough pack to push down —
-// with NO repo secret, because the ledger key is HELD, not seated from ${{ secrets }}. Needs the sibling
-// antidote checkout + esbuild; SKIPS cleanly otherwise. Run: node git-enough/run-antidote.test.mjs
+// The "it feels real" proof (actions-enough): a REAL antidote workflow runs END TO END on the device.
 import { existsSync, readFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -31,8 +28,7 @@ mkdirSync(join(kd, "keys"), { recursive: true });
 await attest.loadOrCreateSigner(join(kd, "keys/ledger-signer.pk8"), { create: true });
 const KEY = readFileSync(join(kd, "keys/ledger-signer.pk8"));
 
-// The held tree: just the ledger key. attest-heartbeat reads index/ (empty -> 0 buckets), ledger/ (default),
-// and re-signs heartbeat.json + keys/ledger.fpr against the held key.
+// The held tree: just the ledger key. attest-heartbeat reads index/ (empty -> 0 buckets), ledger/.
 const fs = virtualFs({ "keys/ledger-signer.pk8": KEY });
 const ctx = { fs, env: {} };
 

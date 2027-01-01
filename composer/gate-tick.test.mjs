@@ -1,6 +1,4 @@
-// Unit: gate-tick (gate-tick.mjs) — the JSON-in/JSON-out tick seam the Atlas transport calls. Proves
-// runTick folds resolutions and reports admitted/expired/escalated, and that the same works over the real
-// CLI (stdin JSON -> stdout JSON). Real presence proofs + signed resolutions. Run: node composer/gate-tick.test.mjs
+// Unit: gate-tick (gate-tick.mjs) — the JSON-in/JSON-out tick seam the Atlas transport calls.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -68,8 +66,7 @@ const resolutions = [await vote(item), await vote(item)];
   ok(noNow.status === 2, "missing `now` exits 2");
 }
 
-// 6. `items` enqueue in the same pass: a brand-new item (empty queue) is enqueued and, with a quorum of
-// resolutions, admitted in one tick.
+// 6. `items` enqueue in the same pass: a brand-new item.
 {
   const fresh = buildItem({ target: ATLAS, text: "a fresh arrival", at: now });
   const votes = [];

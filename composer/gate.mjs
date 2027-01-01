@@ -1,30 +1,4 @@
-// composer/gate.mjs — THE ATLAS GATE: distributed, proof-of-work admission for a PUBLIC space.
-//
-// Atlas is mutable and evictable, so its threshold does not need the summoned LLM Judge (that is
-// Antidote's tempo — a permanent record that must be right). The gate uses the cheaper organ: the
-// LABEL-REDUCER, documented as "the deliberate counterpart to the Judge" — it asks *what is this*
-// (amoral, no constitution of its own), and collision with the Atlas's OWN constitution (the topics
-// it excludes) is the admission verdict (composer/route.mjs `verdict`). No agent, no key, deterministic.
-//
-// The novelty is WHO runs it. An Atlas holds a QUEUE of items seeking entry (needs / poll-ads /
-// anecdotes — all one shape: "will this Atlas carry this?"). Constituents clear the queue as automatic
-// PROOF-OF-WORK folded into their own submission gesture: when you post, your device's reducer resolves
-// N pending items. The work is real (community benefit) but attention-free — you are not reading them,
-// your reducer classifies them — which is what dodges the participation-gate death spiral ("review 5 to
-// post 1 → lose interest"). Both submitting and resolving require a CONSTITUENCY + RECENCY proof (a
-// witnessed presence claim / a fresh membership — presence.mjs / enroll.mjs), so only real, recent,
-// in-boundary bodies roll gate work. The Atlas admits an item on a QUORUM of such attestations.
-//
-// The load property that makes it hold: **to flood the gate you must process everyone else's traffic.**
-// Resolving is the price of submitting, and the reducer's proof-of-work is USEFUL work — the faster a
-// spammer floods, the faster they clear the legit backlog they are creating. Coercion turned into
-// contribution, with no opt-out. Errors are evictable (public floor, not a permanent record), so the
-// gate is tuned for throughput + Sybil-cost, not perfection.
-//
-// This is the client-side core (pure, offline): the item, the reducer verdict, the signed resolution
-// carrying its constituency+recency proof, and the quorum fold. The reducer is INJECTED (default route.intentOf)
-// so this stays model-free and testable. The Atlas-side queue store + decay + the N/recency/quorum knobs
-// are the operator's, noted as next steps.
+// THE ATLAS GATE: distributed, proof-of-work admission for a PUBLIC space.
 
 import { attest, verifyAttestation, canonicalize } from "./sign.mjs";
 import { defaultHash } from "./anecdote.mjs";
@@ -39,8 +13,6 @@ const te = new TextEncoder();
 // ---- an item seeking entry ------------------------------------------------------------------------------
 
 // The submitter signs what they want carried: the target Atlas, the kind, and the text the reducer reads.
-// (The submit-side constituency+recency proof — you must be in-boundary to post — mirrors the resolve side;
-// carried as `proof` and verified the same way, left to the caller's submit flow in this first slice.)
 export function buildItem({ target, kind = "anecdote", text, at } = {}) {
   if (!target || typeof target !== "string") throw new Error("gate: an item names its target Atlas");
   if (!text || typeof text !== "string") throw new Error("gate: an item carries the text the reducer reads");
@@ -55,10 +27,7 @@ export async function itemId(item) {
 
 // ---- the primitive verdict — the reducer at the threshold ----------------------------------------------
 
-// What the reducer decides: reduce the item's text to its intent, collide it with the Atlas's excluded
-// topics. `dest` = { kind:"atlas", excludes:[...] } (the Atlas's constitution shorthand). `reduce` is
-// injected (default route.intentOf) so this is model-free under test. Deterministic — same text + same
-// excludes → same verdict, which is why an audit is always possible.
+// What the reducer decides: reduce the item's text to its intent, collide it with the Atlas's excluded topics.
 export function gateVerdict(item, dest, { reduce = intentOf } = {}) {
   const intent = reduce(item.text || "");
   const v = routeVerdict(intent, { kind: "atlas", excludes: dest.excludes || [] });
@@ -67,12 +36,7 @@ export function gateVerdict(item, dest, { reduce = intentOf } = {}) {
 
 // ---- resolve one item — the gesture-signed unit of proof-of-work ---------------------------------------
 
-// A constituent's device runs gateVerdict and signs the result, binding their CONSTITUENCY + RECENCY proof
-// (a witnessed presence claim or a fresh membership). The resolver's Ed25519 signature is "I did this work";
-// the proof — itself witnessed by another body — carries "I am in this Atlas's boundary, recently," and is
-// what the Atlas verifies for a quorum. (On-device, the whole batch of resolutions rides one platform
-// gesture; that human-present check is device-side, so the Atlas need not hold every constituent's passkey
-// — the witnessed presence proof is the Sybil-resistance it checks.) `sign` is injectable (default attest).
+// A constituent's device runs gateVerdict and signs the result, binding their CONSTITUENCY + RECENCY proof.
 export async function resolveItem(item, dest, resolverIdentity, { proof, reduce = intentOf, sign = attest, at } = {}) {
   if (!item || item.schema !== GATE_ITEM) throw new Error("gate: resolve needs a gate item");
   if (!proof) throw new Error("gate: a resolution carries the resolver's constituency+recency proof");
@@ -84,8 +48,7 @@ export async function resolveItem(item, dest, resolverIdentity, { proof, reduce 
 
 // ---- verify one resolution — bound, fresh, in-boundary --------------------------------------------------
 
-// Read the resolver's proof into a standing fact, bound to the resolver (the presence claimant / membership
-// member IS the resolution's signer). Returns { constituency, at } or null with a reason.
+// Read the resolver's proof into a standing fact, bound to the resolver.
 async function readProof(proof, resolver, { friends = [], now } = {}) {
   if (!proof || typeof proof !== "object") return { fact: null, reason: "no proof" };
   if (proof.schema === WITNESS) {
@@ -109,9 +72,7 @@ async function readProof(proof, resolver, { friends = [], now } = {}) {
   return { fact: null, reason: "unknown proof kind" };
 }
 
-// Validate a resolution end to end: the gesture-signed attestation holds, its proof is BOUND to the
-// resolver, the resolver is IN the Atlas's boundary (proof constituency = the Atlas's), and the proof is
-// RECENT (within the Atlas's recency window). Returns { ok, resolver, admit, item, constituency, ageMs, errors }.
+// Validate a resolution end to end.
 export async function verifyResolution(resolution, { atlasConstituency, recencyWindowMs, now, friends = [] } = {}) {
   if (!resolution || resolution.schema !== GATE_RESOLUTION) return { ok: false, resolver: null, admit: null, item: null, errors: ["not a gate resolution"] };
   const a = await verifyAttestation(resolution, {});
@@ -131,11 +92,7 @@ export async function verifyResolution(resolution, { atlasConstituency, recencyW
 
 // ---- the fold — quorum of valid, distinct, in-boundary constituents ------------------------------------
 
-// Admit an item on a QUORUM of valid resolutions that AGREE it may enter. Counts DISTINCT resolvers (one
-// body, one vote) who each cleared the standing bar (bound + in-boundary + recent) and attested admit=true.
-// A lone bad resolver, or resolvers outside the boundary / stale, never reach quorum. Because the verdict
-// is deterministic, honest resolvers agree; disagreement is a signal to audit (gateVerdict recomputes it).
-// Returns { admitted, forCount, againstCount, voters, invalid }.
+// Admit an item on a QUORUM of valid resolutions that AGREE it may enter.
 export async function admit(item, resolutions, { quorum = 2, ...opts } = {}) {
   const id = await itemId(item);
   const forVoters = new Set(), against = new Set(), invalid = [];

@@ -1,23 +1,4 @@
-// composer/age-mint.mjs — mint an age X25519 identity IN THE BROWSER, so a pile's bootstrap never
-// needs a VPS (civic-node OPEN-QUESTIONS §P: "age-keygen without a VPS"; docs/TENANCY.md). This is
-// rework slice 2 (civic-node#58): the recipient keypair mints where the operator is — on the device,
-// behind the platform gesture — and `age` remains an EXPORT FORMAT, not a keygen environment.
-//
-// A pure core like the rest: no DOM, no network, no event loop — one primitive, WebCrypto's
-// SubtleCrypto (X25519 via generateKey/deriveBits, Baseline in evergreen browsers since 2025; this
-// module feature-detects and throws a plain sentence where it is missing, vendoring nothing). The
-// only thing implemented here is ENCODING — bech32 (BIP-173), the format age keys wear — which is a
-// wire format, not cryptography; the vendorless rule stands.
-//
-//   mintAgeIdentity() -> { identity: "AGE-SECRET-KEY-1…", recipient: "age1…" }
-//   recipientOf(identity) -> "age1…"        // age-keygen -y, in WebCrypto: derive against the basepoint
-//   parseRecipient / parseIdentity          // decode + validate (checksum, hrp, length)
-//   attestRecipient(recipient, identity, cred) // gesture-gated export provenance (gesture.mjs)
-//
-// Custody: the minted identity is a STRING because age's interop demands one — hold it Elevated
-// (the trove / private keyring), show the RECIPIENT freely (display / QR / copy; it only encrypts),
-// and let the secret cross to nothing: the pile's `age_recipient` and `keys/pile.age.pub` need only
-// the public half, so a hosted provisioner (slice 3) never touches the private identity.
+// mint an age X25519 identity IN THE BROWSER, so a pile's bootstrap never needs a VPS.
 
 import { gatedAttest } from "./gesture.mjs";
 
@@ -118,9 +99,7 @@ export function parseIdentity(str) {
 // ---- minting & deriving (platform WebCrypto X25519) ----------------------------------------------
 
 const ALG = { name: "X25519" };
-// PKCS#8 wrapper for a raw X25519 scalar (OID 1.3.101.110) — a fixed 16-byte DER prefix, same trick
-// the constellation's Ed25519 handling uses. Needed because WebCrypto imports private OKP keys only
-// as pkcs8/jwk, and the jwk form demands the public half we may be trying to derive.
+// PKCS#8 wrapper for a raw X25519 scalar (OID 1.3.101.110).
 const PKCS8_PREFIX = Uint8Array.from([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6e, 0x04, 0x22, 0x04, 0x20]);
 const BASEPOINT = (() => { const b = new Uint8Array(32); b[0] = 9; return b; })();
 
@@ -135,8 +114,7 @@ function fromB64url(s) {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
 
-// Mint a fresh age identity on the device. Both halves come back as age-formatted strings; hold the
-// identity Elevated, hand out the recipient. Throws one plain sentence where X25519 is unsupported.
+// Mint a fresh age identity on the device.
 export async function mintAgeIdentity(opts = {}) {
   const subtle = subtleOf(opts);
   let pair;
@@ -150,9 +128,7 @@ export async function mintAgeIdentity(opts = {}) {
   return { identity: encodeIdentity(fromB64url(jwk.d)), recipient: encodeRecipient(pub) };
 }
 
-// age-keygen -y, in WebCrypto: the public key IS the shared secret with the curve basepoint (u=9),
-// so deriveBits(identity, basepoint) re-derives the recipient with no second implementation of the
-// curve. Lets a held identity re-print its recipient (and lets a test cross-check the real tool).
+// age-keygen -y, in WebCrypto: the public key IS the shared secret with the curve basepoint.
 export async function recipientOf(identity, opts = {}) {
   const subtle = subtleOf(opts);
   const scalar = parseIdentity(identity);
@@ -166,10 +142,7 @@ export async function recipientOf(identity, opts = {}) {
 
 // ---- gesture-gated export provenance ---------------------------------------------------------------
 
-// Bind a freshly minted recipient to the device identity behind the platform gesture (gesture.mjs):
-// the signed artifact says "this device's owner, verified by a user-present gesture, minted this
-// recipient" — the provenance a pile.yml entry (or a slice-3 provisioner) can carry without the
-// private identity ever crossing. `at` is injectable so the artifact is deterministic under test.
+// Bind a freshly minted recipient to the device identity behind the platform gesture (gesture.mjs).
 export async function attestRecipient(recipient, identity, cred, deps = {}) {
   parseRecipient(recipient); // refuse to attest a malformed or non-recipient string
   const gate = deps.gate || gatedAttest;

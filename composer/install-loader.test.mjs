@@ -1,6 +1,4 @@
-// Unit: composer/install-loader.mjs — mount the verified client blobs and import the entry. The mount/import
-// contract is exercised here with injected createURL/importer (the real Blob-URL import() is Chromium-
-// verified); only a verified install may mount. Run: node composer/install-loader.test.mjs
+// Unit: composer/install-loader.mjs — mount the verified client blobs and import the entry.
 import { mountInstall, loadInstall } from "./install-loader.mjs";
 import { mintInstall, verifyInstall } from "./install.mjs";
 import { generateIdentity } from "./sign.mjs";

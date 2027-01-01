@@ -1,6 +1,4 @@
 // Tests for the runtime tunnel (host <-> guest protocol). Dependency-free, deterministic.
-// Exercises the PURE session by hand-passing messages — no real iframe/postMessage.
-//   node composer/tunnel.test.mjs
 import { memoryStore } from "../reducer/store.mjs";
 import { generateIdentity, verifySignature } from "./sign.mjs";
 import { get as troveGet } from "./consent.mjs";
@@ -26,8 +24,7 @@ async function guest(extra = {}) {
   ok(g.state.destination.id === "neighbors", "the guest remembers the destination from hello");
 }
 
-// 2. Intake against a Tell: a confirmed answer goes out the door as a signed, recorded anecdote,
-//    delivered as the issue-as-input, with the receipt left in OUR trove.
+// 2. Intake against a Tell: a confirmed answer goes out the door as a signed, recorded anecdote, delivered…
 {
   const g = await guest();
   await g.handle(hello({ destination: tell, poll: { poll: "shade", round: 1, asker: "city" } }), { origin: "https://nbhd.example" });
@@ -59,8 +56,7 @@ async function guest(extra = {}) {
   ok(out.where === "unsolicited" && out.deliver.kind === "atlas-public", "an Atlas destination is unsolicited/public");
 }
 
-// 4. Never blocked, only routed: a statement the destination doesn't OFFER is DECLINED with a reason,
-//    and nothing is signed or recorded.
+// 4. Never blocked, only routed.
 {
   const store = memoryStore();
   const g = guestSession({ identity: await generateIdentity(), store, agent });
@@ -124,8 +120,7 @@ async function guest(extra = {}) {
   ok(threw, "hello() refuses to open a tunnel with no destination");
 }
 
-// 10. Egress: when the host hands us a post credential, we send it to GitHub on intake, record the
-//     delivery against the nonce, and never leak the credential. The page can then read the status.
+// 10. Egress: when the host hands us a post credential, we send it to GitHub on intake, record the delivery against…
 {
   const CRED = "ghs_secret_post_token";
   let posted = null;

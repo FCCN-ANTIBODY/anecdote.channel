@@ -1,17 +1,6 @@
 <!doctype html>
 <html lang="en">
-<!-- composer/carrier-loop-demo.html — THE VIDEO LOOP: a payload as a looping QR fountain
-     (docs/offline-transfer.md, docs/anti-signature.md). The left pane is the billboard: an endless,
-     rateless stream of droplet frames (composer/carrier.mjs fountainTransfer), each drawn as a scannable
-     QR (composer/qr-encode.mjs), cycling at a chosen rate. The right pane is a VIRTUAL RECEIVER — a real
-     carrierSession fed the very frames the canvas draws, minus a simulated miss rate — so you can watch
-     the healing happen before we vendor a camera decoder.
-
-     THE DENT DIAL is the point: deliberately damage a fraction of frames ON THE BILLBOARD (the receiver
-     sees exactly what's drawn). Dented frames announce themselves (the droplet checksum), get counted,
-     and the fountain heals around them — damage is survivable and VISIBLE, which is the substrate the
-     anti-signature's crimp rides on. The loop never stops when the receiver fills: a billboard keeps
-     pouring for the next passerby. -->
+<!-- THE VIDEO LOOP: a payload as a looping QR fountain (docs/offline-transfer.md, docs/anti-signature.md). -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>anecdote — the video loop</title>
@@ -122,9 +111,7 @@ let timer = null, state = null;
 
 async function setup() {
   const me = await generateIdentity();
-  // a MODULE pours as a verified signed copy of its own source (module-share.mjs — the system exporting
-  // itself; fetch() rides the offline shell, so a dead room can still share its pieces); otherwise the
-  // text below pours as a plain signed payload.
+  // a MODULE pours as a verified signed copy of its own source.
   const modPath = $("module").value;
   const signed = modPath
     ? (await exportModule(modPath, me)).signed

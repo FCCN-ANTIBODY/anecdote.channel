@@ -1,5 +1,4 @@
 // Tests for STANDING GRANTS — the behavior-shaped cousin of the nonce (probe-line Edge 3, Rung 2).
-// Dependency-free, deterministic (a fixed clock via opts.now). Run: node composer/grants.test.mjs
 import { memoryStore } from "../reducer/store.mjs";
 import { generateIdentity, attest } from "./sign.mjs";
 import {

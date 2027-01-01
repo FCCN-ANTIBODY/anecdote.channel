@@ -1,14 +1,4 @@
 // Build the vendored Tier-0 browser runtime under /runtime/ (see docs/DELIVERY.md).
-//
-// transformers.js v4's web build bare-imports `onnxruntime-web/webgpu` (→ onnxruntime-common), a
-// graph a module Worker can't resolve without an import map. So we BUNDLE it into one self-
-// contained ESM with esbuild (a build-time tool; the OUTPUT is the vendored, hash-pinned artifact),
-// and copy the onnx wasm runtime it loads at runtime (the asyncify single-thread build — the one
-// that works without cross-origin isolation, ~24MB; the threaded/jsep variants aren't needed).
-//
-// Prereq: `cd reducer && npm i` (brings @huggingface/transformers + esbuild). Then:
-//   node scripts/build-runtime.mjs
-// Re-pin afterwards: `node reducer/weights.mjs record-runtime`.
 
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";

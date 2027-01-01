@@ -1,7 +1,4 @@
-// Unit: seizing a downstream (seize.mjs) — docs/seize.md, phase 3. The signed origin-declaration (the
-// seal), the client-side verify (verify-from-anyone; the pin is the trust decision), the lock's teeth
-// (only the held key re-declares), and the BRANCH form: a seized repo carries .origin.json on a branch a
-// real `git` reads back, and the declaration verifies from that clone. Run: node git-enough/seize.test.mjs
+// Unit: seizing a downstream (seize.mjs) — docs/seize.md, phase 3.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

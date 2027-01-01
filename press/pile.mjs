@@ -1,16 +1,4 @@
-// press/pile.mjs — A PILE YOU PRINT INTO: a git-enough repository held on this device.
-//
-// "We want to be an anecdote printing press to our own piles." A pile here is exactly what the viewer
-// already lists (viewer/repos.mjs): a repository, local, yours. Printing a sheet into it is a COMMIT — the
-// steady beat of docs/git-enough.md — so a pile's history is what was printed and when, readable by any
-// real `git`, and the unit a bottle is later poured from.
-//
-// commitFiles() stages exactly the files it is given, so a strike carries the tip's tree forward and adds
-// to it; git's content addressing makes re-staging the unchanged files free.
-//
-// Persistence is the injected { get, set, delete } store (reducer/store.mjs: memoryStore in tests, idbStore
-// on device) holding the object map and refs as they are. No persist(): a pile kept only here is as durable
-// as the browser lets it be, and the press says so rather than implying a vault (vault/ is the vault).
+// A PILE YOU PRINT INTO: a git-enough repository held on this device.
 
 import { repo as newRepo } from "../git-enough/repo.mjs";
 import { filesAt, parseCommit } from "../git-enough/read.mjs";
@@ -52,8 +40,7 @@ export async function openPile(store, id) {
     return out;
   }
 
-  // The pile read as a bottle would be: path -> text | null. This is what makes a pile openable by the same
-  // face resolver that opens a neighbour over HTTP — one reader, whatever the bytes came from.
+  // The pile read as a bottle would be: path -> text | null.
   const td = new TextDecoder();
   async function fetchText(path) {
     const f = files().find((x) => x.path === path);

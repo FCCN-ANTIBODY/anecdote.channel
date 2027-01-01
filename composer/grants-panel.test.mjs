@@ -1,5 +1,4 @@
-// Tests for the "running on my behalf" panel view-model (Edge 3 phase 4). Pure & deterministic.
-//   node composer/grants-panel.test.mjs
+// Tests for the "running on my behalf" panel view-model (Edge 3 phase 4).
 import { memoryStore } from "../reducer/store.mjs";
 import { generateIdentity } from "./sign.mjs";
 import { mintGrant, touchGrant, revokeGrant, listGrants } from "./consent.mjs";

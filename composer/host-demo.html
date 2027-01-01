@@ -1,14 +1,5 @@
 <!doctype html>
-<!-- DEMO host — a stand-in for a Tell's poll sheet. In production THIS page lives on the Tell's
-     own origin and is what a QR opens; here it stands in so the whole round-trip is runnable from
-     one repo. It reads the QR params (mode/canonical/run/post + pile/poll/round/tok/…), frames the
-     anecdote.channel GUEST (composer/guest.html), and opens the tunnel by saying hello. The guest
-     does the data-assisted intake and posts out the door; this page just provides context and
-     mirrors the result. It never touches the signing key or the trove — those stay in the guest.
-
-     Run it:  python3 -m http.server 8000   →  http://localhost:8000/composer/host-demo.html
-     A real QR would carry params, e.g.:
-       …/host-demo.html?pile=cd04-q1&poll=budget&round=1&tok=<hmac>&mode=comment&canonical=7&run=spring&q=How%20should%20we%20spend%20it%3F -->
+<!-- DEMO host — a stand-in for a Tell's poll sheet. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -67,8 +58,7 @@
   const repoStr = g("repo", "FCCN-ANTIBODY/tell.anecdote.channel");
   const [owner, name] = repoStr.split("/");
 
-  // The destination this host claims to be. Origin-bind: in the demo the guest is same-origin, so
-  // the destination url IS our origin and the proof passes. In production this is the Tell's url.
+  // The destination this host claims to be.
   const destination = { kind: "tell", id: name || "demo-tell", url: location.origin, excludes: [] };
   const pollCtx = { pile, poll, round, asker: g("asker", "clerk"), question, shown_guidance: g("guidance", "") };
   const token = g("tok", "demo-hmac-tok");                 // the HMAC capability bin/authz checks
@@ -96,8 +86,7 @@
       hello({ destination, poll: pollCtx, token, egress }), targetOrigin);
   }
 
-  // Listen for the guest's messages. ack on hello; loaded triggers hello; built is pushed when the
-  // user sends inside the guest — the host learns the outcome without ever holding the key/trove.
+  // Listen for the guest's messages. ack on hello; loaded triggers hello.
   window.addEventListener("message", (ev) => {
     if (ev.origin !== targetOrigin) return;
     const d = ev.data; if (!d || typeof d.type !== "string" || !d.type.startsWith("anecdote.tunnel.")) return;
@@ -113,10 +102,7 @@
   });
   // Fallback if the loaded ping is missed (e.g. cached iframe): say hello on load too.
   frame.addEventListener("load", () => setTimeout(sayHello, 0));
-  // And once more right now: the iframe may have finished — and fired its single 'loaded' ping —
-  // before this module's import graph resolved and attached the listener above. If the guest is
-  // already up, this reaches it; if not, the load/loaded paths cover the reverse race. (Posting to a
-  // still-loading frame is simply dropped — harmless.)
+  // And once more right now: the iframe may have finished — and fired its single 'loaded' ping.
   try { sayHello(); } catch {}
 </script>
 </body>

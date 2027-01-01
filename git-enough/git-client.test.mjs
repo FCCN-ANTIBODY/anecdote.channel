@@ -1,6 +1,4 @@
-// Unit: git-enough/git-client.mjs — the delivered git client wraps a probe invoke into a small git API. It
-// sends the right op, carries confirmed:true only for the persisting (Rung-1) ops, and returns the op's data
-// frame. It holds no repo and no keys. Run: node git-enough/git-client.test.mjs
+// Unit: git-enough/git-client.mjs — the delivered git client wraps a probe invoke into a small git API.
 import { makeGitClient } from "./git-client.mjs";
 
 let fails = 0;

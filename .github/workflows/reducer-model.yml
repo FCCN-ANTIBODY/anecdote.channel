@@ -1,7 +1,4 @@
-# Configures the reducer's real instrument from the in-repo model. The user can't run the
-# record/calibrate commands locally, so CI does: pin the committed weights (model.lock.json),
-# calibrate the MiniLM thresholds, verify, run the tests, and commit the refreshed lock back.
-# HuggingFace is never contacted — the model rides in at models/.
+# Configures the reducer's real instrument from the in-repo model.
 name: Reducer model — record, calibrate, verify
 
 on:
@@ -43,8 +40,7 @@ jobs:
           node-version: "20"
       - name: Install optional real instrument
         working-directory: reducer
-        # --ignore-scripts: skip sharp's libvips download (transformers.js v3+ lazy-loads sharp,
-        # which text feature-extraction never needs); onnxruntime-node ships prebuilt binaries.
+        # --ignore-scripts: skip sharp's libvips download.
         run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Record pin from in-repo models/
@@ -86,8 +82,7 @@ jobs:
             echo "### namer.test"; echo '```'; cat /tmp/namer.txt 2>/dev/null || true; echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Commit the refreshed lock back — push to main only (PRs, incl. forks, are read-only and
-      # just publish the summary). [skip ci] + the diff-guard keep steady-state runs from looping.
+      # Commit the refreshed lock back.
       - name: Commit refreshed lock
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

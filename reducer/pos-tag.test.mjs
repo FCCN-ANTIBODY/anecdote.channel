@@ -1,8 +1,4 @@
-// Unit: pos-tag (pos-tag.mjs) — the pure-rule UPOS tagger + focal selection. Proves the load-bearing claims:
-// closed-class function words are reliably identified (so the DROP set is trustworthy even where fine tags are
-// not), numbers survive as a focal class (the stopword strip's blind spot), spans are verbatim cursors, and
-// focal selection keeps content heads while dropping particles. Also pins the honest limits as expectations.
-// Run: node reducer/pos-tag.test.mjs
+// Unit: pos-tag (pos-tag.mjs) — the pure-rule UPOS tagger + focal selection.
 import { tag, focal, posNamer, tables } from "./pos-tag.mjs";
 
 let fails = 0;

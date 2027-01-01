@@ -1,5 +1,4 @@
 // Unit: press/exhibit.mjs — the README scheme of library.anecdote.channel/EXHIBIT.md, read from source.
-// Run: node press/exhibit.test.mjs
 import { exhibitOf, CANON } from "./exhibit.mjs";
 
 let fails = 0;

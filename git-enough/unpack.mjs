@@ -1,16 +1,4 @@
-// git-enough/unpack.mjs — reading a packfile (Milestone: Origin, the Castle read-side). The INVERSE of
-// pack.mjs, and it points the other way: send-pack pushes us→downstream; this ingests downstream→us, the
-// one-time bootstrap fetch that adopts a GitHub repo's FULL history into our offline origin (The Castle).
-//
-// Real packs from GitHub are DELTIFIED, so unlike writing (where we emit base objects), reading must
-// resolve OFS_DELTA (base by in-pack offset) and REF_DELTA (base by oid) and apply the copy/insert delta
-// instructions. Every reconstructed object is checked: its SHA-1 must equal git's oid.
-//
-// Byte-accurate zlib: a pack concatenates zlib members with no length prefix, so the reader must know how
-// many COMPRESSED bytes each member consumed to find the next object. The default `inflate` seam is
-// ./inflate.mjs — browser-native (DecompressionStream + gallop/binary-search on the member boundary), so
-// there is no vendored zlib and no runtime split. A faster inflate (e.g. Node's _processChunk) can still
-// be injected via { inflate }.
+// reading a packfile (Milestone: Origin, the Castle read-side).
 
 import { oid } from "./objects.mjs";
 import { inflate as nativeInflate } from "./inflate.mjs";
@@ -20,8 +8,7 @@ const dec = new TextDecoder();
 
 function hex(bytes) { return [...bytes].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 
-// The per-object type+size varint (inverse of pack.objHeader): first byte [type in 6-4][size low 4],
-// then 7-bit little-endian groups. Returns { type, size, off }.
+// The per-object type+size varint (inverse of pack.objHeader).
 export function readObjHeader(buf, off) {
   let c = buf[off++];
   const type = (c >> 4) & 7;
@@ -38,8 +25,6 @@ function readOfsBase(buf, off) {
 }
 
 // Apply a git delta (as produced inside OFS/REF_DELTA) to a base buffer → the target buffer.
-// Format: srcSize varint, dstSize varint, then ops — copy (MSB set: selective offset/size bytes) or
-// insert (MSB clear: op is the literal length, followed by that many bytes).
 export function applyDelta(base, delta) {
   let p = 0;
   const varint = () => { let x = 0, s = 0, c; do { c = delta[p++]; x += (c & 0x7f) * 2 ** s; s += 7; } while (c & 0x80); return x; };
@@ -68,8 +53,7 @@ export function applyDelta(base, delta) {
   return out;
 }
 
-// Read a whole v2 packfile into a Map oid -> { type, content }. `inflate(bytes, offset)` must inflate the
-// zlib member at `offset` and return { content, consumed }.
+// Read a whole v2 packfile into a Map oid -> { type, content }.
 export async function readPack(bytes, { inflate = nativeInflate } = {}) {
   if (typeof inflate !== "function") throw new Error("unpack: inflate must be a function");
   if (dec.decode(bytes.subarray(0, 4)) !== "PACK") throw new Error("unpack: not a PACK file");
@@ -93,8 +77,7 @@ export async function readPack(bytes, { inflate = nativeInflate } = {}) {
     entries.push(e); byOffset.set(start, e);
   }
 
-  // Pass 2: resolve. Bases: OFS by offset (an earlier entry), REF by oid (must already be known). Deltas
-  // may chain, so resolveEntry recurses; a fixpoint loop mops up any REF whose base resolves later.
+  // Pass 2: resolve. Bases: OFS by offset (an earlier entry), REF by oid (must already be known).
   const objects = new Map();
   const oidIndex = new Map();
   async function resolveEntry(e) {

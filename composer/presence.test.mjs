@@ -1,6 +1,4 @@
-// Unit: the witness primitive — presence claims, countersigning, and the both-directions reading (one
-// record, two proofs; docs/presence.md). Includes the physical loop in CI: a signed claim rides ONE QR
-// tile through the real encoder and the real lens. Run: node composer/presence.test.mjs
+// Unit: the witness primitive — presence claims, countersigning, and the both-directions reading.
 import { generateIdentity } from "./sign.mjs";
 import { makeClaim, verifyClaim, witnessClaim, verifyWitness, presenceEvidence, presenceOps, CLAIM, WITNESS } from "./presence.mjs";
 import { encodeQR } from "./qr-encode.mjs";

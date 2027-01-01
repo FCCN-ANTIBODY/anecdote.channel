@@ -1,6 +1,4 @@
-// viewer/repo-detail.mjs — open a repo "on ice": its commit timeline + the tree at a ref + a file's
-// contents. Pure view-model built on the git-enough read layer; the on-ice chamber widget renders it, and
-// the viewer.* probe ops (viewer/probe-ops.mjs) hand it over the probe line. (docs/system-viewer.md)
+// open a repo "on ice": its commit timeline + the tree at a ref + a file's contents.
 
 import { parseCommit, filesAt } from "../git-enough/read.mjs";
 

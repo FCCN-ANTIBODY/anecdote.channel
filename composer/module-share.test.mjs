@@ -1,7 +1,4 @@
-// Unit: bringing the gravel home — a system module exports a VERIFIED SIGNED copy of itself and rides the
-// carrier. THE test: composer/fountain.mjs carried BY the fountain it implements, byte-identical at the far
-// end. Nothing installs or executes — a caught module is seeable, not privileged.
-// Run: node composer/module-share.test.mjs
+// Unit: bringing the gravel home — a system module exports a VERIFIED SIGNED copy of itself and rides the carrier.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";

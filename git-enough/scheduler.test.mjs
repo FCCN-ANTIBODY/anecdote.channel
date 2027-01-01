@@ -1,6 +1,4 @@
-// Tests for the beat scheduler (the "privileged budget"). Fake timer + clock, so cadence/budget/teardown
-// are deterministic. One integration case drives a real stagingBeat → repo, read back by git.
-//   node git-enough/scheduler.test.mjs
+// Tests for the beat scheduler (the "privileged budget").
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -1,23 +1,4 @@
-// composer/probe-line.mjs — the probe line: the ingress tunnel INVERTED (Milestone: Origin, Edge 3
-// phase 3). Where the tunnel lets a privileged HOST (a Tell) summon the anecdote guest and trusts it by
-// ORIGIN, the probe line lets the privileged ELEVATED anecdote app (keys, subtle, trove, the LM) be
-// summoned by a powerless `data:` CHAMBER and trusts it by CAPABILITY — a transferred MessagePort, since
-// a `data:` origin is null (verified: docs/probe-line.md Edges 1/2/6).
-//
-// This is the keystone that joins the two halves we built and verified:
-//   - TRANSPORT (Edges 1/2/6, Chromium-verified): a port carries the capability; one request fans out to
-//     many seq-ordered frames disambiguated by a correlation id; `cancel` stops a stream cooperatively;
-//     `port.close()` revokes unilaterally and silently.
-//   - CONSENT (Edge 3 phases 1-2): the three-rung ladder — the `authorize()` gate over standing grants
-//     (the behavior-shaped cousin of the nonce).
-//
-// The load-bearing rule the two halves meet on: THE COMMIT IS THE ATOMIC REVOCATION UNIT. A cancel lands
-// BETWEEN commits, never inside one — so the yield-per-frame point Edge 2 forced on us is ALSO the only
-// safe place to honor a cancel. An op that persists does: await api.tick()  →  (throws if cancelled)  →
-// commit. Cancelled mid-op means the commit never happened; no half-written artifact.
-//
-// Like tunnel.mjs this is the PURE protocol + Elevated orchestration (no window/MessagePort, testable in
-// Node). The thin postMessage/port transport (browser-only) lives at the bottom.
+// the probe line: the ingress tunnel INVERTED (Milestone: Origin, Edge 3 phase 3).
 
 import { authorize, describeOp } from "./authorize.mjs";
 
@@ -33,9 +14,7 @@ export const ERROR     = "probe.line.error/v1";     // Elevated -> chamber: refu
 
 // ---- chamber side: request builders (a chamber is inline HTML; these document the wire shape) --------
 
-// Ask Elevated to run an op. `op` is a catalog name (its rung/persist is fixed by the ADMIN side — a
-// chamber can never raise it). `behavior`/`scope` (optional) let a request ride a standing grant.
-// `confirmed` marks that this call already carries a fresh user confirmation (for a one-off Rung-1 op).
+// Ask Elevated to run an op. `op` is a catalog name (its rung/persist is fixed by the ADMIN side — a chamber…
 export function request({ id, op, input = null, behavior, scope, confirmed = false } = {}) {
   if (!id) throw new Error("probe-line: a request needs a correlation id");
   if (!op) throw new Error("probe-line: a request needs an op");
@@ -51,22 +30,6 @@ export const isCancelled = (m) => m && m.type === CANCELLED;
 export const isError = (m) => m && m.type === ERROR;
 
 // ---- Elevated side: a stateful session that vends capabilities over the port --------------------------
-//
-// deps:
-//   ops        { [name]: async (input, api) => void } — the capability handlers. `api` gives:
-//                api.emit(data)   -> send a stream frame {type:FRAME, id, seq++, final:false, ...data}
-//                api.tick(ms?)    -> the yield→check-cancel point: awaits a real turn, then THROWS
-//                                    Cancelled if a cancel arrived. Call it right before a commit.
-//                api.cancelled()  -> peek the cancel flag without throwing
-//   context    () => ({ recordingOn, grants, now }) — read live each request (the recording toggle + your
-//              standing grants, e.g. from consent.liveGrants). The gate decides against this.
-//   emit       (frame) => void — the sink every frame goes to (the transport wires it to the port).
-//   yield_     optional (ms) => Promise — the turn primitive tick() awaits (default a real setTimeout);
-//              a test can inject a synchronous-ish yield.
-//   trace      optional ({ dir: "in"|"out", msg }) => void — OBSERVABILITY: sees every inbound port message
-//              and every outbound frame (requests, data frames, terminators, refusals, cancels). Off by
-//              default; a page wires it to console.debug for the dev flow. A trace failure never breaks
-//              the line (it's a window, not a dependency).
 export function elevatedSession(deps = {}) {
   if (!deps.ops) throw new Error("probe-line: Elevated needs an ops map");
   if (typeof deps.emit !== "function") throw new Error("probe-line: Elevated needs an emit sink");
@@ -102,9 +65,7 @@ export function elevatedSession(deps = {}) {
       tick: async (ms = 0) => { await turn(ms); if (s.cancelled) throw new Cancelled(); },
     };
     try {
-      // The gate's decision reaches the op as read-only meta — so an Elevated op that KEEPS ITS OWN
-      // LOG (the keeper's chronicle) can record which grant covered the act, matching the grantId the
-      // terminator carries to the caller. Additive: existing two-arg handlers never see it.
+      // The gate's decision reaches the op as read-only meta — so an Elevated op that KEEPS ITS OWN LOG.
       await handler(msg.input, api, { grantId: decision.grantId, rung: decision.rung });
       if (s.cancelled) send({ type: CANCELLED, id, seq });
       else send({ type: FRAME, id, seq, final: true, grantId: decision.grantId });
@@ -116,9 +77,7 @@ export function elevatedSession(deps = {}) {
     }
   }
 
-  // Process one inbound port message. A REQUEST starts a (background) streaming handler; a CANCEL flips
-  // the flag its tick() will observe. Returns the request's promise for REQUEST (so tests can await it),
-  // undefined otherwise.
+  // Process one inbound port message.
   function handle(msg) {
     if (!msg || typeof msg !== "object") return;
     tap("in", msg);
@@ -132,18 +91,13 @@ export function elevatedSession(deps = {}) {
 
 // ---- the thin transport (browser-only; the view, not the logic) --------------------------------------
 
-// ELEVATED: spawn a `data:` chamber in a sandboxed iframe, do the inverted hello (Edge 6), and hand it a
-// private MessagePort (the capability, Edge 1). Returns { port, teardown }. `chamberHtml` is the full
-// chamber document; it must postMessage {type:READY} to its parent on boot and then talk only down the
-// port. `expectOrigin` (the Elevated origin) lets the chamber authorize us back (Edge 1 bonus: mutual
-// auth). Teardown closes the port (revokes every capability at once — Edge 6) and removes the iframe.
+// ELEVATED: spawn a `data:` chamber in a sandboxed iframe, do the inverted hello.
 export function spawnChamber(chamberHtml, { sandbox = "allow-scripts", document: doc = globalThis.document,
                                             targetWindow = globalThis, mount = null } = {}) {
   const iframe = doc.createElement("iframe");
   if (sandbox) iframe.setAttribute("sandbox", sandbox);
   iframe.src = "data:text/html," + encodeURIComponent(chamberHtml);
-  (mount || doc.body).appendChild(iframe);   // append into the final parent up front — moving it later
-                                             // would reload the chamber and orphan its port
+  (mount || doc.body).appendChild(iframe);   // append into the final parent up front.
   const channel = new MessageChannel();
   return new Promise((resolve) => {
     const onReady = (event) => {
@@ -158,8 +112,7 @@ export function spawnChamber(chamberHtml, { sandbox = "allow-scripts", document:
   });
 }
 
-// ELEVATED: serve a session over the port. Wires port messages -> session.handle and session frames ->
-// port.postMessage. Returns a stop() that closes the port (the unilateral, silent revocation).
+// ELEVATED: serve a session over the port.
 export function serveProbeLine(port, deps = {}) {
   const session = elevatedSession({ ...deps, emit: (frame) => port.postMessage(frame) });
   port.onmessage = (event) => {
@@ -171,8 +124,7 @@ export function serveProbeLine(port, deps = {}) {
   return { session, stop: () => { try { port.close(); } catch {} } };
 }
 
-// CHAMBER: a fluent client over the port the chamber received on {type:INIT}. Correlates frames back to
-// their request by id and streams them to onFrame; resolves when the final frame lands, rejects on error.
+// CHAMBER: a fluent client over the port the chamber received on {type:INIT}.
 export function connectProbeLine(port, { newId } = {}) {
   const streams = new Map();
   let counter = 0;

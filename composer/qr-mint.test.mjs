@@ -1,7 +1,4 @@
-// Unit: minting a poll's QR (the "project" face), cross-checked BYTE-FOR-BYTE against the real Tell crypto
-// in tell.anecdote.channel — tl_token (tell-lib.sh) for the token and bin/qr for the whole URL. If either
-// script isn't present (checked out elsewhere), those oracle cases are skipped, not failed.
-// Run: node composer/qr-mint.test.mjs
+// Unit: minting a poll's QR (the "project" face), cross-checked BYTE-FOR-BYTE against the real Tell crypto…
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { mintToken, mintQR, qrCanon, hmacHex, qrMintOps } from "./qr-mint.mjs";
@@ -87,8 +84,7 @@ function refQR(secret, args) {
   ok(threw, "mintQR without a secret is refused");
 }
 
-// 6b. THE RETIREMENT, mirrored from bin/qr: the default is the comment paradigm, and mode=issue is
-// refused — an answer with no public thread is held and carried through the mesh.
+// 6b. THE RETIREMENT, mirrored from bin/qr: the default is the comment paradigm, and mode=issue is refused.
 {
   const { url } = await mintQR({ pile: "p", poll: "q" }, { secret: SECRET });
   ok(url.includes("mode=comment"), "the default mode is comment — the paradigm");

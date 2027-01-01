@@ -1,5 +1,4 @@
-// Tests for the staging beat + the git-enough .gitignore subset. History verified by a real `git`.
-//   node git-enough/staging-beat.test.mjs
+// Tests for the staging beat + the git-enough .gitignore subset.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";

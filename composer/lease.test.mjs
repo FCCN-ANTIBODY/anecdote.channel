@@ -1,6 +1,4 @@
-// Unit: the freshness lease — anecdote.lease/v1. A dated "still live" receipt that decays; non-renewal
-// is the revoke. Build/sign/verify, the window freshness check, and supersession by the newest
-// same-source word. Run: node composer/lease.test.mjs
+// Unit: the freshness lease — anecdote.lease/v1. A dated "still live" receipt that decays; non-renewal is the revoke.
 import { generateIdentity } from "./sign.mjs";
 import { buildLease, signLease, verifyLease, isLease, leaseFresh, supersedes, freshest,
          LEASE_SCHEMA } from "./lease.mjs";

@@ -1,8 +1,4 @@
-// Unit: probe-engine (probe-engine.mjs) — the presence-and-degrade sibling of open-engine. Proves the one
-// property the tiered-model ladder needs: a model that is absent / inauthentic / too big to load all collapse
-// to a single { present:false } value, never a throw, so a caller degrades identically (keeps the human's
-// declaration). Uses an injected `openByName` stub — no iframe, no weights — like the gate's stub-engine test.
-// Run: node composer/probe-engine.test.mjs
+// Unit: probe-engine (probe-engine.mjs) — the presence-and-degrade sibling of open-engine.
 import { probeEngine, resolveCapability } from "./probe-engine.mjs";
 
 let fails = 0;
@@ -10,8 +6,7 @@ const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else co
 
 const PIN = "pk_platform_pin";
 
-// Stubs standing in for openEngineByName's four outcomes. Each honors the same shape: it may call the
-// injected `embed` (to prove capturing/teardown), then resolve a driven engine, reject, or hang forever.
+// Stubs standing in for openEngineByName's four outcomes.
 const present = (name) => async (_n, { embed }) => {
   const h = await embed("https://" + name + ".bottles.anecdote.channel/");
   return { url: "https://" + name + ".bottles.anecdote.channel/", client: { drive: true }, module: {}, verified: { ok: true }, teardown: h.teardown };

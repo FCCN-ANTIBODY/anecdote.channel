@@ -1,12 +1,10 @@
-// Tests for the composer routing core. Dependency-free, deterministic.
-//   node composer/route.test.mjs
+// Tests for the composer routing core. Dependency-free, deterministic. node composer/route.test.mjs
 import { intentOf, verdict, plan, prepare } from "./route.mjs";
 
 let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 
-// A small local cache: two direct-address Tells and three public Atlases (one a neighbor
-// suggestion), each with its constitution shorthand. The user has self-muted one topic.
+// A small local cache: two direct-address Tells and three public Atlases.
 const cache = {
   tells: [
     { id: "neighbors", name: "Neighborhood Tell", kind: "tell", url: "https://nbhd.example", excludes: ["harassment"] },
@@ -35,8 +33,7 @@ const cache = {
     "Tells you address are grouped before public Atlases");
 }
 
-// 3. An everyday statement a public Atlas doesn't take — never blocked, but not OFFERED into the
-//    Atlases whose constitutions exclude it; still routes to the open Tells. The general case.
+// 3. An everyday statement a public Atlas doesn't take.
 {
   const p = plan("Bikes for sale", cache);
   const byId = Object.fromEntries(p.groups.flatMap((g) => g.dests).map((d) => [d.id, d]));
@@ -70,8 +67,7 @@ const cache = {
     "within a group, routable destinations are listed before dimmed ones");
 }
 
-// 6. prepare() builds the hand-off only for a routable destination; refuses otherwise. It never
-//    transmits — it just assembles {to, label, text}, the reduced label riding along as subject.
+// 6. prepare() builds the hand-off only for a routable destination; refuses otherwise.
 {
   const openTell = cache.tells.find((d) => d.id === "mutualaid");
   const a = prepare("Bikes for sale", openTell, cache);

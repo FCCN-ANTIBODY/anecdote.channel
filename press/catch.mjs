@@ -1,26 +1,10 @@
-// press/catch.mjs — THE READ GESTURE: catch an object, look at it sterile, and only then decide to keep it.
-//
-// civic-node OPEN-QUESTIONS §Z: "The gravel-catcher is the onboarding surface … catch droplets, reassemble,
-// verify the capsule's signature and kind, open in the chamber, keep the seed, offer persist. Every side of
-// it exists; the catcher is the composition." This is that composition, and only that: carrier.mjs does the
-// catching, transfer.mjs the verifying, press/face.mjs + press/chamber.mjs the sterile opening, press/pile.mjs
-// the keeping. Frames come from wherever they come from — a camera on a floor, a recording, the next tab.
-//
-// THE RULES IT KEEPS (docs/decisions.md D15):
-//   1. ONLY BOTTLES ARE CAUGHT. A member whose kind is not a bottle kind is not caught — it is REPORTED, with
-//      its kind, because a witness says what it saw (invariant #3) even when it will not pick it up.
-//   2. VERIFY-FROM-ANYONE; TRUST DECIDES ACTION (invariant #2). A stranger's bottle verifies and opens. What
-//      `trusted` changes is nothing here — opening is always sterile, so there is nothing for trust to gate.
-//   3. LOADED IS NOT PERSISTED. `caught.seed` is the exact signed transfer that arrived; it lives in memory
-//      until `slapDown` — a deliberate act — writes it into a pile, whole, as the thing that can be
-//      re-verified and re-opened later: "this is the original, this is where I came from."
+// THE READ GESTURE: catch an object, look at it sterile, and only then decide to keep it.
 
 import { carrierSession } from "../composer/carrier.mjs";
 import { verifyTransfer, transferId } from "../composer/transfer.mjs";
 import { canonicalize } from "../composer/sign.mjs";
 
 // The transfer kinds that ARE bottles today (D17: "poll", "anecdote" and "data-pile" are already in use).
-// One free-string vocabulary, kept in one place until D15's "two kinds" collision is resolved upstream.
 export const BOTTLE_KINDS = ["anecdote", "poll", "data-pile"];
 
 const td = new TextDecoder();
@@ -30,10 +14,7 @@ export function catcher({ friends = [] } = {}) {
   const session = carrierSession({ friends });
   let done = null;
 
-  // Feed one decoded frame string. Returns { progress, caught?, passed? }:
-  //   progress  { have, total, damaged }   — the healing, visible
-  //   caught    [...]                       — set once, when the stream completes
-  //   passed    [{ kind, reason }]          — what arrived and was NOT picked up, and why
+  // Feed one decoded frame string.
   async function feed(frame) {
     if (done) return done;
     const snap = await session.feed(frame);
@@ -56,9 +37,7 @@ export function catcher({ friends = [] } = {}) {
   return { feed, isDone: () => !!done };
 }
 
-// What a caught bottle IS, as a path -> text reader the face resolver can open. An anecdote is one file;
-// its statement is promoted to a small README so the ladder has a door to show (a one-file bottle is just
-// the file — but a person should be greeted by the sentence, not by JSON).
+// What a caught bottle IS, as a path -> text reader the face resolver can open.
 export function openCaught(caught) {
   const text = td.decode(caught.bytes);
   const files = {};
@@ -79,7 +58,6 @@ export function openCaught(caught) {
 }
 
 // The deliberate act. Writes the SEED — the exact signed transfer — into a pile under its own content id.
-// Returns the sheet path. Nothing else in this module writes anything anywhere.
 export async function slapDown(caught, pile, { author } = {}) {
   const path = "caught/" + hex(caught.id).slice(0, 16) + "." + caught.kind + ".json";
   await pile.strike([{ path, content: canonicalize(caught.seed) + "\n" }],

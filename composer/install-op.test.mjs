@@ -1,6 +1,4 @@
-// Unit: composer/install-op.mjs — the engine's `install` op hands back its pre-minted manifest verbatim, and
-// the full grammar round-trips: mint (publish) → install op (serve) → verifyInstall (pin) → loadInstall
-// (mount+import). The op holds no key and serves static bytes. Run: node composer/install-op.test.mjs
+// Unit: composer/install-op.mjs.
 import { installOps } from "./install-op.mjs";
 import { mintInstall, verifyInstall } from "./install.mjs";
 import { loadInstall } from "./install-loader.mjs";

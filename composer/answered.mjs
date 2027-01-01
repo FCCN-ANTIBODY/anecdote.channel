@@ -1,11 +1,4 @@
-// composer/answered.mjs — the "remember" face of anecdote.poll/v1 (docs/system-viewer.md). The offline
-// app's job on the responder side: REMEMBER the polls you've answered. Where the trove of nonsense lives
-// (composer/consent.mjs), connected to it are the polls you probably answered to get those items — so a
-// remembered answer can point at the trove RECEIPT the answer produced. This is the one poll face that
-// needs Elevated persistence: a data: chamber has no storage, so `poll.remember` runs Elevated (Rung 1).
-//
-// Same store contract as the trove/grants: an injected { get, set, delete } (async, domain-scoped). One
-// record per (pile, poll, round) — re-answering the same round updates it (you answered it once).
+// the "remember" face of anecdote.poll/v1 (docs/system-viewer.md).
 
 import { parseQR, submissionBlock } from "./submission.mjs";
 
@@ -25,9 +18,7 @@ function summary(r) {
            receipt: r.receipt, answered_at: r.answered_at };
 }
 
-// Remember an answer you gave to a poll. `qr` is the scanned QR (or pass a parsed `cfg`); `answer` is what
-// you replied; `receipt` optionally links the trove entry (nonce) this answer produced. Idempotent per
-// poll-round. Stores + returns the full record (with the exact submission it composes).
+// Remember an answer you gave to a poll.
 export async function rememberAnswer(store, { qr, cfg, answer, receipt = null, ts, canonicalRepo } = {}) {
   const c = cfg || parseQR(qr, { canonicalRepo });
   if (!c.loaded) throw new Error("answered: need a loaded poll QR (pile/poll/round/tok) to remember an answer");
@@ -60,8 +51,6 @@ export async function forgetAnswered(store, key) {
 }
 
 // The "polls you've answered" view, newest first, each JOINED to the trove item it produced (if any).
-// `resolveReceipt(nonce) -> { nonce, label, status } | null` is injected so this stays decoupled from the
-// trove's storage (the ops factory wires it to consent.get; tests pass a fake).
 export async function answeredView(store, { resolveReceipt } = {}) {
   const records = Object.values(await readAll(store));
   const out = [];
@@ -76,9 +65,7 @@ export async function answeredView(store, { resolveReceipt } = {}) {
   return out.sort((a, b) => (a.answered_at < b.answered_at ? 1 : a.answered_at > b.answered_at ? -1 : 0));
 }
 
-// The remember face as probe-line capabilities. `store` is Elevated storage; `troveStore` (default: the
-// same store) resolves receipt links via consent.get. poll.remember persists (Rung 1 — refused in
-// incognito by the gate); poll.answered lists (Rung 0).
+// The remember face as probe-line capabilities.
 export function answeredOps({ store, troveStore, canonicalRepo } = {}) {
   if (!store) throw new Error("answered ops: need a store ({get,set,delete})");
   const trove = troveStore || store;

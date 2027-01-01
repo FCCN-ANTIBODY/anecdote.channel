@@ -1,5 +1,4 @@
 // Tests for viewer/materialize.mjs — the path-keyed cache for files pulled out of a remote index.
-// Run: node viewer/materialize.test.mjs
 import zlib from "node:zlib";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -65,8 +64,7 @@ try {
     ok(r && r.oid === oid1 && asText(r) === '{"v":1}\n', "materializedStore.get reads back the cached record directly");
   }
 
-  // 4. The checkout advances — a new commit changes listing.json's oid. hydrateFile with the NEW current
-  // oid must miss the stale cache entry and refetch, overwriting the same stable address (no key churn).
+  // 4. The checkout advances — a new commit changes listing.json's oid.
   writeFileSync(join(src, "listing.json"), '{"v":2}\n');
   g(["add", "."]); g(["commit", "-qm", "v2"]);
   const tip2 = g(["rev-parse", "main"]).toString().trim();

@@ -18,8 +18,7 @@ t("@place reserves a place before anything is in it", () => {
               "@place loveland.colorado.anecdote.channel\nmedia.fort-collins.colorado.anecdote.channel\n";
   assert.deepEqual(parsePlaces(cfg),
     ["wellington.colorado.anecdote.channel", "loveland.colorado.anecdote.channel"]);
-  // Directives are not sites, and a reserved place is not an entry — it is a level that renders
-  // empty until someone arrives.
+  // Directives are not sites, and a reserved place is not an entry.
   assert.equal(parseSites(cfg).length, 1);
 });
 
@@ -41,21 +40,18 @@ t("was: records a former host, repeatably, so a move is legible from outside", (
   assert.deepEqual(never.was, [], "no history is an empty list, not undefined");
 
   // The point of the field: from outside, a rename and a deletion are the same observation.
-  // Only the alias distinguishes them, so a consumer can repair its own links.
   assert.ok(!moved.was.includes(moved.host), "an entry does not list itself as a former name");
 });
 
 t("a vacated name is retired, never recycled", () => {
-  // The one with teeth: a stale link would resolve to the WRONG site instead of breaking, and
-  // silently landing a reader somewhere else is worse than a dead link they can see.
+  // The one with teeth: a stale link would resolve to the WRONG site instead of breaking, and silently landing…
   const reused = aliasConflicts([{ host: "a.x", was: ["b.x"] }, { host: "b.x", was: [] }]);
   assert.equal(reused.length, 1);
   assert.match(reused[0], /must never be reused/);
 });
 
 t("one former name cannot belong to two entries", () => {
-  // A consumer could not say which entry a stale link should be repaired to, so it would have to
-  // report ambiguity forever. Cheaper to forbid where the name is minted.
+  // A consumer could not say which entry a stale link should be repaired to, so it would have to report ambiguity…
   const both = aliasConflicts([{ host: "a.x", was: ["old.x"] }, { host: "b.x", was: ["old.x"] }]);
   assert.equal(both.length, 1);
   assert.match(both[0], /BOTH a\.x and b\.x/);
@@ -90,8 +86,7 @@ t("NAME is one line, no scheme, and normalises to a bare host", () => {
   assert.equal(norm("  Antibody.Fort-Collins.Colorado.Anecdote.Channel/\n"),
     "antibody.fort-collins.colorado.anecdote.channel");
   assert.equal(norm("https://tell.anecdote.channel"), "tell.anecdote.channel");
-  // A canonical name is a PROVEN COPY, not the only copy: two hosts may hold the same NAME and
-  // both be canonical, so nothing here treats a match as exclusive.
+  // A canonical name is a PROVEN COPY, not the only copy.
   const host = "mirror.example";
   assert.equal(claimStatus("https://antibody.fort-collins.colorado.anecdote.channel", host), "elsewhere",
     "a mirror declaring the original's name is reported, never rewritten or refused");
@@ -140,8 +135,7 @@ t("a place yields one row per category, names stacked beside it", () => {
   assert.equal(rows[0].category, "journal");
   assert.equal(rows[0].entries[0].site.label, "ANTIBODY");
 
-  // Two monikers under ONE category stack beside it, and the category does not move — the shelf
-  // stays a shelf instead of scattering into a row per occupant.
+  // Two monikers under ONE category stack beside it, and the category does not move.
   const circus = rows.find((r) => r.category === "circus");
   assert.equal(circus.entries.length, 2);
   assert.deepEqual(circus.entries.map((e) => e.site.label), ["One Of Those", "Another Of Those"]);
@@ -252,8 +246,7 @@ t("a linked entry never renders SOON, and an unlinked one has no link", () => {
   assert.equal(waiting.soon, true);
   assert.equal(waiting.out, false);
 
-  // The two are exclusive. Every listed entry is exactly one of them — the live bug was both at
-  // once, because hiding is a suggestion a stylesheet can override and removal is not.
+  // The two are exclusive. Every listed entry is exactly one of them.
   for (const e of [{ linked: true }, { linked: false }, {}]) {
     const p = entryParts(e);
     assert.notEqual(p.link, p.soon, "link and soon are mutually exclusive, always");

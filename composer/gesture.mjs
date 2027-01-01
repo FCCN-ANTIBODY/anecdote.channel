@@ -1,22 +1,4 @@
-// composer/gesture.mjs — the platform-authenticator GATE (docs/consent-surface.md). The unforgeable,
-// human-present consent surface: a WebAuthn/passkey ceremony the page cannot paint and a script cannot
-// synthesize. We keep the device Ed25519 identity (for Tell interop — qr-provenance.md) and GATE its use
-// behind this gesture, so a swapped queen (service worker) or a compromised page can show you pixels but
-// cannot sign as you without your live presence at an OS prompt. "Make them do something they don't want
-// to do to proceed."
-//
-// Binding: the gesture's CHALLENGE is the hash of the exact object being signed, and the verified assertion
-// is folded INTO the signed bytes. So a valid Ed25519 signature CONTAINS proof-of-presence for that exact
-// act — an old assertion can't be replayed (different challenge), a forged one is impossible (no passkey),
-// and an intruder who skips the gesture can only emit an artifact that is visibly ungated (rejected by a
-// gesture-requiring verifier) — the "imperfect intrusion leaves a smudge."
-//
-// Offline: `get()` (using a passkey) is a fully-local browser↔authenticator ceremony; `create()` works
-// offline too because we are our own relying party and store the pubkey ourselves. Lives in the Elevated
-// page (WebAuthn needs a real secure-context origin — never the null-origin data:chamber).
-//
-// Stronger follow-on (noted, not built): derive an at-rest wrap key from the passkey (WebAuthn PRF) so the
-// Ed25519 key is *cryptographically* unusable without the gesture, not just procedurally gated.
+// the platform-authenticator GATE (docs/consent-surface.md).
 
 import { attest, verifyAttestation, canonicalize } from "./sign.mjs";
 
@@ -26,8 +8,7 @@ const sha256 = async (bytes) => new Uint8Array(await subtle().digest("SHA-256", 
 
 // ---- enroll / assert (browser; need navigator.credentials) -------------------------------------------
 
-// Create a platform passkey and record what we need to verify its future assertions ourselves (we are the
-// relying party — the pubkey lives with us, no server). Returns a storable credential descriptor.
+// Create a platform passkey and record what we need to verify its future assertions ourselves.
 export async function enrollGesture({ rpId, rpName = "anecdote.channel", userName = "you", userId } = {}) {
   const cred = await navigator.credentials.create({ publicKey: {
     challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -46,8 +27,7 @@ export async function enrollGesture({ rpId, rpName = "anecdote.channel", userNam
   };
 }
 
-// Ask the authenticator to sign `challenge` with user verification. Fails (rejects) if the human isn't
-// verified — that failure IS the gate. Returns the raw assertion bytes.
+// Ask the authenticator to sign `challenge` with user verification.
 export async function assertGesture(challenge, { rpId, credId } = {}) {
   const cred = await navigator.credentials.get({ publicKey: {
     challenge, rpId, userVerification: "required", timeout: 60000,
@@ -105,8 +85,7 @@ export async function gatedAttest(obj, identity, cred, deps = {}) {
   return { signed, gesture };
 }
 
-// Verify a gated artifact: the Ed25519 attestation holds AND its embedded gesture is a real user-verified
-// assertion over this exact object. A signature without a valid, matching gesture is rejected.
+// Verify a gated artifact: the Ed25519 attestation holds AND its embedded gesture is a real user-verified assertion…
 export async function verifyGated(signed, { spki, alg = -7, rpId, origin } = {}) {
   const errors = [];
   const att = await verifyAttestation(signed, {});

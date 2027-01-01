@@ -1,10 +1,4 @@
-// viewer/enumerators.mjs — read what's ACTUALLY on the device (docs/system-viewer.md). The registry types
-// things; these reveal existence — so the viewer can show your storage even when the registry is empty.
-//
-// The "no list-all API" worry was too pessimistic: modern browsers DO offer per-API discovery —
-// localStorage keys, indexedDB.databases(), caches.keys(), OPFS directory walking, StorageManager.estimate.
-// Each adapter takes its API object (defaulting to the global) so it's feature-detected AND testable with a
-// fake. All return a normalized surface: { surface, entries: [{ key, ... }], count } (or null if absent).
+// read what's ACTUALLY on the device (docs/system-viewer.md).
 
 // localStorage — fully enumerable (length + key(i) + getItem).
 export function enumerateLocalStorage(ls = globalThis.localStorage) {
@@ -70,8 +64,7 @@ export async function storageEstimate(sm = globalThis.navigator?.storage) {
   return { surface: "estimate", usage, quota };
 }
 
-// Gather every available surface, gracefully skipping the ones this environment lacks. `deps` overrides
-// each API (for tests); real callers get the globals.
+// Gather every available surface, gracefully skipping the ones this environment lacks.
 export async function enumerateAll(deps = {}) {
   const surfaces = [];
   const ls = enumerateLocalStorage(deps.localStorage);

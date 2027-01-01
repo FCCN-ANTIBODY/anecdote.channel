@@ -1,8 +1,4 @@
-// Unit: the QR provenance signature. The GOLD check is that the Tell's exact verifier — `ssh-keygen -Y
-// verify -n tell-poll -I tell -f <accepted signers> -s <sig>` (what bin/authz runs) — ACCEPTS anecdote's
-// signature, and that a minted signed QR verifies end-to-end the way bin/authz recomputes it (split on &,
-// drop sig/kid/post, sort). If ssh-keygen isn't installed, the ssh cross-checks skip (structural checks
-// still run). Run: node composer/qr-sign.test.mjs
+// Unit: the QR provenance signature.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";

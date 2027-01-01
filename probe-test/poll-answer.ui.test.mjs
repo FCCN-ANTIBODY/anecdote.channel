@@ -1,15 +1,4 @@
-// probe-test/poll-answer.ui.test.mjs — poll.html, the ANSWER RUNTIME, driven in real Chromium. This
-// page is the constellation's one answer-time view (tell.anecdote.channel forwards to it; the Floor's
-// per-question iframes land on the same layout via Tell's preview) — so proving it renders, offers
-// options only as suggestions, always accepts a custom answer, and phones NOBODY is the ground the
-// whole puppeted-viewer story stands on. Exercised against the real page + real composer modules over
-// the real probe line into a real data: chamber:
-//   1. a full QR query renders the question, its suggestions, and the forced terms pointer;
-//   2. an option click is only a SUGGESTION — it fills the custom field, which stays editable;
-//   3. with no public route configured the confirmed submit HOLDS (offline-honest), never errors;
-//   4. the no-query and missing-param failures render their distinct diagnoses (observability);
-//   5. the page reaches only its own origin — no foreign host, ever.
-// Run: node probe-test/poll-answer.ui.test.mjs   (skips cleanly when no Chromium is available)
+// poll.html, the ANSWER RUNTIME, driven in real Chromium.
 import { findChromium, withPage } from "./harness.mjs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";

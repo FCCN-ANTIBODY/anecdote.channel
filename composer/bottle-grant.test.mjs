@@ -1,7 +1,4 @@
-// Unit: composer/bottle-grant.mjs — a bottle operates because the USER granted it. A real gesture-signed
-// probe.grant/v1 (minted by the anecdote identity) carries a tool's tagged op with no per-op confirm;
-// without it the op needs a fresh confirmation. Consent is per-bottle and per-adapter, additive, revocable.
-// Run: node composer/bottle-grant.test.mjs
+// Unit: composer/bottle-grant.mjs — a bottle operates because the USER granted it.
 import { OPERATE, operateScope, operateTag, operateGrantSpec } from "./bottle-grant.mjs";
 import { bottleUrl } from "./bottle-uri.mjs";
 import { authorize, describeOp } from "./authorize.mjs";

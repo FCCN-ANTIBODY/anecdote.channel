@@ -1,7 +1,4 @@
-// Unit: the meet's physical leg — hello and trade over real frames, caught by a real carrier
-// session out of order, duplicated, and with an intruder on the side. One voice enforced: a
-// member signed by anyone but the layout's signer is not part of the trade.
-// Run: node composer/meet-carrier.test.mjs
+// Unit: the meet's physical leg.
 import { generateIdentity } from "./sign.mjs";
 import { buildBallot, signBallot } from "./ballot.mjs";
 import { buildQuell, signQuell } from "./quell.mjs";

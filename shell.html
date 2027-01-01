@@ -1,22 +1,6 @@
 <!doctype html>
 <html lang="en">
-<!-- anecdote.channel/shell.html — THE CONTROL PAGE: what you are holding, and the levers to move it.
-     Two slots (sw.js): HELD is the floor that boots with the origin dead; ROLLING is what you run and
-     what accumulates. Promotion is a MERGE — rolling's bytes where it has them, held's where it does
-     not — so the floor is whole by construction and completeness is a number shown here rather than a
-     veto anywhere.
-
-     THE SWITCH IS ONE AXIS. free / hold / guard is monotone in how much motion is allowed, which is
-     why it reads as a gradient rather than three buttons. It governs what may REPLACE what you hold.
-     It never governs what you may SEE: every mode reaches every slot, and there is no position on it
-     that can blank a screen.
-
-     IN FALLBACK_SHELL, ON PURPOSE — the opposite of destruct.html, and the distinction is the verb.
-     The hatch stays OFF the shell so you cannot destroy your only copy while the origin is dead. This
-     page looks, refreshes and promotes, and looking is exactly what you need when the origin is gone.
-
-     Zero imports: the surface that diagnoses a broken cache must not be served by the modules a broken
-     cache would hand it. -->
+<!-- THE CONTROL PAGE: what you are holding, and the levers to move it. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>anecdote — your shell</title>
@@ -116,9 +100,7 @@
     guard: "Guard — held, and a shell signed by anyone else is refused and recorded."
   };
 
-  // Ask the controlling worker something over a private port. Resolves null when there is no
-  // controller or it does not answer — a silent worker is a FINDING, not an exception, so every
-  // caller renders a fallback instead of dying.
+  // Ask the controlling worker something over a private port.
   function askWorker(message, ms) {
     return new Promise(function (resolve) {
       var c = navigator.serviceWorker && navigator.serviceWorker.controller;
@@ -164,9 +146,7 @@
         if (await (await caches.open(SLOTS[key])).match("/shell.html")) { holder = key; break; }
       }
       lines.push("this page  : " + (holder ? "served from the " + holder + " slot" : "not in any slot — came from the network"));
-      // navigator.onLine is the NETWORK INTERFACE, not whether this origin answers. Saying "online"
-      // flatly would overclaim: the origin can be gone while the interface is up, which is exactly the
-      // case this page is for. Name what is actually measured.
+      // navigator.onLine is the NETWORK INTERFACE, not whether this origin answers.
       lines.push("interface  : " + (navigator.onLine ? "up (says nothing about whether the origin answers)" : "DOWN — everything below is what you hold, with no origin to ask"));
     } catch (e) { lines.push("cache probe failed: " + e); }
     $("served").textContent = lines.join("\n");
@@ -337,8 +317,7 @@
     setTimeout(function () { location.reload(); }, 600);
   });
 
-  // A first visit is not controlled yet — the worker claims the page a moment after it activates, so
-  // re-render when control arrives rather than showing the uncontrolled reading forever.
+  // A first visit is not controlled yet.
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("controllerchange", function () {
     renderServed().catch(function () {}); refreshAll().catch(function () {});
   });

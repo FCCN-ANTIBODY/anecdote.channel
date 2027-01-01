@@ -1,20 +1,4 @@
-// probe-test/glove.ui.test.mjs — THE PLATFORM PIN, ALIVE. Until now every committed test proved only the
-// glove's safe default (no pin → nothing mounts); the live path — a real bottle on its real sub-sub-domain
-// origin, boot-gated by a domain-anchored attestation, vending a platform-SIGNED install that a consumer
-// verifies against its pin, mounts, and WEARS — had never run outside prose. This suite runs it, end to end,
-// in real Chromium over real https, and proves the three refusals that make the pin a boundary:
-//
-//   git.bottles   — everything right: boot gate passes, install verifies, the worn client stands a
-//                   pile-shaped repo up INSIDE the bottle (git.init — the King's Leap) and reads it back.
-//   dent.bottles  — right key, TAMPERED blob bytes: verifyInstall refuses; nothing mounts.
-//   moth.bottles  — right attestation, install signed by a FOREIGN key: verifyInstall refuses the pin.
-//   rogue.bottles — a STOLEN attestation (minted for git.bottles): the boot gate refuses and the bottle
-//                   never says READY — silence, exactly as specified.
-//
-// The platform identity is minted IN THE TEST ENVIRONMENT (composer/sign generateIdentity) and the bottles
-// are provisioned the honest way: the inception module (git-enough/bottle-inception.mjs, a committed null
-// slot) is stamped in the SERVED copy — the D1 environment-fills-the-slot pattern, emulated at the edge the
-// way a provision step would do it. Run: node probe-test/glove.ui.test.mjs  (skips without Chromium / 443).
+// THE PLATFORM PIN, ALIVE. Until now every committed test proved only the glove's safe default.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
@@ -49,8 +33,7 @@ const tampered = JSON.parse(JSON.stringify(goodManifest));
 tampered.blobs[0].bytes = Buffer.from(clientSource + "\n// dent\n", "utf8").toString("base64");
 
 const attest = (host) => mintBottleAttestation(`https://${host}.anecdote.channel/`, platform, { now: NOW, kind: "storage-engine" });
-// The good bottle also carries its D7 self-description: the dated descriptor snapshot (empty-ish — a
-// young engine with one skimmable fact), vended over `describe`.
+// The good bottle also carries its D7 self-description: the dated descriptor snapshot.
 const DESCRIPTOR = { schema: "anecdote.describe/v1", as_of: NOW, kind: "storage-engine",
                      api: ["git.init", "git.commit", "git.log", "git.files", "git.export", "git.load"],
                      counts: { repos: 0 } };

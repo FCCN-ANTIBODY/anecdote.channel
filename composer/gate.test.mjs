@@ -1,8 +1,4 @@
-// Unit: gate (gate.mjs) — the Atlas Gate. Proves: the reducer verdict admits by topic-collision with the
-// Atlas's excludes (no LLM); a resolution binds the resolver's constituency+recency proof; verification
-// refuses a lifted proof, an out-of-boundary resolver, or a stale one; and an item is admitted only on a
-// QUORUM of distinct, valid, agreeing constituents. Real presence + enroll artifacts; a stub reducer (no
-// model). Run: node composer/gate.test.mjs
+// Unit: gate (gate.mjs) — the Atlas Gate.
 import { generateIdentity } from "./sign.mjs";
 import { mintAgeIdentity } from "./age-mint.mjs";
 import { makeClaim, witnessClaim } from "./presence.mjs";
@@ -15,8 +11,7 @@ import {
 let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 
-// A stub reducer (model-free): the label is the text; tokens are its lowercased words. An Atlas that
-// excludes "spam" then refuses any item whose words include it — deterministic, same as the real reducer path.
+// A stub reducer (model-free): the label is the text; tokens are its lowercased words.
 const reduce = (t) => ({ label: t, tokens: String(t || "").toLowerCase().split(/\s+/).filter(Boolean) });
 
 const ATLAS = "atlas:boulder";

@@ -1,13 +1,11 @@
-// Tests for the probe-line consent GATE (Edge 3, phase 2). Pure & deterministic.
-//   node composer/authorize.test.mjs
+// Tests for the probe-line consent GATE (Edge 3, phase 2). Pure & deterministic. node composer/authorize.test.mjs
 import { authorize, describeOp, scopeCovers, grantCovers, OP_CATALOG } from "./authorize.mjs";
 
 let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 
 const T = "2026-07-01T00:00:00Z";
-// A lightweight grant record shaped like consent.mjs's (the gate reads local trove records; it does not
-// re-verify signatures — grantLive only inspects status + signed.expiry).
+// A lightweight grant record shaped like consent.mjs's.
 const grant = (o = {}) => ({
   grant: o.grant || "grant:abc", behavior: o.behavior || "git-enough:staging-beat",
   scope: o.scope || {}, status: o.status || "live", signed: { expiry: o.expiry || null },

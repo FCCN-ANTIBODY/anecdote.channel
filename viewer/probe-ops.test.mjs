@@ -1,5 +1,4 @@
-// Integration: the viewer's read ops through the probe-line session + consent gate. The account-page list,
-// opening a repo on ice, and reading a file — all Rung 0 (no prompt). Run: node viewer/probe-ops.test.mjs
+// Integration: the viewer's read ops through the probe-line session + consent gate.
 import { elevatedSession, request, FRAME } from "../composer/probe-line.mjs";
 import { repo } from "../git-enough/repo.mjs";
 import { repoRegistry } from "./repos.mjs";

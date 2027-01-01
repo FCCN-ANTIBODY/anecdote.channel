@@ -1,19 +1,6 @@
 <!doctype html>
 <html lang="en">
-<!-- composer/carrier-catch-demo.html — THE CATCH: the receiver end of the video loop
-     (docs/offline-transfer.md). Point this device's camera at another device running
-     composer/carrier-loop-demo.html (the billboard). Every camera frame goes through OUR OWN lens
-     (composer/qr-decode.mjs — BarcodeDetector is absent on iOS Safari, so we bring our own), droplet
-     frames feed a real carrierSession, and the fountain heals through whatever the room does to the
-     light: misses, blur, dents.
-
-     THE TUNING LINE: the phones may not be face-to-face, so the operators are the negotiation channel.
-     Both pages show one BRIEF, READABLE line in a shared vocabulary — the sender says "POUR 4/s · v12 ·
-     128B", this page says "CATCH 2.1/s · hit 52% · 9/12" — so "drop to three" can cross the room by
-     voice. (Mutual-camera auto-negotiation is the banked future; the spoken channel ships today.)
-
-     THE GAP, MEASURED: attempts, hits, hit-rate, unique frames vs duplicates, dents, time-to-complete —
-     the numbers the real-world tests are for. -->
+<!-- THE CATCH: the receiver end of the video loop (docs/offline-transfer.md). -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>anecdote — the catch</title>
@@ -83,8 +70,7 @@ import { verifyModule, isModuleTransfer } from "./module-share.mjs";
 const $ = (id) => document.getElementById(id);
 const td = new TextDecoder();
 
-// friends: the loop demo mints a fresh identity per run, so a cross-device catch verifies as SOMEONE's
-// (untrusted) — the trust-locally friend-list handshake is its own edge. Verification still runs fully.
+// friends: the loop demo mints a fresh identity per run, so a cross-device catch verifies as SOMEONE's (untrusted).
 const session = carrierSession({ friends: [] });
 
 const stats = {
@@ -116,8 +102,7 @@ async function onDecode(text) {
     const trustLine = verified.trusted ? " · trusted signer" : " · a stranger's (verifies, not trusted — enroll them to trust)";
     const healLine = `time to heal: ${((stats.completedAt - stats.firstCatch) / 1000).toFixed(1)}s from first catch`;
     if (verified.ok && isModuleTransfer(caught)) {
-      // THE GRAVEL COMES HOME: a piece of the system itself, caught off a screen, verified. Seeable, not
-      // privileged — nothing executes; save it, read it, verify it. Adoption is a separate, gated edge.
+      // THE GRAVEL COMES HOME: a piece of the system itself, caught off a screen, verified.
       const mv = await verifyModule(caught, { friends: [] });
       verified.module = mv.ok ? mv.path : "(module payload refused: " + mv.errors.join("; ") + ")";
       if (mv.ok) {

@@ -1,9 +1,4 @@
-// Integration: an UNCHANGED real bin/*.mjs runs against the virtual repo, byte-identical to its GitHub
-// run (actions-enough phase 2 — scripts/bundle-action.mjs + the node: shims). Bundles a real workflow
-// script (atlas's bin/atlas-labels.mjs, a `Publish ·`-family manifest builder) with node:fs aliased to the
-// ambient virtual fs, runs it against an in-memory tree, and asserts its signed output equals the SAME
-// script run the ordinary way against real disk. Needs the sibling atlas checkout + esbuild, so it SKIPS
-// cleanly when either is absent (mirrors minilm.test.mjs). Run: node git-enough/bundle-action.test.mjs
+// Integration: an UNCHANGED real bin/*.mjs runs against the virtual repo, byte-identical to its GitHub run.
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -25,8 +20,7 @@ let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 const NOW = "2026-07-09T00:00:00Z";
 
-// One fixed signer, seeded into BOTH runs, so the Ed25519 signature is deterministic and the outputs are
-// comparable byte-for-byte (else loadOrCreateSigner mints a fresh key each run).
+// One fixed signer, seeded into BOTH runs, so the Ed25519 signature is deterministic and the outputs are comparable…
 const keyDir = mkdtempSync(join(tmpdir(), "ae-key-"));
 mkdirSync(join(keyDir, "keys"), { recursive: true });
 await loadOrCreateSigner(join(keyDir, "keys/dump-signer.pk8"), { create: true });

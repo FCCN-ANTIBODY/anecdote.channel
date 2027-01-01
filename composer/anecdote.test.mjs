@@ -1,5 +1,4 @@
-// Tests for the anecdote/v1 payload core. Dependency-free, deterministic.
-//   node composer/anecdote.test.mjs
+// Tests for the anecdote/v1 payload core. Dependency-free, deterministic. node composer/anecdote.test.mjs
 import { prepare } from "./route.mjs";
 import { SCHEMA, build, reference, validate, verify, defaultHash } from "./anecdote.mjs";
 
@@ -11,8 +10,7 @@ const cache = {
   atlases: [{ id: "foco", kind: "atlas", scope: "fort-collins", excludes: ["sale"] }],
 };
 
-// 1. A plain text statement: route.prepare → anecdote.build. body[0] is the verbatim statement,
-//    reduced label rides along, and it validates.
+// 1. A plain text statement: route.prepare → anecdote.build.
 {
   const routed = prepare("The park needs more shade", cache.atlases[0], cache);
   const a = await build(routed);
@@ -24,8 +22,7 @@ const cache = {
   ok(validate(a).ok, "a text-only anecdote validates");
 }
 
-// 2. The boundary case made general: a GeoJSON attachment is a REFERENCE (receipt), not a hosted
-//    file. Receipt-only by default — bytes live in your references pile.
+// 2. The boundary case made general: a GeoJSON attachment is a REFERENCE (receipt), not a hosted file.
 {
   const geo = JSON.stringify({ type: "Polygon", coordinates: [[[0, 0], [0, 1], [1, 1], [0, 0]]] });
   const routed = prepare("This is the neighborhood I mean", cache.tells[0], cache);
@@ -43,8 +40,7 @@ const cache = {
   ok(validate(a).ok, "an anecdote with a receipt-only reference validates");
 }
 
-// 3. "Optionally include": carrying an inline copy still produces a receipt, and verify() confirms
-//    the carried bytes hash to what the receipt promises.
+// 3. "Optionally include": carrying an inline copy still produces a receipt, and verify() confirms the carried bytes…
 {
   const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]); // not a real PNG; bytes are bytes
   const routed = prepare("Pothole on Mountain Ave", cache.tells[0], cache);
@@ -62,8 +58,7 @@ const cache = {
   ok(!v2.ok && v2.checked === 1, "verify() catches inline bytes that don't match the receipt");
 }
 
-// 4. INLINE_MAX: a large attachment that asked to be included drops the inline copy but KEEPS the
-//    receipt — the bytes stay in the pile, the anecdote never bloats into a file host.
+// 4. INLINE_MAX: a large attachment that asked to be included drops the inline copy but KEEPS the receipt.
 {
   const big = new Uint8Array(200 * 1024); // > INLINE_MAX (64 KiB)
   const part = await reference(

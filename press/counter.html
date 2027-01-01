@@ -1,15 +1,5 @@
 <!doctype html>
-<!-- press/counter.html — THE COUNTER. One of several total-experience demos over press/press.mjs.
-
-     D14: "The default poll becomes an act between two people who are present." D17: "two people with phones
-     and no network can ask, answer, and carry a result home." This skin is that moment and nothing else: a
-     phone held between two people, and two verbs, each half the screen.
-
-       HAND OVER   say it, attach the object, and the screen becomes the bottle — a loop of light to be read
-       TAKE        open a floor's lens, drink what is shown to you, LOOK at it sterile, and only then keep it
-
-     Reading other places is here too, but it is secondary and it looks secondary: what you took opens over
-     the counter as a sheet, and closing it puts you back between the two verbs. -->
+<!-- THE COUNTER. One of several total-experience demos over press/press.mjs. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -102,8 +92,7 @@ for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("c
 });
 addEventListener("keydown", (e) => { if (e.key === "Escape") { const open = [...document.querySelectorAll(".sheet:not([hidden])")].pop(); if (open) (open.querySelector("[data-close]") || { click: () => press.halt() }).click(); } });
 
-// The counter keeps no view across visits on purpose: you come back to the two verbs. A link into a view
-// (a #/… fragment somebody sent you) is still honoured.
+// The counter keeps no view across visits on purpose: you come back to the two verbs.
 await press.restore();
 </script>
 </body>

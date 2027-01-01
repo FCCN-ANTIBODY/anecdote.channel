@@ -1,30 +1,4 @@
-// composer/carrier.mjs — the camera-fluent brain of offline transfer (docs/offline-transfer.md). This is the
-// layer between the raw carrier (a QR/tile decoder) and the transfer innards (composer/transfer.mjs). It
-// does NOT touch pixels or the camera — it takes DECODED frame strings (whatever a QR yields) and:
-//   - learns the expected SHAPE from the earliest frame (any one tile names its set), so the app can put the
-//     shape in front of the user for judgment BEFORE the whole thing finishes decoding;
-//   - tolerates out-of-order and duplicate frames (a camera catches them however it catches them);
-//   - flags a FOREIGN tile the moment the set's shape is known (an intruder QR on the side);
-//   - completes into reassembled, ready-to-verify transfers.
-// Decoder-agnostic on purpose (BarcodeDetector is absent on iOS/Linux — we bring our own decoder later; this
-// brain is the same regardless of which decoder feeds it).
-//
-// Frame wire format (magic-prefixed so a decode is instantly recognizable as one of ours):
-//   block:   AC1|b|<layoutShort|-|>|<memberId>|<i>|<n>|<base64 chunk>
-//   droplet: AC1|d|<layoutShort|-|>|<memberId>|<K>|<B>|<L>|<seed>|<sum8>|<base64 xor>   (rateless)
-//   layout:  AC1|L|<layoutShort>|<base64 of the signed layout JSON>   (the "physical checksum" tile)
-// A `block` is one brick of a member transfer (from transfer.chunk); a `droplet` is one sip of a RATELESS
-// fountain stream for a member (fountain.mjs — any sufficient subset reconstructs, so a lost or damaged
-// frame is just one you make up for by catching another; "loop as many times as a bad camera needs"); a
-// `layout` tile carries the signed set manifest. `memberId` is the full transfer id (both reassembly paths
-// re-check the whole-payload hash against it); `layoutShort` is a short grouping key (integrity is the
-// layout's signature, not this key).
-//
-// The droplet's `sum8` is a frame checksum (FNV-1a over the frame's own fields) — NOT security, the
-// signature on the reassembled envelope is; it's how a DENTED frame announces itself. A frame that fails
-// its checksum is counted as DAMAGE and dropped as an erasure the fountain heals around — which is what
-// makes deliberate damage (the anti-signature's crimp, docs/anti-signature.md) survivable-by-design
-// instead of silently poisoning the decode.
+// the camera-fluent brain of offline transfer (docs/offline-transfer.md).
 
 import { reassemble, verifyLayout, verifyTransfer, transferId, chunk, BLOCK } from "./transfer.mjs";
 import { ltEncode, ltDecoder } from "./fountain.mjs";
@@ -47,10 +21,7 @@ export async function frameTransfer(signed, capacity, { layoutShort = "-" } = {}
   return blocks.map((bk) => [MAGIC, "b", layoutShort, bk.t, bk.i, bk.n, bk.b].join("|"));
 }
 
-// RATELESS frames for one signed transfer — the fountain as a ready tool. Returns { frame(seed),
-// frames(count, start), K, B, L, memberId }: pull frame(0), frame(1), … as many as the loop wants — more
-// frames = more resilience, and ANY sufficient subset reconstructs. The stream codes the same canonical
-// bytes chunk() does, so the receiver re-checks the identical whole-payload hash on completion.
+// RATELESS frames for one signed transfer — the fountain as a ready tool.
 export async function fountainTransfer(signed, { blockSize = 256, layoutShort = "-" } = {}) {
   const bytes = te.encode(canonicalize(signed));
   const memberId = await defaultHash(bytes);

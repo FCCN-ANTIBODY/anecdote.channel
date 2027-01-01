@@ -1,20 +1,4 @@
 # Deploys this repository to Cloudflare Pages on every push to main.
-#
-# Same shape as the other Pages projects here (DiscoveryWritten/discoverywritten.com deploy.yml):
-# wrangler-action, apiToken + accountId from secrets, project name from a variable. The only
-# differences are forced by this site rather than chosen:
-#
-#   * it deploys `.`, not `docs/` — the repository IS the site, served exactly as committed,
-#     with no build output directory;
-#   * it runs one build step first, because sites.json is generated and gitignored (see below).
-#
-# Needs three values, all settable from the GitHub UI:
-#   secrets.CLOUDFLARE_PAGES_TOKEN  — Account → Cloudflare Pages → Edit. An ORG secret: publishing
-#                                     is what every site in the account does, and these tokens
-#                                     cannot be scoped to one project, so scoping them by NAME to
-#                                     one job is the only scoping available.
-#   secrets.CLOUDFLARE_ACCOUNT_ID   — dash → account home, right-hand sidebar.
-#   vars.CLOUDFLARE_PAGES_PROJECT   — the Pages project's name.
 name: Deploy site
 
 on:
@@ -31,10 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # `submodules: recursive`, and here it is not a test-coverage question but an OUTAGE one.
-      # The deploy step below is `pages deploy .` — it uploads the working tree, so an unfilled
-      # mount publishes an empty directory. The site imports across those paths (viewer/ pulls
-      # git-enough/read.mjs, sw.js caches it), so the browser would 404 on a deploy that reported
-      # success. Hydrate before uploading.
       - uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -42,15 +22,7 @@ jobs:
         with:
           node-version: "22"
 
-      # THE ONE GENERATED FILE. scripts/sync-sites.mjs writes sites.json, which is gitignored and
-      # which index.html fetches at runtime — without it the front page renders the standing-by
-      # fallback with an empty directory, silently (docs/hosting.md, and scripts/page.test.mjs
-      # exists because that already happened once). It also FAILS when a host in config/sites.txt
-      # has no TLS coverage in config/san-list.txt, which is the guard that stops a name being
-      # published before its certificate exists — keep that fatal.
-      #
-      # Expected to move to Atlas, whose office is the directory (civic-node OPEN-QUESTIONS §U).
-      # When it does, this step and its token go and this becomes a plain upload.
+      # THE ONE GENERATED FILE. scripts/sync-sites.mjs writes sites.json.
       - name: Build the directory
         env:
           GITHUB_TOKEN: ${{ github.token }}

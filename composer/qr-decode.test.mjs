@@ -1,11 +1,4 @@
-// Unit: the bigger lens — QR decoding from clean matrices AND from pixels, with real Reed–Solomon error
-// CORRECTION (the piece self-decode never had: it trusted the EC bytes; the lens spends them). Layers:
-// (1) rsDecode corrects up to ⌊ec/2⌋ byte errors exactly and REFUSES beyond (honest, never garbage);
-// (2) decodeMatrix reads every level L/M/Q/H and every mask our encoder emits, heals dented matrices,
-//     and reads a FOREIGN encoder's output (a baked segno fixture — alphanumeric mode, which our encoder
-//     never writes); (3) decodeImage locates + samples from raw pixels through scale/rotation/mirror/
-//     noise/shear; (4) the gravel closes: droplet frames → QR → pixels → OUR lens → carrierSession →
-//     a verified transfer. Run: node composer/qr-decode.test.mjs
+// Unit: the bigger lens — QR decoding from clean matrices AND from pixels, with real Reed–Solomon error CORRECTION.
 import { encodeQR, rsEncode } from "./qr-encode.mjs";
 import { rsDecode, decodeMatrix, decodeImage } from "./qr-decode.mjs";
 import { generateIdentity } from "./sign.mjs";
@@ -68,8 +61,7 @@ const rnd = (s) => () => (s = (Math.imul(s, 48271) >>> 0)) / 4294967296;
   ok(dp === dt, `a dented matrix still speaks (RS pays for it), ${dp}/${dt}`);
 }
 
-// 3. a FOREIGN encoder's matrix: segno's alphanumeric-mode "HELLO WORLD 123" at level Q (baked fixture —
-// our encoder never writes alnum, so this pins the mode-segment parser against the outside world).
+// 3. a FOREIGN encoder's matrix: segno's alphanumeric-mode "HELLO WORLD 123" at level Q.
 {
   const rows = [
     "111111100010001111111",
@@ -153,11 +145,6 @@ const rnd = (s) => () => (s = (Math.imul(s, 48271) >>> 0)) / 4294967296;
 }
 
 // 6. small AND soft: the condition a loop meets after somebody else's codec has had it.
-// Neither alone defeats the lens — scale 2 crisp reads fine, scale 6 blurred reads fine — but a few
-// pixels per module TOGETHER with softened edges does, because the geometry estimate and the
-// one-sample-per-module read have no room left. Measured on a real SMS round trip of a droplet loop:
-// 0% of 261 frames at 2.6 px/module, 99% of the same file blown up, same bits. So the lens crops to
-// the code it located and looks again bigger. Costs nothing when nothing was located.
 {
   const text = "AC1|d|-|sha256:" + "a".repeat(64) + "|128|17|" + "Zm9vYmFy".repeat(12);
   const q = encodeQR(text, { ecLevel: "M" });

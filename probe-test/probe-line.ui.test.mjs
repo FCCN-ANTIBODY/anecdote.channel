@@ -1,14 +1,4 @@
-// probe-test/probe-line.ui.test.mjs — the probe-line edge walk, COMMITTED. docs/probe-line.md and the
-// §12 provenance table of docs/probe-line-v1.md cite Chromium verifications that were run by hand and
-// never landed as tests; this suite re-runs the load-bearing ones against the REAL shipped modules
-// (composer/probe-line.mjs served from this repo, spawned in a real headless Chromium):
-//   Edge 1 — a sandboxed data: chamber is genuinely powerless (no crypto.subtle, not a secure
-//            context, null origin) while its Elevated parent has all three; the READY/INIT hello
-//            transfers the port, and the chamber can attest INIT's origin.
-//   Edge 2 — two concurrent streams interleave on one port yet reassemble by id, in order.
-//   Edge 6 — port.close() is failure-silent: a request after revocation is never answered and no
-//            error fires (why every chamber call needs its own timeout).
-// Run: node probe-test/probe-line.ui.test.mjs   (skips cleanly when no Chromium is available)
+// the probe-line edge walk, COMMITTED. docs/probe-line.md and the §12 provenance table of docs/probe-line-v1.md cite…
 import { findChromium, withPage } from "./harness.mjs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
@@ -17,8 +7,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 
-// The chamber under test: records its own environment and INIT's attested origin, runs two
-// interleaving streams, and (on the parent's signal, after revocation) proves the silence.
+// The chamber under test: records its own environment and INIT's attested origin, runs two interleaving streams…
 const CHAMBER = `<!doctype html><meta charset=utf-8><body><script>
 window.R = { env: null, initOrigin: null, arrivals: [], done: {}, afterClose: "pending" };
 var port = null, got = {};

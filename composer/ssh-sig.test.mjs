@@ -1,6 +1,4 @@
-// Unit: ssh-sig (ssh-sig.mjs) — the SSHSIG battery. Oracle is the real `ssh-keygen` when present (our
-// signature must pass `ssh-keygen -Y verify`, and `ssh-keygen -Y sign` output must pass ours; our
-// fingerprint + public line must match `-lf` / `.pub`). Self checks always run. Run: node composer/ssh-sig.test.mjs
+// Unit: ssh-sig (ssh-sig.mjs) — the SSHSIG battery.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

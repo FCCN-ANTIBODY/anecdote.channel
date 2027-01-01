@@ -1,5 +1,4 @@
 // Unit: press/markdown-more.mjs — README blocks upgraded to HTML in front of markdown-enough.
-// Run: node press/markdown-more.test.mjs
 import { render, upgrade } from "./markdown-more.mjs";
 
 let fails = 0;

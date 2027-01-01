@@ -1,5 +1,4 @@
 // Timing-stats for the device benchmark. Pure (no DOM, no model), so it's Node-testable.
-// Samples are millisecond durations; helpers summarize them for "how long does the work take."
 
 export function percentile(samples, p) {
   if (!samples.length) return NaN;

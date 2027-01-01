@@ -1,6 +1,4 @@
-// Tests for refs + index + working commits (phase 1) — history built by our code, READ BACK by a real
-// `git`. Covers the greenfield beat (multi-commit, multi-author, nested dirs) and the King's Leap import
-// (a fresh-root photocopy). Run: node git-enough/repo.test.mjs
+// Tests for refs + index + working commits (phase 1) — history built by our code, READ BACK by a real `git`.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

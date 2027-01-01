@@ -1,5 +1,4 @@
-// Tests for the revocable nonce + the local trove. Dependency-free, deterministic.
-//   node composer/consent.test.mjs
+// Tests for the revocable nonce + the local trove. Dependency-free, deterministic. node composer/consent.test.mjs
 import { memoryStore } from "../reducer/store.mjs";
 import { prepare } from "./route.mjs";
 import { build } from "./anecdote.mjs";
@@ -39,8 +38,7 @@ async function send(store, id, text = "The park needs more shade") {
   ok(r.by === signed.sig.by, "the receipt is bound to the pseudonymous signer");
 }
 
-// 3. "The exact QR you saw, forever" — the film is a pure function of the signed bytes, so it survives
-//    a store reload and re-derives identically (no pixels needed).
+// 3. "The exact QR you saw, forever".
 {
   const store = memoryStore();
   const id = await generateIdentity();

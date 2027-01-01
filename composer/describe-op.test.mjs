@@ -1,6 +1,4 @@
-// Unit: composer/describe-op.mjs — the self-description half of the bottle grammar: `describe` vends the
-// pre-crunched, dated descriptor snapshot; a mis-wired bottle fails loudly at boot; empty is observable
-// (a zero-count descriptor is a well-formed statement, not an absence). Run: node composer/describe-op.test.mjs
+// Unit: composer/describe-op.mjs — the self-description half of the bottle grammar.
 import { describeOps, isDescriptor, DESCRIBE } from "./describe-op.mjs";
 import { elevatedSession } from "./probe-line.mjs";
 

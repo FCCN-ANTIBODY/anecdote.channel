@@ -1,6 +1,4 @@
-// Unit: the firmware-offer bridge — caught shell code faces the SAME pin gate as network updates. Two
-// signatures, two meanings: the COURIER signs the offer (who handed it over); the AUTHOR signs the manifest
-// (whose firmware it is); the pin decides on the AUTHOR. Run: node composer/firmware-offer.test.mjs
+// Unit: the firmware-offer bridge — caught shell code faces the SAME pin gate as network updates.
 import { generateIdentity } from "./sign.mjs";
 import { buildManifest, signManifest } from "./firmware.mjs";
 import { packFirmwareOffer, verifyFirmwareOffer, offerDecision, KIND } from "./firmware-offer.mjs";
@@ -46,8 +44,7 @@ const manifest = await signManifest(await buildManifest(FILES, { version: 2 }), 
   ok(!foreign.accept && /pinned day-one/.test(foreign.reason), "signer ≠ pinned day-one key → refused (possession guarantee)");
 }
 
-// 3. two signatures, two meanings: a STRANGER couriering pinned-author firmware adopts; a FRIEND couriering
-// foreign-authored firmware is refused. The door doesn't confer privilege; the pin does.
+// 3. two signatures, two meanings: a STRANGER couriering pinned-author firmware adopts.
 {
   const strangerCarried = await verifyFirmwareOffer(await packFirmwareOffer(manifest, FILES, impostor), { friends: [] });
   const d1 = await offerDecision(strangerCarried, author.fingerprint, 1);

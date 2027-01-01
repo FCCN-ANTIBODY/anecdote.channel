@@ -1,20 +1,6 @@
 <!doctype html>
 <html lang="en">
-<!-- anecdote.channel/destruct.html — SELF DESTRUCT: the dev-flow escape hatch. The shell is deliberately
-     hard to dislodge (sw.js is cache-first and pin-enforcing — that's the possession guarantee), which is
-     exactly wrong when you're iterating or when a first load wedges on half-installed state. This page
-     shows the machine state (what controls this page, what's held, what's pinned) and, on a DELIBERATE
-     two-step click, destroys the SHELL machinery: unregister every service worker, delete every Cache-API
-     cache, forget the firmware pin. YOUR DATA IS UNTOUCHED (the trove IndexedDB is spared). The next load
-     comes entirely from the network and re-pins at first contact.
-
-     Two deliberate choices:
-     - NEVER auto-destruct (no ?nuke= param): forgetting the pin re-opens trust-on-first-contact, so a
-       drive-by link must not be able to trigger it. Destructing is a knowing, willing act — two clicks.
-     - NOT in sw.js's FALLBACK_SHELL, on purpose: the hatch always comes from the network, so you cannot
-       reach it while the origin is dead — a failsafe against destructing the only copy you still hold.
-       (The runtime cache may hold a copy after a visit; destructing clears that too, so the hatch never
-       goes stale twice.) -->
+<!-- SELF DESTRUCT: the dev-flow escape hatch. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>anecdote — self destruct</title>
@@ -63,8 +49,7 @@
 </main>
 
 <script>
-// Zero imports on purpose: the escape hatch must not depend on the very modules a poisoned or
-// half-installed cache would serve.
+// Zero imports on purpose: the escape hatch must not depend on the very modules a poisoned or half-installed cache…
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };

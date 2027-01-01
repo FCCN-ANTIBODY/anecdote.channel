@@ -1,56 +1,8 @@
-// sw.js — the offline APP SHELL for anecdote.channel. TWO SLOTS, PIN-ENFORCING, and it never refuses
-// to show you something (docs/origin.md, "lock the hatch on the way out"). A module SW so it can import
-// the verify primitives.
-//
-// THE TWO SLOTS, AND WHY THERE ARE TWO.
-//
-// There used to be one cache, keyed by a VERSION constant, holding the shell AND every runtime response
-// at once — told apart only by whether a path happened to be in the shell list. That made "go forward"
-// inexpressible: you could not move what was held without moving all of it, and activate() deleting the
-// non-matching key took the runtime copy with it. Worse, it deleted the OLD shell the moment a new
-// worker activated, so a network that died mid-install left a half-filled new cache and no floor. That
-// was a real way to lock a holder out of their own copy, which is the one thing this system exists to
-// prevent.
-//
-//   HELD    — the floor. Proven-whole, boots with the origin dead, moves only on a deliberate PROMOTE.
-//   ROLLING — what you run. Always accumulating, may be partial, overwritten freely.
-//   RUNTIME — everything that is not shell: network-first with a cached floor.
-//
-// The names are NOT versioned. A cache key that carries the version is what stranded installs before;
-// here the contents are versioned and the slot names are stable, so a generation change is a merge
-// rather than a discard. PROMOTION IS A MERGE, never a swap: rolling's bytes for every path it has,
-// held's for every path it lacks, so the floor is whole by construction and can never acquire a hole.
-//
-// THE THREE MODES — one axis, monotone in how much motion is allowed:
-//
-//   free  — run rolling, fall back to held, revalidate in the background, promote when whole. Default.
-//   hold  — run held; do not revalidate. Rolling still accumulates, so releasing the latch lands you
-//           on current immediately.
-//   guard — hold, plus the firmware pin is enforced and refusals are recorded. Promotion wants a
-//           signed manifest rather than a raw refetch.
-//
-// NOTHING HERE EVER BLANKS THE SCREEN. Every read is layered — rolling, held, network, navigate
-// fallback — and every mode leaves all of them reachable. The modes govern what may REPLACE what you
-// hold; they never govern what you may SEE. A branch in this file that ends in "so we don't show it"
-// is a bug regardless of how good its reason sounds.
-//
-// STILLNESS IS A FEATURE. There is no skipWaiting() here on purpose: a new worker waits until every
-// tab closes, the way firmware should sit still. The holder can pull a waiting worker forward on
-// demand from /shell.html — their gesture, not ours.
-//
-// SCOPE OF THE RULE "not a service worker" (origin.md:268): that is about the powerless data:CHAMBER —
-// never a SW. This is the served ELEVATED shell, which origin.md explicitly allows a SW. The chamber
-// stays a puppeted data: tab over the probe line; git-enough stays a normal module.
-//
-// Two storage layers stay distinct: the Cache-API holds the shell CODE; IndexedDB holds the pin and the
-// mode (here) and, elsewhere, the trove/blob store (your DATA). The SW never touches your data, and no
-// verification result is ever an input to whether your data renders.
+// the offline APP SHELL for anecdote.channel.
 
 import { pinDecision, verifyFiles } from "/composer/firmware.mjs";
 
-// The generation LABEL for the shell list. It no longer names a cache key — it is what the control page
-// shows you and what scripts/sw.test.mjs pins a digest against, so a changed list is a deliberate,
-// recorded act rather than a silent one. Bump it when FALLBACK_SHELL changes.
+// The generation LABEL for the shell list.
 const SHELL_VERSION = "v9";
 
 const HELD = "anecdote-held";            // the floor
@@ -78,18 +30,12 @@ const FALLBACK_SHELL = [
   "/composer/constituency-demo.html",                           // find your constituencies in a dead room, no watchers
   "/composer/carrier-loop-demo.html", "/composer/carrier-catch-demo.html",   // both ends of the room, offline
   "/composer/firmware.mjs", "/viewer/poll.mjs", "/git-enough/read.mjs",
-  // The MODELS HUB (/models/) — the non-bottle client that probes canonical model bottles. Its full import
-  // closure so a direct, OFFLINE visit boots and can probe. Light by design: probe-engine is transport-agnostic
-  // and embedBottle is the generic transport (composer/bottle-embed), so no git-enough client rides along.
+  // The MODELS HUB (/models/) — the non-bottle client that probes canonical model bottles.
   "/models/", "/models/index.html", "/models/index.mjs",
   "/composer/probe-engine.mjs", "/composer/open-engine.mjs", "/composer/install.mjs",
   "/composer/install-loader.mjs", "/composer/bottle-uri.mjs", "/composer/platform-key.mjs",
   "/composer/bottle-embed.mjs",
-  // THE PRESS (/press/) — one engine, four skins, and its full EAGER import closure, so the front door boots
-  // with the origin unreachable: a pile you printed into is still readable, a bottle can still be poured and
-  // (given a floor) caught, and only the places that are genuinely elsewhere say they did not answer. The
-  // reducer's lazy, optional naming modules (pos-reduce, weights) are deliberately NOT here — naming degrades
-  // without them. The stand-in floor (/press/floor/) is served from OTHER origins and is not this shell's.
+  // THE PRESS (/press/) — one engine, four skins, and its full EAGER import closure.
   "/press/", "/press/index.html", "/press/halt.html", "/press/bench.html", "/press/counter.html", "/press/overlay.html",
   "/press/broadcast.html", "/press/broadcast.mjs",   // two phones in a field with no network is exactly when this must boot
   "/press/press.css", "/press/press.mjs", "/press/ui.mjs", "/press/hosts.mjs", "/press/face.mjs", "/press/exhibit.mjs",
@@ -117,8 +63,7 @@ async function pinSet(k, v) {
 }
 
 const MODES = ["free", "hold", "guard"];
-// A mode we do not recognise reads as `free`, the most permissive: an unreadable setting must not be
-// able to lock anybody down. Failing open is the rule even when the failure is our own.
+// A mode we do not recognise reads as `free`, the most permissive.
 async function getMode() {
   const m = await pinGet("mode");
   return MODES.includes(m) ? m : "free";
@@ -131,8 +76,7 @@ const missingFrom = async (cache) => {
   return out;
 };
 
-// Copy shell paths from `src` into `dst`. `overwrite: false` FILLS GAPS ONLY — the seeding/migration
-// case, where an existing floor entry is never disturbed. `overwrite: true` is promotion.
+// Copy shell paths from `src` into `dst`.
 async function copyShell(src, dst, { overwrite }) {
   const moved = [];
   for (const p of FALLBACK_SHELL) {
@@ -146,12 +90,6 @@ async function copyShell(src, dst, { overwrite }) {
 }
 
 // PRECACHE HAS TO SURVIVE A REDIRECTING HOST, AND HAS TO SAY WHEN IT DOES NOT.
-//
-// The host serves every `.html` path as a 308 to its extensionless form, so several entries come back
-// REDIRECTED. Storing a redirected response is at best fragile, and a bare `catch {}` would swallow a
-// refusal without a sound — the shell would simply be missing those files the next time the origin was
-// gone, which is the one moment nobody can debug it. So the bytes are re-wrapped into a plain 200
-// stored under the path the shell actually asks for, and failures are counted and returned.
 async function precache(cache, list) {
   const failed = [];
   await Promise.all(list.map(async (u) => {
@@ -167,11 +105,6 @@ async function precache(cache, list) {
 }
 
 // SEED THE FLOOR WITHOUT EVER DISTURBING IT.
-//
-// Gaps in HELD are filled from ROLLING and from any legacy single-cache shell, in that order. Existing
-// held entries are left exactly as they are — this is the only way a first install (or an upgrade from
-// the one-cache worker) acquires a floor, and it cannot take one away. A PARTIAL floor beats no floor:
-// there is nothing to lose by adopting what we have.
 async function seedHeld() {
   const held = await caches.open(HELD);
   const filled = [];
@@ -183,11 +116,6 @@ async function seedHeld() {
 }
 
 // RETIRE THE OLD SINGLE CACHE — BUT ONLY ONCE THE FLOOR STANDS WITHOUT IT.
-//
-// This is the lockout bug, inverted. The old activate() deleted every non-matching shell cache the
-// moment a new worker took over, so a network that died mid-install destroyed the only complete copy.
-// Deletion is now a CONSEQUENCE OF A PROVEN FLOOR, never of activation: if HELD is not whole, the
-// legacy cache stays exactly where it is, for as long as it takes.
 async function retireLegacy() {
   const held = await caches.open(HELD);
   if ((await missingFrom(held)).length) return { retired: [], why: "held is not whole — keeping the old cache" };
@@ -196,9 +124,7 @@ async function retireLegacy() {
   return { retired: names, why: names.length ? "held is whole" : "nothing to retire" };
 }
 
-// PROMOTION IS A MERGE. Rolling's bytes where it has them, held's where it does not — so the floor is
-// whole by construction and a partial rolling can never punch a hole in it. That is why completeness is
-// a STATUS on this page and not a veto anywhere: there is nothing for it to veto.
+// PROMOTION IS A MERGE. Rolling's bytes where it has them, held's where it does not — so the floor is whole…
 async function promote() {
   const mode = await getMode();
   const pinnedBy = await pinGet("by");
@@ -211,16 +137,12 @@ async function promote() {
   const missing = await missingFrom(held);
   await pinSet("held_generation", SHELL_VERSION);
   await pinSet("promoted_at", Date.now());
-  // Retiring is a consequence of the floor standing, and the floor can come to stand at any promote —
-  // not only at activation. An upgrade that arrived on a bad network keeps the old cache for as long as
-  // it takes, then lets it go the moment a later refresh completes the floor. Tying this to activate()
-  // alone left it lingering forever once the moment had passed.
+  // Retiring is a consequence of the floor standing, and the floor can come to stand at any promote.
   const retired = await retireLegacy();
   return { mode: "promoted", moved: moved.length, missing, generation: SHELL_VERSION, retired: retired.retired };
 }
 
 // ---- the firmware check: fetch the manifest, decide, and precache ONLY if the pin accepts ------------
-// SW-initiated fetch() does NOT re-enter our fetch handler, so these go straight to the network.
 async function checkFirmware() {
   let signed = null;
   try { const r = await fetch("/firmware.json", { cache: "no-store" }); if (r.ok) signed = await r.json(); } catch {}
@@ -244,8 +166,7 @@ async function checkFirmware() {
   const vf = await verifyFiles(signed, async (p) => { const rec = await grab(p); return rec ? rec.buf : null; });
   if (!vf.ok) { await pinSet("rejected", { reason: "file integrity: " + JSON.stringify(vf.bad), at: Date.now() }); return { mode: "refused", reason: "file integrity" }; }
 
-  // Signed bytes land in ROLLING like every other update. They become the floor on a promote, which in
-  // `free` happens immediately below and in `hold`/`guard` waits for the holder.
+  // Signed bytes land in ROLLING like every other update.
   const rolling = await caches.open(ROLLING);
   for (const f of signed.files) {
     const rec = grabbed.get(f.path);
@@ -258,9 +179,7 @@ async function checkFirmware() {
   return { mode: d.firstContact ? "pinned" : "rolled-forward", by: d.by, version: d.version };
 }
 
-// A caught firmware offer (composer/firmware-offer.mjs) knocks on the SAME pin gate network updates
-// face. The page hands over the AUTHOR-signed manifest + the offered bytes; the SW RE-DECIDES with its
-// own pin — never trust the page — then verifies every offered byte before committing.
+// A caught firmware offer (composer/firmware-offer.mjs) knocks on the SAME pin gate network updates face.
 async function adoptOffer(manifest, offered) {
   const byPath = new Map((offered || []).map((f) => [f.path, { buf: new Uint8Array(f.buf), type: f.type || null }]));
   const pinnedBy = await pinGet("by");
@@ -286,8 +205,7 @@ self.addEventListener("install", (e) => e.waitUntil((async () => {
   await precache(await caches.open(ROLLING), FALLBACK_SHELL);   // the newest copy we can get
   await seedHeld();                                             // ...and a floor, if there wasn't one
   await checkFirmware().catch(() => {});
-  // Deliberately NO skipWaiting(): a new worker waits for every tab to close. /shell.html can pull it
-  // forward when the holder asks.
+  // Deliberately NO skipWaiting(): a new worker waits for every tab to close.
 })()));
 
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
@@ -308,26 +226,19 @@ self.addEventListener("message", (e) => {
   else if (e.data.type === "shell-refresh") reply(shellRefresh());
   else if (e.data.type === "shell-promote") reply(promote());
   else if (e.data.type === "shell-mode") reply(setMode(e.data.mode));
-  // The holder pulling a waiting worker forward. There is no skipWaiting() in install() on purpose;
-  // this is the same act, asked for rather than taken.
+  // The holder pulling a waiting worker forward.
   else if (e.data.type === "take-waiting") { self.skipWaiting(); if (port) port.postMessage({ mode: "taking" }); }
 });
 
 async function setMode(mode) {
   if (!MODES.includes(mode)) return { mode: "error", reason: "unknown mode: " + mode };
   await pinSet("mode", mode);
-  // Moving to `free` should feel immediate: adopt whatever rolling already holds rather than making
-  // the holder ask twice.
+  // Moving to `free` should feel immediate.
   if (mode === "free") await promote();
   return { mode: "set", to: mode };
 }
 
 // WHAT THE SHELL ACTUALLY HOLDS — the read /shell.html renders.
-//
-// FALLBACK_SHELL lives here and nowhere else, so the page cannot be handed a stale copy of the list: it
-// asks the worker actually serving it. Both slots are reported live against the caches rather than from
-// a stored install report, so the numbers stay true after an eviction nobody witnessed. precache() has
-// always counted its failures; this is where that count finally reaches a person.
 async function shellStatus() {
   const held = await caches.open(HELD), rolling = await caches.open(ROLLING);
   const heldMissing = await missingFrom(held), rollingMissing = await missingFrom(rolling);
@@ -347,10 +258,7 @@ async function shellStatus() {
   };
 }
 
-// ASK THE CACHE TO GO FORWARD. Refills ROLLING from the network — never the floor, so this is safe in
-// every mode and needs no permission: rolling is not what catches you. In `free` the fresh copy is
-// promoted straight away; in `hold`/`guard` it waits for the holder to promote it, which is the whole
-// point of those modes. Nothing is unregistered and the trove is never opened.
+// ASK THE CACHE TO GO FORWARD. Refills ROLLING from the network.
 async function shellRefresh() {
   const rolling = await caches.open(ROLLING);
   const failed = await precache(rolling, FALLBACK_SHELL);
@@ -378,9 +286,7 @@ const isShell = (req) => {
   return SHELL.has(u.pathname) || (req.mode === "navigate" && SHELL.has(u.pathname.replace(/\/$/, "/index.html")));
 };
 
-// Network-first with a cached floor, for DATA. The directory would freeze at whatever a visitor saw
-// once under cache-first, and the daily sync would never reach anybody. Offline, the last good copy
-// still renders — the origin being unreachable is the normal case here.
+// Network-first with a cached floor, for DATA.
 async function fresh(req) {
   const cache = await caches.open(RUNTIME);
   try {
@@ -399,9 +305,7 @@ async function revalidate(path) {
   } catch {}
 }
 
-// THE LAYERED READ. Every mode reaches every slot; the mode only decides the ORDER and whether we
-// revalidate behind the response. There is no arrangement of state here that returns nothing when
-// something is held.
+// THE LAYERED READ. Every mode reaches every slot.
 async function handle(e) {
   const req = e.request;
   if (!isShell(req)) return runtime(req);
@@ -440,8 +344,7 @@ async function runtime(req) {
   }
 }
 
-// A navigation with nothing of its own left still lands somewhere real rather than on a browser error
-// page: whatever shell entry point either slot still holds.
+// A navigation with nothing of its own left still lands somewhere real rather than on a browser error page.
 async function navFallback(req, opts) {
   if (req.mode !== "navigate") return null;
   for (const name of [HELD, ROLLING]) {

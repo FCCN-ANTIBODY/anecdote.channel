@@ -1,20 +1,4 @@
-// composer/transfer.mjs — offline data transfer ("gravel"), the carrier-agnostic innards
-// (docs/offline-transfer.md). Move a payload — a data-pile, a poll, an anecdote — to someone with no
-// network, over ANY carrier (QR / file / phone-to-phone). The trust stance is DELIVERY.md's: verify the
-// bytes, accept them from anyone; a LOCAL friend-list decides *whether to act*, never a global registry.
-// Reuses the same Ed25519 attest primitive as the firmware pin (composer/sign.mjs), so it inherits the
-// verify-a-signed-payload-and-decide-locally machinery the whole possession model rests on.
-//
-// THREE independent concerns, kept separate on purpose:
-//   1. the ENVELOPE — a signed payload (authenticity + content integrity). `by` is who; the friend-list is
-//      whether to trust. Verifying and trusting are different questions.
-//   2. CHUNKING (size) — one payload too big for one carrier unit → N blocks ("bricks in the road"). The
-//      platform has NO opinion about N; capacity is the carrier's. Whole-payload checksum on reassembly, so
-//      a partial scan can't be processed as if whole. Blocks carry no signature — the reassembled envelope's
-//      does.
-//   3. the LAYOUT (constellation) — several DIFFERENT envelopes laid out together, with a signed manifest
-//      that attests the whole set's shape. An intruder tile "on the side" is caught because it is not an
-//      attested member — not by branding (which a face-copy defeats), by the set signing itself.
+// offline data transfer ("gravel"), the carrier-agnostic innards (docs/offline-transfer.md).
 
 import { attest, verifyAttestation, canonicalize } from "./sign.mjs";
 import { defaultHash } from "./anecdote.mjs";
@@ -26,19 +10,14 @@ const te = new TextEncoder(), td = new TextDecoder();
 
 // ---- 1. the envelope --------------------------------------------------------------------------------
 
-// Wrap bytes into a signed, content-addressed transfer. `kind` names what's inside ("data-pile", "poll",
-// "anecdote", "firmware", …). Signing can be gesture-gated by the caller (composer/gesture.mjs's
-// gatedAttest) — this module stays gesture-agnostic; the page composes the gate.
+// Wrap bytes into a signed, content-addressed transfer.
 export async function packTransfer(kind, bytes, identity, opts = {}) {
   const u8 = toBytes(bytes);
   const env = { schema: TRANSFER, kind, size: u8.length, hash: await defaultHash(u8), bytes: b64(u8) };
   return attest(env, identity, opts);
 }
 
-// Verify a transfer: authentic (signature) + intact (payload hashes to its `hash`). `ok` is
-// "verify-from-anyone" — well-formed and truly signed by `by`. `trusted` is the LOCAL decision: is `by` on
-// your friend list? A valid-but-untrusted transfer verifies fine and waits on your accept (friend-add +
-// gesture). Returns { ok, by, kind, trusted, bytes, errors }.
+// Verify a transfer: authentic (signature) + intact (payload hashes to its `hash`).
 export async function verifyTransfer(signed, { friends = [] } = {}) {
   if (!signed || signed.schema !== TRANSFER) return { ok: false, by: null, trusted: false, errors: ["not a transfer"] };
   const errors = [];
@@ -52,15 +31,12 @@ export async function verifyTransfer(signed, { friends = [] } = {}) {
            bytes: ok ? bytes : null, errors };
 }
 
-// The content id of a transfer — the hash of its exact canonical bytes. Used as the chunk id and the
-// layout member id, so all three concerns address a transfer the same way.
+// The content id of a transfer — the hash of its exact canonical bytes.
 export async function transferId(signed) { return defaultHash(te.encode(canonicalize(signed))); }
 
 // ---- 2. chunking (bricks in the road) ---------------------------------------------------------------
 
-// Split a signed transfer into blocks of at most `capacity` bytes each. The platform has no opinion about
-// how many — it lays down as many bricks as it takes. Blocks are unsigned transport; the envelope inside is
-// what's signed, and reassembly re-checks the whole-payload checksum.
+// Split a signed transfer into blocks of at most `capacity` bytes each.
 export async function chunk(signed, capacity) {
   if (!(capacity > 0)) throw new Error("chunk: capacity must be > 0");
   const data = te.encode(canonicalize(signed));
@@ -71,10 +47,7 @@ export async function chunk(signed, capacity) {
   return blocks;
 }
 
-// Reassemble blocks into the transfer's bytes. Foreign blocks (a different payload's id) are ignored — a
-// stray brick from another road can't corrupt this one. A partial set returns ok:false with the missing
-// indices (so it is NEVER handed on as if whole). On a full set the reassembled bytes must hash to the
-// payload id (`t`) — a swapped brick is caught here. Returns { ok, id, total, have, missing, bytes }.
+// Reassemble blocks into the transfer's bytes.
 export async function reassemble(blocks) {
   const valid = (blocks || []).filter((b) => b && b.schema === BLOCK && typeof b.t === "string" && Number.isInteger(b.i) && Number.isInteger(b.n));
   if (!valid.length) return { ok: false, id: null, total: 0, have: 0, missing: [], bytes: null };
@@ -94,20 +67,14 @@ export async function reassemble(blocks) {
 
 // ---- 3. the layout (constellation / physical checksum) ----------------------------------------------
 
-// Sign a manifest that attests a whole SET of transfers laid out together: the member content-hashes + the
-// intended shape (count, and whatever physical arrangement a carrier wants to record). This signed tile is
-// the "physical checksum" — the codes-you-can't-alter that say what the shape must be.
+// Sign a manifest that attests a whole SET of transfers laid out together.
 export async function packLayout(memberSigneds, identity, { shape = {}, ...opts } = {}) {
   const members = [];
   for (const m of memberSigneds) members.push({ hash: await transferId(m), kind: m.kind });
   return attest({ schema: LAYOUT, members, shape: { count: members.length, ...shape } }, identity, opts);
 }
 
-// Check a scanned arrangement against its signed layout. `scannedSigneds` are the transfers the app decoded
-// from the physical set. Detects an INTRUDER tile (scanned but not an attested member) and a MISSING tile
-// (attested but not scanned) — so a stranger's QR on the side is caught by the set, not the eye. `ok` =
-// layout truly signed; `trusted` = signer on your friend list; `complete` = exactly the attested set, no
-// interlopers, none missing. Returns { ok, by, trusted, shapeOk, complete, interlopers, missing, errors }.
+// Check a scanned arrangement against its signed layout.
 export async function verifyLayout(layoutSigned, scannedSigneds = [], { friends = [] } = {}) {
   if (!layoutSigned || layoutSigned.schema !== LAYOUT) return { ok: false, by: null, trusted: false, complete: false, errors: ["not a layout"] };
   const errors = [];

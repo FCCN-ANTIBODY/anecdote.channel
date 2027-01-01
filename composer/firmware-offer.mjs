@@ -1,17 +1,4 @@
-// composer/firmware-offer.mjs — the FIRMWARE-OFFER bridge: caught shell code walks up to the SAME pin gate
-// network updates face (docs/origin.md "lock the hatch on the way out", docs/offline-transfer.md,
-// docs/anti-signature.md "acquire-by-doing"). firmware.mjs's verifyFiles was built with this seam — "a peer
-// passes the received blob" — and this is that peer path: a holder who ADOPTED a signed shell can re-offer
-// it over the gravel (the loop, a QR constellation, a file), and the catcher's pin decides exactly as it
-// would for the origin: right signer, forward version, matching hashes — or refused with the reason.
-//
-// TWO SIGNATURES, TWO MEANINGS. The offer is a transfer (kind "firmware") signed by the COURIER — who
-// handed it to you; the manifest inside is signed by the AUTHOR — whose firmware it is. The pin decides on
-// the AUTHOR. A stranger may courier your own project's update perfectly well (verifies, not trusted —
-// grade rides the accept flow like any catch); a friend couriering foreign-signed firmware is still
-// refused. The door doesn't confer privilege; the pin does. Adoption itself happens in the SERVICE WORKER
-// (sw.js re-decides with its own pin — never trust the page), not here; this module packs, verifies, and
-// PRE-decides so the UI can say what would happen and why.
+// the FIRMWARE-OFFER bridge: caught shell code walks up to the SAME pin gate network updates face.
 
 import { packTransfer, verifyTransfer } from "./transfer.mjs";
 import { verifyManifest, pinDecision, verifyFiles } from "./firmware.mjs";
@@ -22,9 +9,7 @@ export const KIND = "firmware";
 const b64 = (u8) => (typeof Buffer !== "undefined" ? Buffer.from(u8).toString("base64") : btoa(String.fromCharCode(...u8)));
 const unb64 = (s) => { if (typeof Buffer !== "undefined") return new Uint8Array(Buffer.from(s, "base64")); const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 
-// Pack a held (author-signed) manifest + its file bytes as a courier-signed transfer. `files` =
-// [{ path, bytes, type? }] and must cover every path the manifest names — a partial offer is refused
-// at pack time, not discovered at adopt time.
+// Pack a held (author-signed) manifest + its file bytes as a courier-signed transfer.
 export async function packFirmwareOffer(manifestSigned, files, courierIdentity) {
   const v = await verifyManifest(manifestSigned);
   if (!v.ok) throw new Error("firmware-offer: the manifest does not verify: " + v.errors.join("; "));
@@ -40,8 +25,6 @@ export async function packFirmwareOffer(manifestSigned, files, courierIdentity) 
 }
 
 // Verify a caught offer: the COURIER envelope first (verify-from-anyone + trust-locally), then the shape.
-// Returns { ok, courier, courierTrusted, manifest, files: [{path,bytes,type}], readFile, errors } — the
-// manifest's own signature is NOT judged here; that is the pin's job (offerDecision / the SW).
 export async function verifyFirmwareOffer(signed, { friends = [] } = {}) {
   const none = (errors) => ({ ok: false, courier: null, courierTrusted: false, manifest: null, files: null, readFile: null, errors });
   const v = await verifyTransfer(signed, { friends });
@@ -58,10 +41,7 @@ export async function verifyFirmwareOffer(signed, { friends = [] } = {}) {
            readFile: (path) => byPath.get(path) ?? null, errors: [] };
 }
 
-// The PRE-DECISION, pure: what the pin gate will say about this offer — same-signer/roll-forward on the
-// AUTHOR (pinDecision) and content integrity from the OFFERED bytes (verifyFiles, the peer seam). The SW
-// re-runs this against its own pin before adopting; this lets the UI say "would adopt: same-key
-// roll-forward to v7" or "would refuse: signer ≠ pinned day-one key" before anything is committed.
+// The PRE-DECISION, pure: what the pin gate will say about this offer — same-signer/roll-forward on the AUTHOR.
 export async function offerDecision(offer, pinnedBy = null, currentVersion = 0) {
   if (!offer || !offer.ok) return { accept: false, reason: "offer did not verify", by: null, version: null, files: null };
   const d = await pinDecision(offer.manifest, pinnedBy, currentVersion);

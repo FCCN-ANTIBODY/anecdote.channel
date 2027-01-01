@@ -1,6 +1,4 @@
 // Integration test: the real composer pipeline vended as probe-line ops (Milestone: Origin).
-// The reducer/sign/trove modules run behind the Elevated session; a chamber would drive this over a port.
-//   node composer/probe-ops.test.mjs
 import { memoryStore } from "../reducer/store.mjs";
 import { generateIdentity, verifySignature } from "./sign.mjs";
 import { get as troveGet } from "./consent.mjs";

@@ -1,13 +1,10 @@
-// Unit: press/face.mjs — the face ladder (index.md > README.md > unbuilt source > live > none), the lazy
-// tree that fetches only what the lenient build names as missing, and the link rule that a face never
-// climbs out of its bottle. Run: node press/face.test.mjs
+// Unit: press/face.mjs — the face ladder.
 import { resolveFace, resolveLink, isSource, LADDER } from "./face.mjs";
 
 let fails = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); fails++; } else console.log("  ok: " + m); };
 
-// A bottle is a path -> text map; the fetcher records what was asked for, because WHAT WAS FETCHED is
-// half of what is being tested (a lazy tree that fetches everything is not lazy).
+// A bottle is a path -> text map.
 const bottle = (files) => { const asked = []; const f = async (p) => { asked.push(p); return p in files ? files[p] : null; }; f.asked = asked; return f; };
 
 // 1. The ladder. index.md wins over README.md; README.md stands in as the index when it is all there is.
@@ -34,8 +31,7 @@ ok(LADDER.join() === "index.md,README.md,index.html", "the ladder is the three n
   ok(f.asked.every((p) => !p.startsWith("_")), "no _config/_includes fetched for plain markdown: " + f.asked.join(","));
 }
 
-// 3. Unbuilt Jekyll source: the lazy tree fetches the layout the build throws for, then the include the
-//    lenient build names as a gap, and NOTHING else.
+// 3. Unbuilt Jekyll source: the lazy tree fetches the layout the build throws for, then the include the lenient…
 {
   const f = bottle({
     "index.html": "---\nlayout: default\ntitle: Unbuilt\n---\n<main>{% include hello.html who=\"you\" %}</main>",

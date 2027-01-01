@@ -1,20 +1,4 @@
 // Weights for the real instrument — pin + verify all-MiniLM-L6-v2 from the in-repo model.
-//
-// The CONSTITUTION (§ Mobile LLM) and civic-node OPEN-QUESTIONS §O want "one uniform, verifiable
-// instrument everyone runs identically" — cold-load, pinned hash. The model SOURCE is committed
-// in this repo at models/Xenova/all-MiniLM-L6-v2/ (the quantized ONNX + tokenizer/config), so it
-// arrives with every clone — no third-party fetch at runtime. This module pins those bytes by
-// SHA-256 into a generated lock (model.lock.json) and verifies against it; the canonical
-// reducerVersion is the lock's own hash digest, so a label can't be confused with other weights.
-//
-// Pure Node (node: builtins only) — no top-level @xenova import, so embedders.mjs can pull this
-// in from Node without breaking the browser composer.
-//
-// CLI:
-//   node reducer/weights.mjs version          print the canonical reducerVersion (from the lock)
-//   node reducer/weights.mjs verify           re-hash the in-repo model against the lock
-//   node reducer/weights.mjs record [dir]     hash models/ -> WRITE model.lock.json (keeps thresholds)
-//   node reducer/weights.mjs fetch            optional: pull a published Release (thin clients)
 
 import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
@@ -27,8 +11,7 @@ export const MODEL = "Xenova/all-MiniLM-L6-v2";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LOCK_PATH = join(HERE, "model.lock.json");
 
-// The files transformers.js needs for quantized feature-extraction. `path` is the layout under
-// the model dir; `asset` is the (flat) name used only by the optional Release fetch.
+// The files transformers.js needs for quantized feature-extraction.
 export const FILES = [
   { path: "config.json",               asset: "config.json" },
   { path: "tokenizer.json",            asset: "tokenizer.json" },
@@ -38,8 +21,7 @@ export const FILES = [
   { path: "onnx/model_quantized.onnx", asset: "model_quantized.onnx" },
 ];
 
-// Optional Release for thin clients that clone without the ~23MB blob. null = the in-repo model
-// is the source of truth (the normal case); set baseUrl once a Release is published.
+// Optional Release for thin clients that clone without the ~23MB blob.
 export const RELEASE = { tag: null, baseUrl: null };
 
 // ---- lock (the generated config: pins + thresholds) --------------------------------------
@@ -82,8 +64,7 @@ function digestVersion(files) {
   return `${MODEL}@q8-${h.digest("hex").slice(0, 12)}`;
 }
 
-// The canonical reducerVersion — taken from the lock (computed by `record`), or an UNPINNED
-// marker that is intentionally never equal to a real one.
+// The canonical reducerVersion — taken from the lock.
 export function canonicalVersion() {
   const l = loadLock();
   return l && l.reducerVersion ? l.reducerVersion : `${MODEL}@q8-UNPINNED`;
@@ -113,17 +94,14 @@ export async function verify(root = modelRoot()) {
 }
 export async function present(root = modelRoot()) { return (await verify(root)).ok; }
 
-// Persist calibrated thresholds without disturbing the pins (one writer, so record/calibrate
-// compose in any order). Idempotent: unchanged values don't rewrite the lock, so CI stays a
-// no-op when nothing changed.
+// Persist calibrated thresholds without disturbing the pins (one writer, so record/calibrate compose in any order).
 export async function setThresholds(assignT, mergeT) {
   const cur = loadLock();
   if (cur && cur.assignT === assignT && cur.mergeT === mergeT) return cur;
   return writeLock({ assignT, mergeT });
 }
 
-// Hash the in-repo model and WRITE the lock (pins + version), preserving any thresholds already
-// recorded. Default dir is the committed models/ path so CI can call it with no argument.
+// Hash the in-repo model and WRITE the lock (pins + version), preserving any thresholds already recorded.
 export async function record(dir = modelDir()) {
   const files = [];
   for (const f of FILES) {
@@ -132,8 +110,7 @@ export async function record(dir = modelDir()) {
     files.push({ path: f.path, sha256: await sha256(p), bytes: (await stat(p)).size });
   }
   const reducerVersion = digestVersion(files);
-  // Keep generatedAt stable when the pins are unchanged, so re-running record is byte-idempotent
-  // (the CI auto-commit diff-guard depends on this).
+  // Keep generatedAt stable when the pins are unchanged, so re-running record is byte-idempotent.
   const cur = loadLock();
   const unchanged = cur && cur.reducerVersion === reducerVersion && JSON.stringify(cur.files) === JSON.stringify(files);
   const generatedAt = unchanged ? cur.generatedAt : new Date().toISOString();
@@ -164,9 +141,6 @@ export async function fetchWeights(root = modelRoot()) {
 }
 
 // ---- generative namer (v1) — additive; never reads or writes the embedder fields above ------
-// The namer model (default Xenova/flan-t5-small, a seq2seq with separate encoder + decoder ONNX)
-// is DEFERRED: it isn't committed yet. These helpers pin/verify it into an optional `namer` block
-// in the same lock when it lands, and otherwise report "unpinned" cleanly so everything skips.
 export const NAMER_MODEL = "Xenova/flan-t5-small";
 export const NAMER_FILES = [               // provisional T5 file set; confirmed when vendored
   { path: "config.json" },
@@ -207,8 +181,7 @@ export async function namerVerify(root = namerRoot()) {
 }
 export async function namerPresent(root = namerRoot()) { return (await namerVerify(root)).ok; }
 
-// Pin the in-repo namer into the `namer` block (idempotent). No-ops with a message when the model
-// isn't committed, so CI never fails on the deferred model.
+// Pin the in-repo namer into the `namer` block (idempotent).
 export async function recordNamer(dir = namerDir()) {
   const have = NAMER_FILES.every((f) => existsSync(join(dir, ...f.path.split("/"))));
   if (!have) { console.log(`namer model not present under ${dir} — skipping record-namer (deferred).`); return; }
@@ -229,10 +202,6 @@ export async function recordNamer(dir = namerDir()) {
 }
 
 // ---- vendored browser runtime (Tier-0) — additive; the lib+wasm half of the instrument --------
-// The committed /runtime/ holds the bundled transformers.js + the onnx wasm runtime it loads. These
-// are pinned into a `runtime` block so a consumer verifies the ENTIRE cold-loaded stack (lib +
-// runtime + weights), not just the model — "one uniform, verifiable instrument" (§O). Built by
-// scripts/build-runtime.mjs.
 export const RUNTIME_FILES = [
   { path: "transformers.bundle.mjs" },
   { path: "ort-wasm-simd-threaded.asyncify.mjs" },

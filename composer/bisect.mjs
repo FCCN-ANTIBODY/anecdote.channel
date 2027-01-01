@@ -1,19 +1,4 @@
-// composer/bisect.mjs — THE BISECT STACK: knowing your constituencies on device (docs/presence.md; the
-// tell-side notes settled the atom — tell.anecdote.channel/notes/boundary-declaration.md and
-// reporting-locus-rethink.md: an ATTESTED BOUNDARY is polygon + basis[], "official" is a provenance tag
-// never load-bearing, boundaries are PLURAL and overlapping-non-nested is the NORMAL case, and authority
-// emerges from convergence among many assertions — no single attester confers it).
-//
-// This is the client half: the state hub dumps the boundaries it knows as signed files; a device holds
-// them (they ride any carrier — the gravel included) and bisects LOCALLY. "Where am I" is computed against
-// held shapes and never leaves the device; only the CLAIM does (presence.mjs, whose bisect.method
-// graduates here from "asserted" to "bisect" with the boundary's content hash riding in the claim).
-//
-// Geometry, honestly scoped: rings are [lon, lat] (GeoJSON order), treated PLANAR — right for the
-// municipal/district scale these constituencies live at; geodesy and the antimeridian are out of scope and
-// a boundary that needs them should say so in its basis. Containment is even-odd ray casting; a point on
-// an edge may fall either way — constituencies are defined by their interiors, and a resident on the line
-// has bigger questions than this module answers. A bbox precheck keeps a state's worth of shapes cheap.
+// THE BISECT STACK: knowing your constituencies on device.
 
 import { attest, verifyAttestation, canonicalize } from "./sign.mjs";
 import { defaultHash } from "./anecdote.mjs";
@@ -23,10 +8,7 @@ const te = new TextEncoder();
 
 // ---- the attested boundary ------------------------------------------------------------------------------
 
-// Build an unsigned boundary. `polygons` = [ [outerRing, ...holeRings], ... ] (multipolygon; one entry for
-// the simple case), each ring = [[lon,lat],...] with ≥3 distinct points (closure is implied — a repeated
-// last point is tolerated and dropped). `basis` says what the assertion is made of; it is provenance, not
-// authority.
+// Build an unsigned boundary. `polygons` = [ [outerRing, ...holeRings], ... ].
 export function buildBoundary({ constituency, name = "", polygons, basis = [] } = {}) {
   if (!constituency || typeof constituency !== "string") throw new Error("bisect: a boundary names its constituency");
   const cleaned = (polygons || []).map((poly) => poly.map((ring) => {
@@ -42,8 +24,7 @@ export function buildBoundary({ constituency, name = "", polygons, basis = [] } 
 
 export async function signBoundary(boundary, identity, opts = {}) { return attest(boundary, identity, opts); }
 
-// The boundary's content id — the hash a presence claim carries as `bisect.boundary`, so a judge can check
-// the CLAIM was made against the same shape everyone else holds.
+// The boundary's content id — the hash a presence claim carries as `bisect.boundary`.
 export async function boundaryId(signed) { return defaultHash(te.encode(canonicalize(signed))); }
 
 // Verify signature + shape. Returns { ok, by, trusted, constituency, id, errors }.
@@ -73,9 +54,7 @@ function bbox(polygons) {
   return [x0, y0, x1, y1];
 }
 
-// Is `point` ([lon, lat]) inside this boundary? Inside the outer ring of any polygon and not inside any of
-// that polygon's holes. The bbox cache lives in a WeakMap — NEVER on the boundary itself, whose canonical
-// bytes are signed (an own-property cache would corrupt the very signature the bisect re-checks).
+// Is `point` ([lon, lat]) inside this boundary?
 const bboxCache = new WeakMap();
 export function contains(boundary, point) {
   const [x, y] = point;
@@ -93,10 +72,7 @@ export function contains(boundary, point) {
 
 // ---- the bisect -----------------------------------------------------------------------------------------
 
-// Place a point against a set of VERIFIED boundaries (verifyBoundary first — an unverified shape places
-// nobody). Returns EVERY containing constituency — plural on purpose: you belong to many overlapping,
-// non-nested constituencies at once, and a point in city ∩ watershed answers with both. Deterministic
-// order (by constituency, then id).
+// Place a point against a set of VERIFIED boundaries (verifyBoundary first — an unverified shape places nobody).
 export async function bisect(point, signedBoundaries, { friends = [] } = {}) {
   const placements = [];
   for (const signed of signedBoundaries || []) {
@@ -108,9 +84,7 @@ export async function bisect(point, signedBoundaries, { friends = [] } = {}) {
   return placements;
 }
 
-// The graduation: placements in the exact shape presence.makeClaim takes — bisect.method becomes "bisect"
-// and the boundary's content hash rides in the claim. One entry per containing constituency; the caller
-// (or the person) picks which constituency this claim is about.
+// The graduation: placements in the exact shape presence.makeClaim takes.
 export async function placementsFor(point, signedBoundaries, opts = {}) {
   return (await bisect(point, signedBoundaries, opts)).map((p) => ({
     constituency: p.constituency,

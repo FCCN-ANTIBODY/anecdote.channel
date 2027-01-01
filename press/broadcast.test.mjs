@@ -1,5 +1,4 @@
 // Unit: press/broadcast.mjs — the three ways to cut a bottle up for showing, and the floor each one sets.
-// Run: node press/broadcast.test.mjs
 import { planBroadcast, tuningLine, largestStill, codeFor, PROFILES, CUTS } from "./broadcast.mjs";
 import { strike } from "./bench.mjs";
 import { catcher } from "./catch.mjs";

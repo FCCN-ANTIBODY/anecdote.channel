@@ -1,31 +1,14 @@
-// reducer/doc-nodemap.mjs — the positional GROUPER: a generic nested node-map of a document (study demo).
-//
-// The study's finding: the reducer is SUBTRACTIVE (strip to fewest words), not ASSOCIATIVE (union many into a
-// typifying label). Heterogeneous neighbors — a recipe's "flour, sugar, eggs" — never merge, so both block-
-// and term-level reduction stall early. The missing move is a LABEL GROUPER: a many-to-one that TYPIFIES a
-// side-by-side set (two neighbors is its base case). That is a different operation, and probably a generative
-// namer's job — not the subtractive one.
-//
-// This module builds the half we CAN solve cleanly and durably: the STRUCTURE. Group by discoverable POSITION
-// (blocks → lines → terms — robust to mangled formatting, since it groups by adjacency, not by parsing tags),
-// anchor every node to a cursor SPAN, and expose each leaf's GENEALOGY (the path of ancestor labels) as the
-// "where does this live" signal. The NAMER is an injected seam: run it with `subtractiveNamer` (the reducer's
-// current behavior) and the group labels come out as CONCATENATIONS — the stall, made visible — and a
-// typifying/generative namer drops into the exact same slot to fix only the labels, never the structure.
+// the positional GROUPER: a generic nested node-map of a document (study demo).
 
 import { content } from "./embedders.mjs";
 
 // The subtractive namer (v0): what the reducer does today — the content words of the combined text, capped.
-// It cannot union meanings, so a heterogeneous group names as "flour sugar eggs", never "ingredients". This
-// is the visible stall; a typifying namer replaces exactly this function.
 export function subtractiveNamer(text, cap = 6) {
   const toks = [...new Set(content(text))];
   return toks.slice(0, cap).join(" ") + (toks.length > cap ? " …" : "");
 }
 
 // ---- build the positional node-map ---------------------------------------------------------------------
-// doc → blocks (blank-line runs) → lines (newline) → terms (content words). Every node carries a cursor
-// SPAN {start,end} into the raw text and a label from the namer over its own text. Pure; deterministic.
 export function nodemap(text, { namer = subtractiveNamer } = {}) {
   const termsIn = (s, e) => {                                   // content words in [s,e), each with a cursor
     const seg = text.slice(s, e), out = [], re = /[A-Za-z][A-Za-z'-]+/g; let m;
@@ -61,14 +44,6 @@ export function nodemap(text, { namer = subtractiveNamer } = {}) {
 }
 
 // ---- locate: a reduced question -> a cursor + its GENEALOGY + the raw text to read ----------------------
-// Reduce the question to content terms; walk the node-map for the deepest node whose own term(s) match the
-// most question terms. The matched node is the ANCHOR (`span`) — precise, possibly a bare term. But a bare
-// term ("eggs") is a poor thing to READ, so the yank WIDENS to the enclosing line ("two large eggs"): the
-// `read` span is the nearest line/block ancestor that actually carries the quantity. The genealogy is the
-// ancestor labels that say WHERE it lives. (Retrieval is term-overlap here; a typifying namer would make the
-// genealogy read "eggs › ingredients › recipe". Structure and the widened yank are right either way.
-// A single term that appears in several places is disambiguated only positionally for now — the honest
-// limit: real disambiguation is the embedder/NLI's job, not the structure's.)
 export function locate(map, question) {
   const q = new Set(content(question));
   let best = null, bestScore = 0, bestPath = [];

@@ -1,6 +1,4 @@
-// Unit: composer/bottle-book.mjs — the device's own book of bottles: explicit save, merge-by-host,
-// residue-free forget, and the emergent-subtype sift (signed kind filters; free text sifts descriptor
-// content). Run: node composer/bottle-book.test.mjs
+// Unit: composer/bottle-book.mjs — the device's own book of bottles.
 import { saveBottle, forgetBottle, readBook, siftBook, bookOps, BOOK_KEY } from "./bottle-book.mjs";
 import { elevatedSession } from "./probe-line.mjs";
 

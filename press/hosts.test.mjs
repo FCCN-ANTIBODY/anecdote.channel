@@ -1,5 +1,4 @@
-// Unit: press/hosts.mjs — addresses <-> origins, worked out from where the press is standing, and the
-// fragment that holds a view. Run: node press/hosts.test.mjs
+// Unit: press/hosts.mjs — addresses <-> origins, worked out from where the press is standing, and the fragment…
 import { apexOf, standing, normalizeAddress, originOf, bottleAddress, kindOf, viewToHash, hashToView, APEX, SHELF } from "./hosts.mjs";
 
 let fails = 0;

@@ -1,5 +1,4 @@
-// Tests for on-device anecdote signing. Dependency-free, deterministic (WebCrypto Ed25519).
-//   node composer/sign.test.mjs
+// Tests for on-device anecdote signing.
 import { prepare } from "./route.mjs";
 import { build } from "./anecdote.mjs";
 import { generateIdentity, fingerprint, sign, verifySignature, canonicalize, exportPublic, importPublic, SIG_ALG } from "./sign.mjs";

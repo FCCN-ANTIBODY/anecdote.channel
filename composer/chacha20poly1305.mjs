@@ -1,9 +1,4 @@
-// composer/chacha20poly1305.mjs — ChaCha20-Poly1305 AEAD (RFC 8439), pure JS. WebCrypto has no ChaCha20
-// (only AES-GCM), and age's file format is ChaCha20-Poly1305 through and through — the recipient stanza
-// and every payload chunk — so this is the one primitive the age battery (age-seal.mjs) cannot borrow
-// from the platform. Deliberately plain: Poly1305 uses BigInt (mod 2^130-5) for auditability over speed;
-// our payloads are pile-sized, not streams. Verified against the RFC 8439 §2.8.2 test vector AND, in
-// age-seal, against the real `age` binary end-to-end. Node + browser (no imports).
+// ChaCha20-Poly1305 AEAD (RFC 8439), pure JS.
 
 const rotl = (x, n) => ((x << n) | (x >>> (32 - n))) >>> 0;
 

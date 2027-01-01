@@ -1,20 +1,4 @@
-// composer/met.mjs — the MET-RECORD: a server's footprint, left by someone else's foot
-// (atlas.anecdote.channel/notes/boundary-canon.md; docs/presence.md). A Tell cannot go anywhere, but it
-// can BE MET: when a body with a presence claim scans a Tell-minted, Tell-SIGNED token inside a place,
-// the Tell's unforgeable material was exercised there — and this module makes that moment a verifiable
-// artifact, with no new crypto: the token's SSHSIG (qr-sign.mjs) verifies with the same WebCrypto Ed25519
-// everything else uses, and the body's side is a presence claim (presence.mjs) it merely binds.
-//
-// A met-record is publicly re-verifiable end to end: the minted QR is PUBLIC material (it hangs on a
-// lamppost; its tok is per-poll, not per-person), so the record embeds the token verbatim — canon, sig,
-// kid — and any third party can re-check the Tell's signature, the body's signature, and the claim inside,
-// holding no secret at all. The operator's own location never matters and never appears: the bodies are
-// the proof, which is the point — a missing server owner is not an authority anything rests on.
-//
-// Two consumers, one artifact: an ATLAS counts met-records as corroboration that a Tell's boundary claim
-// is real (`met: 47`, receipts producible); a HARD-BOUNDARY Tell demands one at the door — the aggressive
-// alternative: you can't join unless you can do the proof yourself. Policy lives with those consumers;
-// this module only makes and verifies the artifact.
+// the MET-RECORD: a server's footprint, left by someone else's foot.
 
 import { attest, verifyAttestation } from "./sign.mjs";
 import { verifyClaim } from "./presence.mjs";
@@ -39,9 +23,7 @@ function reader(u8) {
   };
 }
 
-// Verify a base64-of-armored SSHSIG (`sig` as it rides in the QR) over `canon` (the message is canon +
-// trailing newline, matching bin/qr). Returns { ok, kid, namespace, errors } — `kid` is the SSH
-// fingerprint of the key that actually signed, computed from the signature blob itself.
+// Verify a base64-of-armored SSHSIG (`sig` as it rides in the QR) over `canon`.
 export async function verifySshSig(sigB64, canon) {
   try {
     const armored = td.decode(unb64(sigB64));
@@ -74,9 +56,7 @@ export async function verifySshSig(sigB64, canon) {
 
 // ---- the token side: verify a scanned, Tell-minted QR url with no secret at all -----------------------
 
-// Parse + verify a scanned minted URL. The tok (HMAC) is the TELL's to check; the SSHSIG is ANYONE's to
-// check — this is the public anchor a met-record binds to. An unsigned QR cannot anchor a met-record:
-// there is nothing unforgeable in it for a third party, so it is refused with that reason.
+// Parse + verify a scanned minted URL.
 export async function verifyMintedToken(scannedUrl) {
   let u; try { u = new URL(scannedUrl); } catch { return { ok: false, errors: ["not a URL"] }; }
   const raw = u.search.replace(/^\?/, "");
@@ -94,10 +74,7 @@ export async function verifyMintedToken(scannedUrl) {
 
 // ---- the met-record ------------------------------------------------------------------------------------
 
-// Bind a verified scan to the scanner's OWN presence claim. Verifies both halves FIRST (you don't bind
-// garbage to garbage), and the claim must be the binder's own — a met-record says *I* scanned this *while
-// placed*; nobody mets on someone else's feet. The token rides verbatim (it is public material), so the
-// record re-verifies end to end with no secret.
+// Bind a verified scan to the scanner's OWN presence claim.
 export async function metRecord({ scanned, claim, at } = {}, identity) {
   const t = await verifyMintedToken(scanned);
   if (!t.ok) throw new Error("met: token: " + t.errors.join("; "));
@@ -113,10 +90,7 @@ export async function metRecord({ scanned, claim, at } = {}, identity) {
   }, identity);
 }
 
-// Verify a met-record end to end — three signatures, zero secrets: the binder's (outer), the Tell's (the
-// token's SSHSIG, re-checked from the embedded canon), and the claim's (inner, same body as outer).
-// `fresh`: the binding moment sits within `windowMs` of the claim's moment. Returns the facts the two
-// consumers read: { ok, by, kid, pile, poll, constituency, boundary, method, fresh, at, errors }.
+// Verify a met-record end to end — three signatures, zero secrets: the binder's (outer), the Tell's.
 export async function verifyMet(record, { windowMs = 10 * 60 * 1000 } = {}) {
   if (!record || record.schema !== MET) return { ok: false, errors: ["not a met-record"] };
   const outer = await verifyAttestation(record, {});
@@ -140,7 +114,6 @@ export async function verifyMet(record, { windowMs = 10 * 60 * 1000 } = {}) {
 }
 
 // ---- probe-line capability ------------------------------------------------------------------------------
-// Rung 1: binding is a knowing act (one scan, one confirm). Keeping the record is carrier.accept's job.
 export function metOps({ identity } = {}) {
   return {
     "presence.met": async (input, api) => {

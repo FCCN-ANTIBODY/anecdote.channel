@@ -1,12 +1,4 @@
-// git-enough/git-client.mjs — the streamlined git CLIENT: the "request half" an engine delivers over the
-// install grammar (composer/install), which a consumer wears (the glove) to drive the engine's git ops over
-// the probe. It wraps a probe-line invoke into a small git API and holds NOTHING — no repo, no keys. The
-// engine (fed the consumer's bytes) does the signed-byte work; this side just asks. This module is what a git
-// engine's `install` ships as its entry.
-//
-// `invoke(op, input, opts) => Promise<{ frames }>` is a connected probe client's invoke (composer/probe-line
-// connectProbeLine). The consumer opened THIS engine on purpose, so a Rung-1 op carries confirmed:true; reads
-// (Rung 0) need no confirmation. Each call resolves to the op's single data frame (or null).
+// the streamlined git CLIENT: the "request half" an engine delivers over the install grammar.
 
 const dataFrame = (res, key) => (res && res.frames ? res.frames.find((f) => f && f[key] !== undefined) || res.frames[0] || null : null);
 

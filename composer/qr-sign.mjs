@@ -1,20 +1,4 @@
-// composer/qr-sign.mjs — the QR PROVENANCE signature (docs/qr-provenance.md), the last poll bit. The token
-// (qr-mint.mjs) authorizes a reply into a Tell's mailbox; this SIGNATURE proves the QR's origin + integrity
-// to anyone holding the signer's public key, registry-free — the "worth processing at all" gate.
-//
-// Key model (the one you picked): anecdote signs with its OWN device identity (composer/sign.mjs — an
-// Ed25519 WebCrypto key), and the operator enrolls that key in the Tell's accepted signers. So a verified
-// signer TRIGGERS, it does not transfer authority (docs/qr-provenance.md's "local friend list").
-//
-//   WHERE THE KEYS LIVE:
-//   - anecdote's private key: a non-extractable CryptoKey in domain-scoped IndexedDB (never serialized;
-//     see sign.mjs). Its public half is `identity.raw` (32 bytes). Its SSH fingerprint is the QR's `kid`.
-//   - the Tell's accepted signers: keys/tell.signers (OpenSSH allowed_signers), principal `tell`, namespace
-//     `tell-poll`. Enroll anecdote by appending the line allowedSignersLine() emits.
-//
-// We emit a byte-compatible OpenSSH SSHSIG (the same artifact `ssh-keygen -Y sign` makes), so the Tell's
-// existing `bin/authz` (`ssh-keygen -Y verify`) accepts it UNCHANGED — the engine stays untouched. Ed25519
-// is deterministic, so our blob equals ssh-keygen's for the same key + message.
+// the QR PROVENANCE signature (docs/qr-provenance.md), the last poll bit.
 
 const te = new TextEncoder();
 const MAGIC = te.encode("SSHSIG");
@@ -40,8 +24,7 @@ export async function sshFingerprint(identity) {
   return "SHA256:" + b64(await sha("SHA-256", pubBlob(identity.raw))).replace(/=+$/, "");
 }
 
-// The line to append to the Tell's keys/tell.signers so it accepts this key (principal defaults to `tell`,
-// the principal bin/authz verifies under). This is the ONE cross-repo enrollment step.
+// The line to append to the Tell's keys/tell.signers so it accepts this key.
 export function allowedSignersLine(identity, { principal = "tell" } = {}) {
   return `${principal} ssh-ed25519 ${b64(pubBlob(identity.raw))}`;
 }
@@ -53,10 +36,7 @@ function armor(blob) {
   return "-----BEGIN SSH SIGNATURE-----\n" + lines.join("\n") + "\n-----END SSH SIGNATURE-----\n";
 }
 
-// Sign a canonical preimage (qr-mint.mjs's qrCanon output) with the device identity. The message signed is
-// the canon PLUS a trailing newline — matching bin/qr's `printf '%s\n' … | tl_qr_canon` (sort leaves the
-// final newline). Returns { sig, kid, armored }: `sig` is base64 of the armored PEM (what rides in the QR,
-// mirroring bin/qr's `base64 -w0`), `kid` is the SSH fingerprint.
+// Sign a canonical preimage (qr-mint.mjs's qrCanon output) with the device identity.
 export async function signCanon(canon, identity, { namespace = NS } = {}) {
   const message = te.encode(canon + "\n");
   const H = await sha("SHA-512", message);

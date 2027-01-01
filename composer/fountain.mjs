@@ -1,15 +1,4 @@
-// composer/fountain.mjs — rateless erasure coding for the video/streaming carrier (docs/offline-transfer.md).
-// The upgrade from fixed-index bricks: instead of "catch all N specific frames," the sender emits an ENDLESS
-// stream of DROPLETS (each an XOR of a random subset of the source blocks), and the receiver reconstructs the
-// whole payload from ANY sufficient subset — so a lost or damaged frame is just one you make up for by
-// catching another. "Loop as many times as a bad camera needs" (origin.md). Damage-heals-with-resilience:
-// corrupt frames are dropped at the frame layer (they carry a checksum) and become mere erasures, which the
-// fountain fills from the rest; the whole-payload signature/checksum still has the final say.
-//
-// Scheme: Luby-Transform (LT) codes with a robust-soliton degree distribution and a peeling (belief-
-// propagation) decoder. A droplet is self-describing from a tiny SEED: encoder and decoder derive the same
-// degree + source-index set from the seed, so a droplet carries only { K, B, L, s, xor } — the combination
-// is recomputed, not transmitted. Pure, vendorless, deterministic.
+// rateless erasure coding for the video/streaming carrier (docs/offline-transfer.md).
 
 // ---- deterministic PRNG (encoder + decoder must agree bit-for-bit from a seed) ----------------------
 function mulberry32(a) {
@@ -46,8 +35,6 @@ function dropletPlan(seed, K, soliton) {
 function xorInto(dst, src) { for (let i = 0; i < dst.length; i++) dst[i] ^= src[i]; }
 
 // ---- encode: a rateless droplet generator -----------------------------------------------------------
-// Returns { K, B, L, droplet(seed) }. Pull droplet(0), droplet(1), … as many as you want — MORE droplets =
-// MORE resilience. Nothing is fixed at N; the stream is endless.
 export function ltEncode(bytes, { blockSize = 256 } = {}) {
   const L = bytes.length;
   const B = Math.max(1, blockSize);
@@ -64,9 +51,6 @@ export function ltEncode(bytes, { blockSize = 256 } = {}) {
 }
 
 // ---- decode: peeling / belief propagation -----------------------------------------------------------
-// Feed droplets in any order; it reconstructs once enough independent ones have arrived. `add` returns
-// { done, recovered } (recovered = source blocks solved so far, of K). Duplicate/redundant droplets are
-// harmless. Ignores a droplet whose (K,B,L) disagree (a different payload's droplet).
 export function ltDecoder(K, B, L) {
   const soliton = robustSoliton(K);
   const recovered = new Array(K).fill(null);

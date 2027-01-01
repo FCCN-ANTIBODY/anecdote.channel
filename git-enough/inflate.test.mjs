@@ -1,6 +1,4 @@
-// Tests for the browser-native byte-accurate inflate. Proves it finds exact member boundaries and that
-// the Castle reads a real deltified git pack with NO inflate seam injected (the browser path — run here
-// in Node, where DecompressionStream is the same primitive). Run: node git-enough/inflate.test.mjs
+// Tests for the browser-native byte-accurate inflate.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";

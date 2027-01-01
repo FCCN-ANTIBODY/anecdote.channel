@@ -1,21 +1,4 @@
-// composer/accept.mjs — whom you trust and what you keep (docs/anti-signature.md, docs/offline-transfer.md).
-// Two ideas, one store, in the consent.mjs house style:
-//
-//   1. THE FRIEND LIST. `trusted` has been a demo array until now; this is where it becomes real. An
-//      enrollment records a signer you decided to trust — fingerprint, your label for them, when, and how
-//      you met (first-contact is the origin story; docs/origin.md). Enrolling is a knowing act (Rung 1 —
-//      one friend, one confirm); the list is what verifyTransfer/verifyModule check `trusted` against.
-//
-//   2. THE ACCEPT. Catching a transfer makes it SEEABLE; accepting it makes it KEPT. Accept re-verifies the
-//      envelope (never trust the caller), grades it on the ladder — MINE (my own signature came back to me),
-//      FRIEND (an enrolled signer), ANONYMOUS (verifies as someone's, trusted by no one) — and commits the
-//      exact caught bytes with a SIGNED encounter record: "I met this, thus dented, on this day." The
-//      journey (dents healed, foreign tiles, the layout it claimed) rides inside my signature — the
-//      attestation of an anti-attestation. Grade confers NO privilege; it is the honest label later
-//      policy reads. An anonymous accept is a copy you chose to keep, nothing more.
-//
-// Pure core: takes a `store` ({get,set,delete}) and never reaches the network. The accept record is signed
-// with the same primitive that signs anecdotes (sign.attest) — your encounter log is yours, verifiably.
+// whom you trust and what you keep (docs/anti-signature.md, docs/offline-transfer.md).
 
 import { attest, verifyAttestation } from "./sign.mjs";
 import { verifyTransfer, transferId } from "./transfer.mjs";
@@ -52,14 +35,10 @@ export function friendsList(store) {
 
 // ---- 2. the accept ------------------------------------------------------------------------------------
 
-// Grade a verified transfer on the ladder. (HEARSAY — a friend relaying someone else's — needs relay
-// provenance the carrier doesn't attach yet; when it does, the grade slots in between.)
+// Grade a verified transfer on the ladder.
 const gradeOf = (v, myFingerprint) => (v.by === myFingerprint ? "mine" : v.trusted ? "friend" : "anonymous");
 
-// Accept a caught transfer into the trove. `journey` is what THIS receiver observed while catching —
-// { dents, foreign, layout } from the carrier session's snapshot — embedded in MY signed record: it is my
-// attestation of the encounter, not a claim about the sender. Returns { ok, grade, id, record } or
-// { ok:false, errors } — an envelope that does not verify is never committed.
+// Accept a caught transfer into the trove.
 export async function accept(signed, journey, { identity, store, now } = {}) {
   if (!identity || !store) throw new Error("accept: needs an identity and a store");
   const friends = friendsList(store);
@@ -89,9 +68,6 @@ export async function verifyAccept(record) {
 }
 
 // ---- probe-line capabilities ---------------------------------------------------------------------------
-// friends.add and carrier.accept are Rung 1 + persist (one act, one confirm; incognito refuses them);
-// friends.list is Rung 0. The chamber hands over a caught transfer + its observed journey; identity and
-// the store stay Elevated.
 export function acceptOps({ identity, store } = {}) {
   const friends = friendsList(store);
   return {

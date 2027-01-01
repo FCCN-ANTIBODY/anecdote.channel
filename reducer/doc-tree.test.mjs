@@ -1,8 +1,4 @@
-// Unit: doc-tree (doc-tree.mjs) — the label-reducer as a document reader. Proves the core loop with the
-// deterministic toy embedder: segment -> assign -> tree with cursor anchors, and a reduced question descends
-// to the right block and yanks the raw text there. (A study baseline; the tree HIERARCHY is thin under the
-// toy embedder by design — MiniLM is the drop-in — so this asserts retrieval + anchoring, not depth.)
-// Run: node reducer/doc-tree.test.mjs
+// Unit: doc-tree (doc-tree.mjs) — the label-reducer as a document reader.
 import { segment, buildTree, query } from "./doc-tree.mjs";
 
 let fails = 0;

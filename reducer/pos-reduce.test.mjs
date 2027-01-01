@@ -1,12 +1,4 @@
-// Golden test for the POS-guided reducer (pos-reduce.mjs) — the piece that was never proven: that
-// real, messy utterances REDUCE to stable kernels, and that paraphrase families COLLAPSE while distinct
-// topics stay apart. Two parts:
-//   A. reduction quality — needs `compromise` (an optionalDependency). SKIPS cleanly if absent.
-//   B. the headline collapse — reduce -> real MiniLM -> assign/ratchet. Additionally needs the vendored
-//      weights + @huggingface/transformers; that half SKIPS cleanly while A still runs.
-// Clean skips keep a plain checkout and CI green (mirrors minilm.test.mjs / namer.test.mjs).
-//
-//   cd reducer && npm i && node pos-reduce.test.mjs
+// Golden test for the POS-guided reducer (pos-reduce.mjs) — the piece that was never proven.
 
 import { readFileSync } from "node:fs";
 
@@ -70,9 +62,6 @@ console.log("A. reduction quality");
 }
 
 // ================= Part B — the headline: reduce -> MiniLM -> collapse =================
-// Reduce each utterance to its kernel, embed the KERNEL with the real MiniLM, assign. Paraphrase
-// families must land on ONE label each; distinct topics must stay apart. This is the collapse the
-// toy embedder cannot do (e.g. "favor bombing iran" shares only "iran" with "support military action").
 let embed, Reducer;
 try {
   const { makeMiniLmEmbed } = await import("./embedders.mjs");

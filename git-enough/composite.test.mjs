@@ -1,8 +1,4 @@
-// Unit: composite-action + bin-shim resolution (composite.mjs) driving the interpreter's recursion
-// (actions-enough phase 2c). Proves the resolver on inline fixtures (always) and on the REAL atlas
-// composite actions (skip-guarded): drop invokes bin/drop — a node shim, so it RUNS; match invokes
-// bin/match — a bash+ruby+jq program, so it is a NAMED GAP. That gap boundary IS the reproducibility map.
-// Run: node git-enough/composite.test.mjs
+// Unit: composite-action + bin-shim resolution (composite.mjs) driving the interpreter's recursion.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";

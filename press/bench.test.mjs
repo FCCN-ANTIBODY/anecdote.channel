@@ -1,6 +1,4 @@
-// Unit: press/bench.mjs + press/pile.mjs + press/view-state.mjs — the write gesture end to end: a statement
-// with an object is struck, signed, printed into a pile as a commit, read back through the SAME face
-// resolver that reads a neighbour, and poured/caught over the carrier. Run: node press/bench.test.mjs
+// Unit: press/bench.mjs + press/pile.mjs + press/view-state.mjs — the write gesture end to end.
 import { strike, frontPage } from "./bench.mjs";
 import { openPile, dropPile } from "./pile.mjs";
 import { remember, recall, forget, VIEW_KEY } from "./view-state.mjs";

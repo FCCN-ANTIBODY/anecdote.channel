@@ -1,6 +1,4 @@
-// Unit: the camera-fluent brain — frame grammar + the accumulator that learns the shape early, tolerates
-// out-of-order frames, flags a foreign tile, and completes into verified transfers. Decoder/pixel-free.
-// Run: node composer/carrier.test.mjs
+// Unit: the camera-fluent brain.
 import { generateIdentity } from "./sign.mjs";
 import { packTransfer, packLayout } from "./transfer.mjs";
 import { frameTransfer, frameLayout, fountainTransfer, parseFrame, carrierSession } from "./carrier.mjs";

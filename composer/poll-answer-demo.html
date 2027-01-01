@@ -27,8 +27,7 @@ home. All ops are Rung&nbsp;0.</p>
 import { spawnChamber, serveProbeLine } from "./probe-line.mjs";
 import { pollAnswerOps } from "./submit-route.mjs";
 
-// The scanned QR. In the field this is location.search after a scan of the poll's QR code; the demo falls
-// back to a sample multichoice poll so the page stands alone.
+// The scanned QR. In the field this is location.search after a scan of the poll's QR code.
 const qr = (location.search || "").replace(/^\?/, "") ||
   "pile=cd04-q1&poll=park-budget&round=1&tok=abc123def456&type=multichoice&opts=Fund+it,Hold+off&guidance=Pick+one%2C+or+say+it+your+own+way.&asker=council@example.com";
 

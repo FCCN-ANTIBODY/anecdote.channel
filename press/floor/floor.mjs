@@ -1,12 +1,4 @@
-// press/floor/floor.mjs — the stand-in floor's one script (see index.html for what a floor is and is not).
-//
-// Two jobs: say which label this tile was reached at, and be a LENS. When embedded, it does the inverted
-// hello (it is the capable child: it holds the camera) and serves two read-only ops up the port:
-//
-//   describe      { kind: "floor", label, empty: true, as_of }     D7: "empty is observable"
-//   bottle.catch  streams { frame } for every carrier frame the lens reads, until the asker cancels
-//
-// It never parses a frame beyond "is this one of ours" (the AC1 magic), never reassembles, never verifies.
+// the stand-in floor's one script (see index.html for what a floor is and is not).
 
 const labels = location.hostname.split(".");
 const label = labels[0];
@@ -23,8 +15,7 @@ document.title = label + " — a floor";
 const say = (t) => { $("status").textContent = t; };
 const MAGIC = "AC1|";
 
-// Frames the lens has read and nobody has taken yet. `bottle.catch` drains it; with no asker it just fills
-// and is capped, so a floor left open in a tab does not grow without bound.
+// Frames the lens has read and nobody has taken yet.
 const seen = [];
 let lastText = null, reads = 0;
 function read(text) {

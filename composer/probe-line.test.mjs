@@ -1,5 +1,4 @@
-// Tests for the probe-line Elevated session (Edge 3 phase 3): the gate + streaming + correlation +
-// cancel-is-atomic-to-the-commit. Pure & deterministic. Run: node composer/probe-line.test.mjs
+// Tests for the probe-line Elevated session (Edge 3 phase 3).
 import { elevatedSession, request, cancel, REQUEST, FRAME, CANCELLED, ERROR } from "./probe-line.mjs";
 
 let fails = 0;
@@ -11,9 +10,7 @@ const grant = (o = {}) => ({
   scope: o.scope || { piles: ["history"] }, status: o.status || "live", signed: { expiry: o.expiry || null },
 });
 
-// The ops under test. `committed` is our observable "persisted artifact" store — a commit only ever
-// happens AFTER passing api.tick() (the yield→check-cancel point), so a cancel can never leave a
-// half-write.
+// The ops under test. `committed` is our observable "persisted artifact" store.
 function ops(committed) {
   return {
     label: async (input, api) => { for (const t of String(input).split(" ")) { await api.tick(); api.emit({ token: t }); } },
@@ -89,8 +86,7 @@ function pump() {
   ok(/incognito/.test(f2.find((f) => f.type === ERROR).reason), "incognito refuses the persisting behavior even with a grant");
 }
 
-// 5. THE KEYSTONE: cancel is atomic to the commit. A granted staging beat, cancelled mid-stream, stops
-//    at a commit boundary — the in-flight unit is abandoned, never half-written.
+// 5. THE KEYSTONE: cancel is atomic to the commit.
 {
   const frames = []; const committed = [];
   const p = pump();
@@ -128,8 +124,7 @@ function pump() {
   ok(un.find((f) => f.type === ERROR && /no such op/.test(f.reason)), "unknown op → error");
 }
 
-// 7. OBSERVABILITY: the trace hook sees every inbound message and outbound frame — including refusals —
-// and a throwing trace never breaks the line (it's a window, not a dependency).
+// 7. OBSERVABILITY: the trace hook sees every inbound message and outbound frame — including refusals.
 {
   const frames = []; const committed = []; const seen = [];
   const s = elevatedSession({ ops: ops(committed), emit: (f) => frames.push(f), yield_: immediate,

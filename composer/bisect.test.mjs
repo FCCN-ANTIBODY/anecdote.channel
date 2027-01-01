@@ -1,7 +1,4 @@
-// Unit: the bisect stack — attested boundaries (polygon + basis[], signed, PLURAL) and on-device
-// point-in-polygon, ending in the graduation: a presence claim whose bisect.method is "bisect" with the
-// boundary's content hash inside, witnessed by a witness who bisected the same place.
-// Run: node composer/bisect.test.mjs
+// Unit: the bisect stack — attested boundaries.
 import { generateIdentity } from "./sign.mjs";
 import { buildBoundary, signBoundary, verifyBoundary, boundaryId, contains, bisect, placementsFor, BOUNDARY } from "./bisect.mjs";
 import { makeClaim, witnessClaim, verifyWitness } from "./presence.mjs";
@@ -13,8 +10,7 @@ const hub = await generateIdentity();        // the state hub's key — provenan
 const alice = await generateIdentity();
 const walker = await generateIdentity();
 
-// Shapes (lon, lat — planar at this scale). A city square, an overlapping watershed, a district with a
-// hole (the park is carved out), and a two-island multipolygon.
+// Shapes (lon, lat — planar at this scale).
 const city = await signBoundary(buildBoundary({ constituency: "city-fc", polygons: [[[[0, 0], [10, 0], [10, 10], [0, 10]]]], basis: [{ kind: "official", note: "municipal GIS" }] }), hub);
 const watershed = await signBoundary(buildBoundary({ constituency: "watershed-p", polygons: [[[[5, 5], [20, 5], [20, 20], [5, 20]]]], basis: [{ kind: "drawn", note: "USGS trace" }] }), hub);
 const holed = await signBoundary(buildBoundary({ constituency: "district-9", polygons: [[[[0, 0], [10, 0], [10, 10], [0, 10]], [[4, 4], [6, 4], [6, 6], [4, 6]]]] }), hub);
@@ -65,8 +61,7 @@ const ALL = [city, watershed, holed, islands];
   ok(JSON.stringify(a) === JSON.stringify(b), "bisect order is deterministic regardless of dump order");
 }
 
-// 5. THE GRADUATION: bisect → claim (method "bisect", boundary hash inside) → witnessed by a witness who
-// bisected the same place → copresent. The whole presence stack, grounded in geometry.
+// 5. THE GRADUATION: bisect → claim (method "bisect", boundary hash inside).
 {
   const placements = await placementsFor([2, 2], ALL);
   const cityPlacement = placements.find((p) => p.constituency === "city-fc");

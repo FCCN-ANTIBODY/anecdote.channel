@@ -4,25 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>git bottle</title>
-  <!--
-    THE GIT BOTTLE (git-enough/bottle.mjs): a headless, signed repository whose PROBE does the work. No UI.
-    Served on the bottle's own sub-sub-domain (…/​.git facet); a tool iframes this page and talks to its probe
-    to drive git-enough (log/files/commit/push/clone/fast-forward). Each op's rung is fixed by
-    composer/authorize.mjs, and what may run is the user's operate-grant (composer/bottle-grant.mjs) carried in
-    each request — the bottle vends the capability, the user's gesture-signed consent decides what runs.
-
-    Self-contained: this page + the git-enough modules it imports are the whole origin; it fetches nothing and
-    shows nothing. The repo here is a fresh in-memory one (the git storage adapter's seam) — a real bottle
-    would open its persisted repo instead.
-  -->
+  <!-- THE GIT BOTTLE (git-enough/bottle.mjs): a headless, signed repository whose PROBE does the work. -->
 </head>
 <body>
   <script type="module">
-    // The boot lives in bottle-boot.mjs so the same brain runs here and on a provisioned origin's root
-    // page. It reads the bottle's INCEPTION (git-enough/bottle-inception.mjs — attestation, pin, and a
-    // storage engine's install manifest; the provision step stamps the served copy, the repo keeps the
-    // null slot), proves the domain anchor at the boot gate, and only then announces READY. Never trust
-    // any of it from the URL — inception is the bottle's own data, read by the pinned runtime.
+    // The boot lives in bottle-boot.mjs so the same brain runs here and on a provisioned origin's root page.
     import { bootBottle } from "./bottle-boot.mjs";
     bootBottle();
   </script>

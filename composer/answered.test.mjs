@@ -1,6 +1,4 @@
-// Unit: the "remember" face — persist the polls you answered, one per poll-round, joined to the trove item
-// each produced. Plus the gated ops (Rung-1 remember refused in incognito; Rung-0 list). Run:
-// node composer/answered.test.mjs
+// Unit: the "remember" face — persist the polls you answered, one per poll-round, joined to the trove item each…
 import { elevatedSession, request, FRAME, ERROR } from "./probe-line.mjs";
 import { rememberAnswer, listAnswered, getAnswered, forgetAnswered, answeredView, answeredKey, answeredOps, ANSWERED } from "./answered.mjs";
 

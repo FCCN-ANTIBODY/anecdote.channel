@@ -56,8 +56,7 @@ function drawQR(canvas, q, scale = 6) {
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.modules[r][c]) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
 }
 
-// In production the device key is a non-extractable CryptoKey in domain-scoped IndexedDB; here we generate
-// a fresh one for the demo. The pile QR secret would come from your Tell bootstrap.
+// In production the device key is a non-extractable CryptoKey in domain-scoped IndexedDB.
 const identity = await generateIdentity();
 const SECRET = "demo-pile-secret";
 const poll = buildPoll({ pile: "cd04-q1", poll: "park-budget", type: "multichoice",
@@ -71,15 +70,13 @@ document.getElementById("enroll").textContent = enrollLine;
 document.getElementById("kid").textContent = minted.kid;
 document.getElementById("url").textContent = minted.url;
 
-// Render the minted URL as an actual scannable QR (error-correction level M leaves headroom for a phone
-// camera + eventual crimping; see docs/anti-signature.md).
+// Render the minted URL as an actual scannable QR.
 const qr = encodeQR(minted.url, { ecLevel: "M" });
 drawQR(document.getElementById("qr"), qr);
 document.getElementById("qrmeta").textContent =
   `version ${qr.version} · ${qr.size}×${qr.size} modules · ECC ${qr.ecLevel} · mask ${qr.mask} · ${minted.url.length} B`;
 
-// Expose what a verifier needs so the headless check can confirm ssh-keygen -Y verify accepts this
-// browser-produced signature (canon + newline is the signed message; armored is the SSHSIG PEM).
+// Expose what a verifier needs so the headless check can confirm ssh-keygen -Y verify accepts this browser-produced…
 const armored = (await signCanon(minted.canon, identity)).armored;
 window.__mint = { url: minted.url, kid: minted.kid, canon: minted.canon, enrollLine, armored,
                   qr: { version: qr.version, size: qr.size, ecLevel: qr.ecLevel, mask: qr.mask, modules: qr.modules },

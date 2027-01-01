@@ -1,19 +1,4 @@
-// probe-test/submit.ui.test.mjs — THE SUBMIT LOOP LANDS: the one place a respondent's data crosses the
-// network, driven through the REAL page and the REAL egress adapter to a fake backend the harness
-// records. Until now the credentialed route was tested only as pure functions; here poll.html runs in
-// real Chromium, the answer composes in the powerless chamber, and the confirmed tap posts a comment
-// onto the poll's canonical issue — with the three-token discipline asserted on the recorded wire:
-//
-//   1. post= (direct credential): the POST hits /repos/<repo>/issues/<canonical>/comments on
-//      api.github.com, the credential rides ONLY in the Authorization header, the fenced ```tell```
-//      block parses and carries pile/poll/round/tok/answer, the block's qr provenance has post=
-//      STRIPPED, and the chamber shows "reply sent" with the placement real.
-//   2. submit= (the sealed-credential relay): the client posts {path, body} to the Tell's relay and
-//      holds NO credential at all — no Authorization header anywhere on the wire.
-//   3. a rejecting backend (401) → the reply is HELD, honestly, never lost.
-//
-// Run: node probe-test/submit.ui.test.mjs   (skips cleanly when no Chromium / 443 is available —
-// api.github.com and the relay must answer on their real https addresses for the shipped adapter).
+// THE SUBMIT LOOP LANDS: the one place a respondent's data crosses the network, driven through the REAL page…
 import { findChromium, withPage } from "./harness.mjs";
 import { fileURLToPath } from "node:url";
 import { join, dirname } from "node:path";
@@ -30,8 +15,7 @@ if (!chromium) {
 
 const CRED = "ghp_TESTCREDENTIALTESTCREDENTIAL0000";
 const REPO = "FCCN-ANTIBODY/tell.anecdote.channel";   // the canonical mailbox the adapter defaults to
-// A provenance-signed QR (sig= rides inside the canon; bin/qr appends post= AFTER the signature
-// preimage) — signed is what makes the block CARRY its qr field, so the strip is observable.
+// A provenance-signed QR (sig= rides inside the canon; bin/qr appends post= AFTER the signature preimage).
 const QRBASE = "pile=riverbend&poll=parks-2026&round=1&tok=TESTTOK"
   + "&q=" + encodeURIComponent("What should the north meadow become?")
   + "&opts=" + encodeURIComponent("a dog park,a wetland")

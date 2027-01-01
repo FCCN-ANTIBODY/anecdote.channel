@@ -1,7 +1,4 @@
-/* press/press.css — what every skin shares. Tokens come from /assets/ds/ and are never redefined here.
-   Two voices, no third (typography.css): the display serif says the loud thing — a NAME, a place you would
-   say out loud; Space Mono says the small true thing underneath — everything structural. Restraint is the
-   brand: ink on paper, one slate surface, one lilac accent. */
+/* what every skin shares. Tokens come from /assets/ds/ and are never redefined here. */
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--paper); height: 100%; }
@@ -26,8 +23,7 @@ a:hover { text-decoration-thickness: var(--rule); }
 .ribbon .how { font-size: var(--text-eyebrow); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); }
 .ribbon .spacer { flex: 1; }
 
-/* ---- the strip: a README's first link list, drawn as tabs. With no renderer it was a row of links; it
-        still is one — these are anchors, and they work with the script gone. */
+/* the strip: a README's first link list, drawn as tabs. */
 .strip { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--border-faint); padding: 0 var(--space-5); scrollbar-width: thin; }
 .strip a { flex: none; padding: var(--space-3) var(--space-4); color: var(--text-muted); text-decoration: none;
   font-size: var(--mono-small); border-bottom: var(--rule) solid transparent; margin-bottom: -1px; white-space: nowrap; }

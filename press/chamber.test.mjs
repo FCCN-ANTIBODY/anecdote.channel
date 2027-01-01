@@ -1,5 +1,4 @@
-// Unit: press/chamber.mjs — the sterile reading room's document. Every promise in its header is a string
-// property, so every one is checked here without a browser. Run: node press/chamber.test.mjs
+// Unit: press/chamber.mjs — the sterile reading room's document.
 import { chamberFor, csp, freshNonce, FOLLOW_OP } from "./chamber.mjs";
 
 let fails = 0;

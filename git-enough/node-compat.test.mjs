@@ -1,9 +1,4 @@
-// Unit: the Node-compat shim (node-compat.mjs) + the action runner (run-action.mjs) — actions-enough
-// phase 1 (docs/actions-enough.md). Proves (A) the virtual fs is byte-exact, (B) it carries REAL git
-// object bytes faithfully — a real `git` reads a history materialized THROUGH the shim, and the shim's
-// store matches a node:fs materialization path-for-path, byte-for-byte, and (C) the runner seam is
-// fs-backend-agnostic: one action, run against the virtual tree and against real node:fs, byte-identical
-// output — the phase-2 promise (GitHub disk vs device tree) in miniature. Run: node git-enough/node-compat.test.mjs
+// Unit: the Node-compat shim (node-compat.mjs) + the action runner (run-action.mjs) — actions-enough phase 1.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -68,8 +68,6 @@ fi
 auth=(-H "Authorization: Bearer ${CLOUDFLARE_RULES_TOKEN:-}" -H "Content-Type: application/json")
 
 # ---- desired state, straight from the directory ------------------------------------------
-# The sites map is already the record of who serves what under which name; deriving redirects
-# from it means there is no second list to keep in step.
 desired="$(node -e '
 const fs = require("node:fs");
 const d = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
@@ -152,8 +150,6 @@ else
 fi
 
 # ---- the rule that actually applies the list ----------------------------------------------
-# One account-level rule references the list; the list is what changes. Kept behind a flag because
-# it is one-time setup and needs a wider token than the day-to-day item sync.
 if [ "$ENSURE_RULE" -eq 1 ]; then
   rs="$(api GET "/accounts/$CF_ACCOUNT_ID/rulesets?phase=http_request_redirect" || echo '{"result":[]}')"
   rs_id="$(printf '%s' "$rs" | jqr '(j.result||[]).filter(r=>r.phase==="http_request_redirect")[0]?.id||""')"

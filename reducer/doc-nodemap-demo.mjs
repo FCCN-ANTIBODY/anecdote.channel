@@ -1,15 +1,4 @@
-// reducer/doc-nodemap-demo.mjs — study the POSITIONAL node-map + the visible subtractive STALL.
-//   node reducer/doc-nodemap-demo.mjs
-//
-// Two documents, chosen to make one point. The RECIPE is the user's own metaphor: a bullet list of
-// ingredients whose terms are so heterogeneous ("flour, sugar, eggs") that the subtractive reducer can
-// never merge them — it names the group by concatenation ("flour sugar eggs …"), never by typifying it as
-// "ingredients". That is the STALL, and this demo makes it visible. The AGENDA is the calmer case where
-// blocks are already sentence-like, so the same subtractive namer reads acceptably.
-//
-// The STRUCTURE (blocks → lines → terms, every node cursor-anchored, each leaf's genealogy = where it
-// lives) is correct in both. `locate` reduces a question to terms and yanks the raw text at the cursor —
-// the answer comes from the bytes, never the labels. Where a typifying namer plugs in is marked below.
+// study the POSITIONAL node-map + the visible subtractive STALL. node reducer/doc-nodemap-demo.mjs
 
 import { nodemap, locate, slice, printMap, subtractiveNamer } from "./doc-nodemap.mjs";
 

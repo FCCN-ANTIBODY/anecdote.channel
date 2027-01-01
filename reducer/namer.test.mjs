@@ -1,10 +1,4 @@
-// Integration test for the generative fewest-verbs namer (v1). Like minilm.test.mjs it needs the
-// package AND a vendored, verified namer model — both currently DEFERRED — so it SKIPS cleanly
-// (exit 0) until one is committed. test.mjs stays dependency-free and always runs.
-//
-//   cd reducer && npm i
-//   node reducer/weights.mjs record-namer   # once Xenova/flan-t5-small is under models/
-//   node reducer/namer.test.mjs
+// Integration test for the generative fewest-verbs namer (v1).
 
 import { cos } from "./reducer.mjs";
 import { fewestVerbs, makeNamer, makeMiniLmEmbed } from "./embedders.mjs";
@@ -37,9 +31,7 @@ const name = await makeNamer();
   ok(a === b, "namer is deterministic for a fixed model (greedy decode)");
 }
 
-// 3. Naming HELPS: for a synonym pair, the generated names embed at least as close as the raw
-//    utterances do — the point of v1 (better names -> better collision). Tolerant by a small
-//    margin; if a model regresses this, it's worth knowing.
+// 3. Naming HELPS: for a synonym pair, the generated names embed at least as close as the raw utterances do.
 if (await present()) {
   const embed = await makeMiniLmEmbed();
   const A = "Dewey decimal numbers on this shelf", B = "the library catalog codes here";
