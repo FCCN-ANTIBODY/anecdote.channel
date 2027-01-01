@@ -59,6 +59,11 @@ await withPage({ chromium, origins: { "anecdote.channel": { root } } }, async (p
   ok(await page.eval(`document.querySelectorAll("article").length`) === 1, "found by any words its lines say");
   await page.eval(`(() => { const f = document.getElementById("find"); f.value = "green"; f.oninput(); })()`);
   ok(await page.eval(`document.querySelectorAll("article").length`) === 0, "and not by others");
+
+  const pinned = (acc) => page.eval(`(() => { Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: (f) => f({ coords: { latitude: 40.123456, longitude: -105.654321, accuracy: ${acc} } }) } });
+    const p = document.getElementById("pin"); if (p.ariaPressed === "true") p.click(); p.click(); return document.querySelector("#shots a").textContent + " " + document.querySelector("#shots a").href; })()`);
+  ok(await pinned(8) === "gps.at.40..123456.-105..654321 geo:40.123456,-105.654321?q=40.123456,-105.654321", "a fix to a few meters is a spot, with a pin");
+  ok(await pinned(4127.3) === "gps.near.40..12.-105..65 geo:40.12,-105.65?z=11", "one to a few kilometers is an area, with none");
 });
 if (fails) process.exit(1);
 console.log("maker.ui: all ok");
