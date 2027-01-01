@@ -36,6 +36,10 @@ When operable at all, its included CONSTITUTION must intend to co-sign any submi
 
 If a fundamentally context-aware agent cannot rationalize Your Input, 1) it will not be collected and 2) you will be allowed to know it.
 
+### Readers *(proposed)*
+
+What a photo says is read on your device and kept there. If you give Anecdote your own key to a larger model, a photo goes to that model only when you press for it: a small copy, without where or when it was taken. Nothing else you make leaves with it.
+
 ## Polls
 
 Submissions to Anecdote must do all of the following to pass Moderation:

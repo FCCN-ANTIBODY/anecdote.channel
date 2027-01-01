@@ -3,7 +3,7 @@
 import { pinDecision, verifyFiles } from "/composer/firmware.mjs";
 
 // The generation LABEL for the shell list.
-const SHELL_VERSION = "v9";
+const SHELL_VERSION = "v10";
 
 const HELD = "anecdote-held";            // the floor
 const ROLLING = "anecdote-rolling";      // what you run
@@ -43,6 +43,13 @@ const FALLBACK_SHELL = [
   "/jekyll-enough/build.mjs", "/jekyll-enough/liquid.mjs", "/jekyll-enough/markdown.mjs", "/jekyll-enough/yaml.mjs",
   "/composer/route.mjs", "/composer/bottle-book.mjs", "/reducer/embedders.mjs", "/reducer/store.mjs",
   "/git-enough/repo.mjs", "/git-enough/objects.mjs",
+  // The maker, and every reader it has: an x-ray needs no network.
+  "/maker/", "/maker/index.html",
+  "/maker/exif.mjs", "/maker/keep.mjs", "/maker/lens.mjs", "/maker/lens.worker.mjs",
+  "/maker/maker.css", "/maker/maker.mjs", "/maker/readers/bars.mjs", "/maker/readers/color.mjs",
+  "/maker/readers/exif.mjs", "/maker/readers/file.mjs", "/maker/readers/index.mjs", "/maker/readers/model.mjs",
+  "/maker/readers/qr.mjs", "/maker/reading.mjs", "/maker/slant.mjs", "/maker/stripes.mjs",
+  "/maker/xray.mjs",
 ];
 // ---- a tiny IndexedDB for the pin (fingerprint + held version + last rejection) and the MODE --------
 function idb() {
