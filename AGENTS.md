@@ -11,7 +11,7 @@ the same map.
 
 ## Decisions — read before designing anything cross-cutting
 
-`docs/decisions.md` is the constellation's decision record: the load-bearing architectural choices
+`notes/anecdote.channel/study/decisions.md` is the constellation's decision record: the load-bearing architectural choices
 and the **why**, so you don't re-derive settled ground. Read it before designing across repos (pins,
 bottles, the glove, identity/secrets, mirror discipline). When you make or change a cross-cutting
 decision, **record it there** in the same shape — one entry with its reasoning, superseding rather
@@ -47,7 +47,7 @@ plain `node`. The camera demos want a real device.
 | `viewer/viewer-demo.html` | The "your repositories" account page: every locally hosted repo with its `anecdote://` id and trust grade, opened on-ice |
 | `viewer/landing-demo.html` | The landing index every storage manifest on the device becomes (work-in-progress scratch for the future landing page) |
 | `press/` (`halt` · `bench` · `counter` · `overlay`) | **The total experience, four ways, over one engine** (`press/press.mjs`): one page that feels like one place while every view is a frame onto another origin. A bottle's README shown as its index (`index.md` wins; unbuilt Jekyll rendered from source by `jekyll-enough`, missing pieces *named*), always in a sterile `data:` chamber; a statement with an object attached, signed and printed into a pile as a commit, pointing at the *version* it was said over; a bottle caught through a floor on **another origin**, opened sterile, kept only by an explicit act. Needs the subdomain world: `node scripts/serve-constellation.mjs` → `http://anecdote.localhost:8137/press/`. See `press/README.md` |
-| `press/broadcast.html` | **The target: a page that does nothing but broadcast.** A bottle cut three ways — one still code, a collage of n at once, or an endless stream — each reporting the FLOOR of screen-reads a perfect camera would need, so two phones pointed at each other produce a yield instead of an impression (`docs/preview-paradigm.md`) |
+| `press/broadcast.html` | **The target: a page that does nothing but broadcast.** A bottle cut three ways — one still code, a collage of n at once, or an endless stream — each reporting the FLOOR of screen-reads a perfect camera would need, so two phones pointed at each other produce a yield instead of an impression (`notes/anecdote.channel/study/preview-paradigm.md`) |
 | `reducer/demo.mjs` | (Node CLI) Two gatherers reduce independently, label sets union, the merge-only ratchet collapses duplicates, and the cache cold-loads by re-derivation |
 
 `index.html?diag` runs older preflight pages (`composer/crunch.html`, `bench.html`) as cold-load
@@ -57,16 +57,15 @@ diagnostics — those are not the demo surface; the table above is.
 
 1. **Open issues are urgent.** An open GitHub issue here is a live problem with the current
    implementation — ahead of the deferred backlog. Roadmapping does *not* live in issues; it lives
-   in the documents (`docs/`, civic-node `VISION.md`), and design writing is moving back into repo
-   files, off the public issue surface.
+   in the documents (`notes/`, civic-node `VISION.md`), off the public issue surface.
 2. **The deferred half lives in one place** — civic-node
    [`OPEN-QUESTIONS.md`](https://github.com/FCCN-ANTIBODY/civic-node/blob/main/OPEN-QUESTIONS.md).
    Record a deferral there, never as caveats threaded through law or spec.
-3. **`docs/` is the design corpus** — `origin.md` (the offline-first thesis), `probe-line-v1.md`
+3. **`notes/anecdote.channel/study/` is the design corpus** — `origin.md` (the offline-first thesis), `probe-line-v1.md`
    (normative; supersedes the older `probe-line.md` shaping note), `git-enough.md`,
    `consent-surface.md`, `offline-transfer.md`. `CONSTITUTION.md` is the binding law.
 4. **What a poll *is* — and Anecdote's place in it** — is framed in
-   [`tell.anecdote.channel/docs/solicitation.md`](https://github.com/FCCN-ANTIBODY/tell.anecdote.channel/blob/main/docs/solicitation.md).
+   [`tell.anecdote.channel/docs/solicitation.md`](https://github.com/DiscoveryWritten/notes/blob/tell.anecdote.channel/tell.anecdote.channel/study/solicitation.md).
    A poll solicits feedback (its signal is a **prefab answer**); Anecdote is the **unsolicited
    half** — the same building gesture with *no* prefab answers, where a statement (text or an
    object, often the constitution field) just stands. Prefab answers live only where solicitation
@@ -123,3 +122,12 @@ run as deployed — the `*.ui.test.mjs` suites there turn the docs' old "VERIFIE
 into runnable tests, and self-skip where no browser is available. Sibling repos (tell, antidote)
 import the harness from this checkout for their own UI suites — write new browser-truth tests
 against it rather than re-verifying by hand.
+
+## Notes, at `notes/`
+
+Design notes, research, plans and experiments go in `notes/`, not in this repo. It is the private
+[DiscoveryWritten/notes](https://github.com/DiscoveryWritten/notes) on its `anecdote.channel` branch; follow its
+`CONVENTIONS.md`. Fill it with `git submodule update --init --checkout notes`, then switch to a branch before
+you write. `update = none` keeps CI, and anyone who mounts this repo, from trying to fetch it.
+
+A comment or a data file here that names `docs/x.md` means the file of that name in `notes/anecdote.channel/study/`.

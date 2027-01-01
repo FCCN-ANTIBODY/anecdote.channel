@@ -1,3 +1,8 @@
 [submodule "jekyll-enough"]
 	path = jekyll-enough
 	url = https://github.com/FCCN-ANTIBODY/jekyll-enough.git
+[submodule "notes"]
+	path = notes
+	url = https://github.com/DiscoveryWritten/notes
+	branch = anecdote.channel
+	update = none

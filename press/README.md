@@ -80,7 +80,7 @@ or make one, pick how it is cut, press full screen. [`broadcast.mjs`](broadcast.
 
 Every plan reports a **floor** — the fewest screen-reads a perfect camera would need. Everything else on the
 page is arithmetic; the one number that is not is what the second phone tells you. See
-[`../docs/preview-paradigm.md`](../docs/preview-paradigm.md) for the measured baselines and the two-phone
+[`../docs/preview-paradigm.md`](https://github.com/FCCN-ANTIBODY/anecdote.channel/blob/63e4d74a35f9985758bdf0fdb250d0c95f973355/docs/preview-paradigm.md) for the measured baselines and the two-phone
 procedure.
 
 ## What it refuses, because `docs/decisions.md` already did
