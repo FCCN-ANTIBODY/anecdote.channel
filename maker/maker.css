@@ -1,0 +1,38 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100%; background: var(--paper) }
+body { margin: 0 auto; max-width: 40rem; color: var(--text-body); font: var(--mono-body)/var(--leading-body) var(--font-mono);
+  padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom)) }
+button, .pick { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; width: 44px; height: 44px; cursor: pointer; color: var(--ink); position: relative; flex: none }
+button:focus-visible, .pick:focus-within, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: var(--rule) solid var(--ink); outline-offset: 2px }
+button:disabled { color: var(--ink-faint); opacity: .45; cursor: default }
+button[aria-pressed="true"] { background: var(--lilac); border-radius: var(--radius) }
+.armed { background: var(--ink); color: var(--paper); border-radius: var(--radius) }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0 }
+#make { border: var(--rule) solid var(--ink) }
+textarea { display: block; width: 100%; min-height: 6rem; border: 0; padding: var(--space-4); resize: none; background: none; color: var(--ink); font: 1.125rem/1.5 var(--font-mono); field-sizing: content }
+.bar { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1) }
+#post { margin-left: auto; background: var(--ink); color: var(--paper); border-radius: var(--radius-full) }
+#post:disabled { background: none }
+#key { padding: 0 var(--space-2) var(--space-2) }
+input:not([type=file]) { width: 100%; height: 44px; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: none; color: var(--ink); font: 1rem var(--font-mono); padding: 0 var(--space-2) }
+#find { margin: var(--space-6) 0 var(--space-2); padding-left: 36px !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E") 6px center/22px no-repeat !important }
+.shot { display: grid; grid-template-columns: 7rem 1fr; gap: var(--space-3); padding: var(--space-3); align-items: start }
+.shot + .shot { border-top: 1px solid var(--border-faint) }
+#feed .shot { padding: var(--space-3) 0 }
+.shot img { width: 7rem; height: 7rem; object-fit: cover; display: block; cursor: zoom-in }
+.shot.big { grid-template-columns: 1fr } .shot.big img { width: 100%; height: auto; cursor: zoom-out }
+.shot.busy img { animation: busy 1.2s ease-in-out infinite alternate }
+@keyframes busy { to { opacity: .35 } }
+@media (prefers-reduced-motion: reduce) { .shot.busy img { animation: none; opacity: .5 } }
+.side { display: flex; flex-direction: column; align-items: flex-start }
+ul { list-style: none; margin: 0; padding: 0; min-width: 0; font-size: var(--mono-small) }
+li button, li a { all: unset; display: inline; cursor: pointer; overflow-wrap: anywhere; color: var(--ink) }
+li a { text-decoration: underline; text-underline-offset: 3px }
+li button:focus-visible, li a:focus-visible { outline: var(--rule) solid var(--ink) }
+li { padding: 3px 0 } li.why { color: var(--ink-faint) }
+article { border-top: var(--rule) solid var(--ink); padding: var(--space-2) 0 var(--space-4) }
+article header { display: flex; align-items: center }
+time { margin-right: auto; font-size: var(--mono-small); color: var(--ink-faint) }
+article p { margin: 0 0 var(--space-2); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); font-size: 1.125rem }
